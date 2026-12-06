@@ -5,7 +5,7 @@ from html import unescape
 from urllib.parse import urlsplit
 import requests
 from PIL import Image, ImageDraw, ImageFont
-from cryptography.fernet import Fernet
+
 
 OUT = Path('output'); OUT.mkdir(exist_ok=True)
 STATE = Path('state.json')
@@ -208,17 +208,6 @@ def persist(state):
     STATE.write_text(json.dumps(state,indent=2,ensure_ascii=False)+'\n')
     run(['git','add','state.json']); run(['git','commit','-m','Update reel automation state']); run(['git','push'])
 
-def token(state):
-    f=Fernet(require('STATE_ENCRYPTION_KEY').encode()); saved=state.get('token')
-    seed=require('IG_ACCESS_TOKEN'); fingerprint=hashlib.sha256(seed.encode()).hexdigest()
-    if saved and saved.get('seed_hash')==fingerprint:
-        t=f.decrypt(saved['encrypted'].encode()).decode(); days=(dt.date.fromisoformat(TODAY)-dt.date.fromisoformat(saved['date'])).days
-    else:
-        t=seed; days=0; state['token']={'encrypted':f.encrypt(t.encode()).decode(),'date':TODAY,'seed_hash':fingerprint}; persist(state)
-    if days>=20:
-        r=safe_request('GET','https://graph.instagram.com/refresh_access_token',params={'grant_type':'ig_refresh_token','access_token':t}).json(); t=r['access_token']; state['token']={'encrypted':f.encrypt(t.encode()).decode(),'date':TODAY,'seed_hash':fingerprint}; persist(state)
-    return t
-
 def cloud(action,params,files=None):
     name=require('CLOUDINARY_CLOUD_NAME'); key=require('CLOUDINARY_API_KEY'); secret=require('CLOUDINARY_API_SECRET')
     params={**params,'timestamp':str(int(time.time()))}; sig='&'.join(f'{k}={params[k]}' for k in sorted(params))+secret
@@ -253,7 +242,7 @@ def publish(state,d,video,t):
         if status in ('ERROR','EXPIRED'): cleanup(pid); raise RuntimeError('Instagram video processing failed')
         time.sleep(10)
     else: raise RuntimeError('Instagram video processing timed out; not published')
-    record={'date':TODAY,'topic':d['topic'],'term':d['term'],'sources':d['sources']}
+    record={'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'topic':d['topic'],'term':d['term'],'sources':d['sources']}
     state['pending']={'container':cid,'record':record,'cloud_id':pid}; persist(state)
     result=graph('POST',ig+'/media_publish',t,{'creation_id':cid})
     record['media_id']=result['id']; state['published'].append(record); state['pending']=None; persist(state); cleanup(pid)
@@ -261,19 +250,24 @@ def publish(state,d,video,t):
 
 def main():
     demo='--demo' in sys.argv
-    live=not demo and os.getenv('ENABLE_PUBLISH','').lower()=='true' and os.getenv('RUN_PUBLISH','').lower()=='true'
-    state=json.loads(STATE.read_text()); t=None
-    if live:
-        if os.getenv('REPO_PRIVATE','').lower() != 'true':
-            raise RuntimeError('Live publishing requires a private repository; encrypted token state must not be stored publicly.')
-        for k in ('IG_USER_ID','CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET'): require(k)
-        t=token(state); reconcile(state,t)
-        if any(p['date']==TODAY for p in state['published']): print('Already posted today.'); return
+    state=json.loads(STATE.read_text())
+    if '--publish-reviewed' in sys.argv:
+        if os.getenv('ENABLE_PUBLISH') != 'true':
+            raise RuntimeError('Publishing is disabled')
+        d=json.loads((OUT/'script.json').read_text())
+        if d['caption'] != (OUT/'caption.txt').read_text() or not d.get('sources'):
+            raise RuntimeError('Expected a reviewed news preview and matching caption')
+        t=require('IG_ACCESS_TOKEN')
+        reconcile(state,t)
+        digest=hashlib.sha256((OUT/'reel.mp4').read_bytes()).hexdigest()
+        if any(p['date']==TODAY or p.get('video_sha256')==digest for p in state['published']):
+            raise RuntimeError('Already published today or previously used this preview')
+        publish(state,d,OUT/'reel.mp4',t)
+        return
     d=DEMO.copy() if demo else script(headlines(state['published']),state['published'])
     (OUT/'script.json').write_text(json.dumps(d,indent=2,ensure_ascii=False)); (OUT/'caption.txt').write_text(d['caption'])
-    v=render(d,demo)
-    if live: publish(state,d,v,t)
-    else: print('Preview only. No Instagram post created.')
+    render(d,demo)
+    print('Preview ready.')
 
 if __name__=='__main__':
     try: main()
