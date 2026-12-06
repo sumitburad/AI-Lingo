@@ -8,4 +8,4 @@ This repository also includes a daily AI and technology Reel pipeline with natur
 - [Automation setup and configuration](AUTOMATION.md)
 - [GitHub Actions workflow](.github/workflows/reels.yml)
 
-Live publishing is intentionally blocked while the repository is public. Manual voice previews require only a Gemini API key.
+Download the preview from Actions. Publishing requires the repository owner to approve a specific preview artifact in a separate manual workflow.

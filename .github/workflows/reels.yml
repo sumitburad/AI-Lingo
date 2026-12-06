@@ -8,32 +8,18 @@ on:
         description: Generate an evergreen voice test (never publishes)
         type: boolean
         default: false
-      publish:
-        description: Publish to Instagram (requires ENABLE_PUBLISH=true)
-        type: boolean
-        default: false
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: daily-ai-reel
   cancel-in-progress: false
 jobs:
   reel:
-    if: ${{ github.event_name == 'workflow_dispatch' || (vars.ENABLE_PUBLISH == 'true' && github.event.repository.private == true) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PREVIEWS == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      REPO_PRIVATE: ${{ github.event.repository.private }}
-      ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
-      RUN_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish == true }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-      IG_USER_ID: ${{ secrets.IG_USER_ID }}
-      STATE_ENCRYPTION_KEY: ${{ secrets.STATE_ENCRYPTION_KEY }}
-      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
-      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
-      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
-      IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
@@ -47,17 +33,17 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: pip install -r requirements.txt
       - run: |
-          git config user.name 'reels-bot'
-          git config user.email 'reels-bot@users.noreply.github.com'
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo
           else
             python main.py
           fi
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: reel-preview-${{ github.run_id }}
-          path: output/
+          name: reel-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/reel.mp4
+            output/script.json
+            output/caption.txt
           retention-days: 2
-          if-no-files-found: ignore
+          if-no-files-found: error

@@ -1,0 +1,66 @@
+name: Publish reviewed Reel
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_id:
+        description: Exact artifact ID from the reviewed Daily AI Reel run
+        required: true
+        type: string
+      approved:
+        description: I approve publishing this exact video and caption
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: daily-ai-reel
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: inputs.approved && vars.ENABLE_PUBLISH == 'true' && github.ref_name == github.event.repository.default_branch && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Verify reviewed preview provenance
+        id: origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ inputs.artifact_id }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          [[ "$ARTIFACT" =~ ^[0-9]+$ ]]
+          metadata=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT")
+          run_id=$(jq -er '.workflow_run.id' <<<"$metadata")
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          jq -e --arg prefix "reel-preview-$run_id-" '.expired == false and (.name | startswith($prefix))' <<<"$metadata"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" |
+            jq -e --arg branch "$BRANCH" --arg repo "$GITHUB_REPOSITORY" '.path == ".github/workflows/reels.yml" and .head_branch == $branch and .head_repository.full_name == $repo and (.event == "workflow_dispatch" or .event == "schedule") and .conclusion == "success"'
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ inputs.artifact_id }}
+          github-token: ${{ github.token }}
+          path: output
+          merge-multiple: true
+          run-id: ${{ steps.origin.outputs.run_id }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Publish approved files
+        env:
+          ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: |
+          git config user.name reels-bot
+          git config user.email reels-bot@users.noreply.github.com
+          python main.py --publish-reviewed
