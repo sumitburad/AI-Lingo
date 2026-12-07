@@ -56,16 +56,43 @@ jobs:
             exit 1
           fi
           base="https://graph.facebook.com/$API_VERSION/$ACCOUNT_ID"
-          if ! curl --silent --fail --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
-            "$base?fields=id,username" | jq -e --arg id "$ACCOUNT_ID" \
-              '.id == $id and .username == "techsimplified2025"' >/dev/null; then
-            echo "::error::Meta did not confirm the configured Instagram account. Check IG_USER_ID and IG_ACCESS_TOKEN."
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          # Report only Meta's HTTP status and numeric error codes, never the token or the response body.
+          meta_get() {
+            local status code subcode hint
+            if ! status=$(curl --silent --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
+              --output "$response" --write-out '%{http_code}' "$1"); then
+              echo "::error::Meta could not be reached."
+              exit 1
+            fi
+            if [[ "$status" == "200" ]]; then
+              return 0
+            fi
+            code=$(jq -r '.error.code // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
+            subcode=$(jq -r '.error.error_subcode // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
+            case "$code" in
+              190) hint="Meta rejected IG_ACCESS_TOKEN: it is invalid, expired, cut short when copied, or not a Unified Login token for graph.facebook.com." ;;
+              100) hint="Meta could not load IG_USER_ID with this token. Use the Instagram account ID shown beside the account the token was generated for." ;;
+              10|2[0-9][0-9]) hint="The token lacks a required permission (instagram_basic or instagram_content_publish)." ;;
+              *) hint="Check IG_USER_ID and IG_ACCESS_TOKEN." ;;
+            esac
+            echo "::error::Meta returned HTTP $status, error code $code, subcode $subcode. $hint"
+            exit 1
+          }
+          meta_get "$base?fields=id,username"
+          if ! jq -e --arg id "$ACCOUNT_ID" '.id == $id' "$response" >/dev/null 2>&1; then
+            echo "::error::Meta returned a different account ID. Check IG_USER_ID."
             exit 1
           fi
-          if ! curl --silent --fail --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
-            "$base/content_publishing_limit?fields=quota_usage" | jq -e \
-              '(.data[0].quota_usage | type) == "number"' >/dev/null; then
+          username=$(jq -r '.username // "" | gsub("[^A-Za-z0-9._]"; "")' "$response")
+          if [[ "$username" != "techsimplified2025" ]]; then
+            echo "::error::IG_USER_ID and IG_ACCESS_TOKEN belong to @${username:-unknown}, not @techsimplified2025."
+            exit 1
+          fi
+          meta_get "$base/content_publishing_limit?fields=quota_usage"
+          if ! jq -e '(.data[0].quota_usage | type) == "number"' "$response" >/dev/null 2>&1; then
             echo "::error::Meta did not return the publishing quota. Check the publishing permission for this account."
             exit 1
           fi
-          echo "Instagram confirmed the account and returned its publishing quota."
+          echo "Instagram confirmed @$username and returned its publishing quota."
