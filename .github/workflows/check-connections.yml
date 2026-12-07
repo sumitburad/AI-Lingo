@@ -22,9 +22,19 @@ jobs:
             echo "::error::Check the three Cloudinary repository secrets."
             exit 1
           fi
-          if ! curl --silent --fail --max-time 15 --user "$API_KEY:$API_SECRET" \
-            "https://api.cloudinary.com/v1_1/$CLOUD_NAME/ping" | jq -e '.status == "ok"' >/dev/null; then
-            echo "::error::Cloudinary did not confirm the credentials. Check the cloud name and matching key pair."
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          if ! status=$(curl --silent --max-time 15 --user "$API_KEY:$API_SECRET" \
+            --output "$response" --write-out '%{http_code}' "https://api.cloudinary.com/v1_1/$CLOUD_NAME/ping"); then
+            echo "::error::Cloudinary could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            echo "::error::Cloudinary returned HTTP $status. Check the cloud name, key pair and API access."
+            exit 1
+          fi
+          if ! jq -e '.status == "ok"' "$response" >/dev/null 2>&1; then
+            echo "::error::Cloudinary returned an unexpected ping response."
             exit 1
           fi
           echo "Cloudinary authenticated."
