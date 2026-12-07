@@ -1,8 +1,6 @@
 {
-  "published": [],
-  "pending": {
-    "container": "17935614588423983",
-    "record": {
+  "published": [
+    {
       "video_sha256": "d45bba947070a9fdf96cc0b61bae579819b7b34424c38b50f2bee7829783696a",
       "date": "2026-12-08",
       "topic": "AI Interoperability",
@@ -16,8 +14,9 @@
           "date": "2026-12-07T18:26:12+00:00",
           "id": 4
         }
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-08-1796673859"
-  }
+      ],
+      "media_id": "18222245833345968"
+    }
+  ],
+  "pending": null
 }
