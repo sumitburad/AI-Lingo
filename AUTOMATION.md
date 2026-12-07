@@ -5,10 +5,10 @@ AI Lingo GitHub Actions automation: fresh RSS news -> Gemini script -> separate 
 ## 1. Accounts and prerequisites
 
 - GitHub Actions stores previews as artifacts for two days. In a public repository, signed-in readers can download them. Use manual previews unless recurring generation is desired.
-- Gemini: create a key in a free-tier project at https://aistudio.google.com/apikey. Do not enable paid billing if you need a strict zero-cost setup. Verify `gemini-3.1-flash-lite` and `gemini-3.8-flash-tts` are available to your project: https://ai.google.dev/gemini-api/docs/pricing . You can set model IDs through repository variables later. The workflow calls the text model twice and TTS once per successful video.
+- Gemini: create a key in a free-tier project at https://aistudio.google.com/apikey. Do not enable paid billing if you need a strict zero-cost setup. Verify `gemini-3.1-flash-lite` and `gemini-3.8-flash-tts` are available to your project: https://ai.google.dev/gemini-api/docs/pricing . You can set model IDs through repository variables later. A news preview uses two text requests and one TTS request. If the first draft misses the narration word count, one additional text request revises it before fact-checking.
 - Cloudinary: create a free account at https://cloudinary.com/users/register_free . In the console, get your cloud name, API key and API secret. The upload is public temporarily so Meta can fetch it, and is deleted after confirmed publishing. Do not use this for private material. Check your Cloudinary dashboard for orphan assets after failed runs; free plan credits include upload processing, storage and delivery. Avoid enabling paid plans.
-- Instagram: change the target account to Creator or Business (professional). Create a Meta developer app at https://developers.facebook.com/apps/ with Instagram API **with Instagram Login** (not Facebook Login). In the Instagram API setup, add the target professional account to your app/tester roles if required, accept the invitation in Instagram, and authorize `instagram_business_basic` and `instagram_business_content_publish`. Standard access can cover your own app-role account; other accounts may require app review/advanced access. The Instagram Login route does not require a Facebook Page. Meta UI and app eligibility vary. Use the official app dashboard and guide: https://www.postman.com/meta/instagram/overview .
-- Generate a valid **long-lived Instagram user access token** and get the account's Instagram user ID from the API setup or `/me?fields=user_id,username` on `graph.instagram.com` (use the selected Graph API version). Do not use a Facebook Page token. If the dashboard gives a short-lived token, exchange it for a long-lived token using Meta's Instagram Login token exchange endpoint (`GET https://graph.instagram.com/access_token`, grant_type=ig_exchange_token, client_secret=Instagram app secret, access_token=short-lived token) in a secure local client. Never paste tokens into chats or public URLs. Verify account ownership and permissions before enabling.
+- In the Meta app, open **Instagram API → API setup with Unified login**. Select the Instagram-compatible publishing configuration, the business portfolio and the target professional Instagram account. Authorize `instagram_basic` and `instagram_content_publish`. For the app-role account, accept the tester invitation in Instagram.
+- Under **Generate access tokens**, use **Generate token** beside the Instagram account and complete the authorization. Save the resulting business integration system user access token and the Instagram account ID directly in the matching Actions secrets. The publisher uses `graph.facebook.com`. Follow the expiry Meta shows for the selected configuration. [Meta Unified Login guide](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-unified-login)
 
 ## 2. GitHub secrets and variables
 
@@ -17,13 +17,13 @@ Go to Settings -> Secrets and variables -> Actions -> New repository secret. Ent
 | Secret | Value |
 |---|---|
 | GEMINI_API_KEY | Free-tier AI Studio key |
-| IG_ACCESS_TOKEN | Fresh long-lived Instagram user access token |
+| IG_ACCESS_TOKEN | Business integration system user access token from Unified Login |
 | IG_USER_ID | Instagram professional user ID |
 | CLOUDINARY_CLOUD_NAME | Cloudinary cloud name |
 | CLOUDINARY_API_KEY | Cloudinary API key |
 | CLOUDINARY_API_SECRET | Cloudinary API secret |
 
-Keep the long-lived token in GitHub Secrets. Renew it before the expiry shown by Meta and replace the secret. No token is written to Git history.
+Keep the access token in GitHub Secrets. Renew it before the expiry shown by Meta and replace the secret. No token is written to Git history.
 
 Set GitHub Actions budgets to block paid usage where available, and do not enable metered overages. The job has a 20-minute hard timeout (up to 620 minutes for 31 scheduled runs, excluding manual runs). Verify your included usage in your account's billing panel. Schedules can be delayed by GitHub.
 
@@ -42,7 +42,7 @@ Set GitHub Actions budgets to block paid usage where available, and do not enabl
 - Before the irreversible publish call, the bot persists the container ID. If the call is ambiguous, the next run checks whether Meta marks it published. Otherwise the bot stops to avoid duplicates. Check your Instagram account before clearing `pending` manually from `state.json`. If the post actually appeared, add its record to `published` before clearing `pending`. Do not reset history blindly.
 - The temporary Cloudinary asset is deleted after confirmed publishing. On upload/container/polling failures it might remain; remove failed assets manually after confirming they are not needed.
 - Caption says AI-assisted. Follow Meta's current AI disclosure rules and apply any required in-product labeling; this project does not assume an unsupported API disclosure parameter. Avoid posting sensitive, speculative, or copyrighted material.
-- Credentials and APIs have not been tested against your accounts. Free access is subject to region, quotas and approval. The demo uses exactly the same Gemini voice engine as production. No robotic offline fallback is permitted.
+- The Gemini demo completed on 7 December 2026. Cloudinary and Instagram authorization still need verification before live use. Free access is subject to region, quotas and approval. The demo uses exactly the same Gemini voice engine as production. No robotic offline fallback is permitted.
 
 ## Natural voice preview and configuration
 
@@ -50,4 +50,4 @@ Default voice: `Sulafat` (warm). Other options: `Achird` (friendly), `Aoede` (br
 
 For an evergreen voice test: Actions -> Daily AI Reel -> Run workflow -> check `voice_demo`, then start the run. This requires only `GEMINI_API_KEY`, produces a full sample Reel and never publishes. Download the artifact and listen. The naturalness of synthetic narration is subjective and the audio duration check cannot detect every omitted or repeated word; listen to the preview before enabling live posts.
 
-Local Linux test: set GEMINI_API_KEY in your secure environment, install requirements, ffmpeg, ffprobe and DejaVu Sans, then run `python main.py --demo`. On macOS use GitHub Actions instead. No API key should be committed or shared in chat. This updated voice integration is based on official API documentation; a real API call and subjective listening test still need your key.
+Local Linux test: set GEMINI_API_KEY in your secure environment, install requirements, ffmpeg, ffprobe and DejaVu Sans, then run `python main.py --demo`. On macOS use GitHub Actions instead. No API key should be committed or shared in chat. Listen to the downloaded preview to review the delivery and pronunciation.
