@@ -51,6 +51,14 @@ jobs:
             echo "::error::IG_ACCESS_TOKEN is missing from GitHub Actions repository secrets."
             exit 1
           fi
+          if [[ "$ACCESS_TOKEN" =~ ^[0-9]+$ ]]; then
+            echo "::error::IG_ACCESS_TOKEN contains only digits, so it holds an ID, not an access token. Put the access token in IG_ACCESS_TOKEN and the account ID in IG_USER_ID."
+            exit 1
+          fi
+          if [[ "$ACCESS_TOKEN" =~ [[:space:]] ]]; then
+            echo "::error::IG_ACCESS_TOKEN contains a space or line break. Paste the token again with nothing before or after it."
+            exit 1
+          fi
           if [[ ! "$ACCOUNT_ID" =~ ^[0-9]+$ || ! "$API_VERSION" =~ ^v[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Check IG_USER_ID and IG_API_VERSION."
             exit 1
