@@ -55,42 +55,84 @@ jobs:
             echo "::error::Check IG_USER_ID and IG_API_VERSION."
             exit 1
           fi
-          base="https://graph.facebook.com/$API_VERSION/$ACCOUNT_ID"
+          expected="techsimplified2025"
+          host="https://graph.facebook.com/$API_VERSION"
+          base="$host/$ACCOUNT_ID"
           response=$(mktemp)
           trap 'rm -f "$response"' EXIT
-          # Report only Meta's HTTP status and numeric error codes, never the token or the response body.
+          # Report only Meta's HTTP status, numeric error codes and public @handles; never the token or a response body.
           meta_get() {
-            local status code subcode hint
-            if ! status=$(curl --silent --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
+            if ! meta_status=$(curl --silent --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
               --output "$response" --write-out '%{http_code}' "$1"); then
               echo "::error::Meta could not be reached."
               exit 1
             fi
-            if [[ "$status" == "200" ]]; then
-              return 0
-            fi
-            code=$(jq -r '.error.code // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
+            [[ "$meta_status" == "200" ]]
+          }
+          handle() {
+            jq -r '.username // "" | gsub("[^A-Za-z0-9._]"; "")' "$response" 2>/dev/null || true
+          }
+          meta_error() {
+            local subcode hint
+            meta_code=$(jq -r '.error.code // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
             subcode=$(jq -r '.error.error_subcode // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
-            case "$code" in
-              190) hint="Meta rejected IG_ACCESS_TOKEN: it is invalid, expired, cut short when copied, or not a Unified Login token for graph.facebook.com." ;;
-              100) hint="Meta could not load IG_USER_ID with this token. Use the Instagram account ID shown beside the account the token was generated for." ;;
+            case "$meta_code" in
+              190) hint="Meta rejected IG_ACCESS_TOKEN: it is invalid, expired, cut short when copied, or not a Unified Login token." ;;
+              100) hint="Meta could not load IG_USER_ID with this token." ;;
               10|2[0-9][0-9]) hint="The token lacks a required permission (instagram_basic or instagram_content_publish)." ;;
               *) hint="Check IG_USER_ID and IG_ACCESS_TOKEN." ;;
             esac
-            echo "::error::Meta returned HTTP $status, error code $code, subcode $subcode. $hint"
-            exit 1
+            echo "::error::Meta returned HTTP $meta_status, error code $meta_code, subcode $subcode. $hint"
           }
-          meta_get "$base?fields=id,username"
+          # Show which Instagram accounts the token may use, so the right IG_USER_ID is clear.
+          list_token_accounts() {
+            local ids id name found=""
+            if ! meta_get "$host/me/assigned_instagram_accounts"; then
+              echo "::warning::Meta did not list the Instagram accounts shared with this token."
+              return 0
+            fi
+            ids=$(jq -r '.data[]?.id | tostring | select(test("^[0-9]+$"))' "$response" 2>/dev/null || true)
+            if [[ -z "$ids" ]]; then
+              echo "::warning::Meta listed no Instagram account for this token. Generate the token again and share @$expected."
+              return 0
+            fi
+            for id in $ids; do
+              meta_get "$host/$id?fields=username" || continue
+              name=$(handle)
+              if [[ "$name" == "$expected" ]]; then
+                echo "::notice::This token can use @$expected, whose Instagram account ID is $id. Save exactly that number as the IG_USER_ID secret."
+                found=1
+              else
+                echo "::notice::This token can also use @${name:-unknown}."
+              fi
+            done
+            [[ -n "$found" ]] || echo "::warning::No Instagram account shared with this token is @$expected. Generate the token again for @$expected."
+          }
+          if ! meta_get "$base?fields=id,username"; then
+            meta_error
+            if [[ "$meta_code" == "190" ]]; then
+              if meta_get "https://graph.instagram.com/$API_VERSION/me?fields=user_id,username"; then
+                echo "::error::IG_ACCESS_TOKEN is an Instagram Login token for @$(handle), which works only on graph.instagram.com. Generate a token under API setup with Unified login instead."
+              fi
+            else
+              list_token_accounts
+            fi
+            exit 1
+          fi
           if ! jq -e --arg id "$ACCOUNT_ID" '.id == $id' "$response" >/dev/null 2>&1; then
             echo "::error::Meta returned a different account ID. Check IG_USER_ID."
             exit 1
           fi
-          username=$(jq -r '.username // "" | gsub("[^A-Za-z0-9._]"; "")' "$response")
-          if [[ "$username" != "techsimplified2025" ]]; then
-            echo "::error::IG_USER_ID and IG_ACCESS_TOKEN belong to @${username:-unknown}, not @techsimplified2025."
+          username=$(handle)
+          if [[ "$username" != "$expected" ]]; then
+            echo "::error::IG_USER_ID and IG_ACCESS_TOKEN belong to @${username:-unknown}, not @$expected."
+            list_token_accounts
             exit 1
           fi
-          meta_get "$base/content_publishing_limit?fields=quota_usage"
+          if ! meta_get "$base/content_publishing_limit?fields=quota_usage"; then
+            meta_error
+            exit 1
+          fi
           if ! jq -e '(.data[0].quota_usage | type) == "number"' "$response" >/dev/null 2>&1; then
             echo "::error::Meta did not return the publishing quota. Check the publishing permission for this account."
             exit 1
