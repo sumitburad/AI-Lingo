@@ -8,6 +8,10 @@ on:
         description: Generate an evergreen voice test (never publishes)
         type: boolean
         default: false
+      hindi_subtitles:
+        description: Add Hindi subtitles and keep the English narration
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -24,13 +28,14 @@ jobs:
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
       VOICE_DEMO: ${{ inputs.voice_demo }}
+      HINDI_SUBTITLES: ${{ inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true') }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core fontconfig
       - run: pip install -r requirements.txt
       - run: |
           if [ "$VOICE_DEMO" = "true" ]; then

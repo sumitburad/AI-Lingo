@@ -46,6 +46,10 @@ Set GitHub Actions budgets to block paid usage where available, and do not enabl
 
 ## Natural voice preview and configuration
 
+To add Hindi subtitles, select **Add Hindi subtitles and keep the English narration** in **Daily AI Reel**. Each scene displays the Hindi translation beneath its English headline and explanation. The Instagram caption stays in English. News previews use one additional Gemini text request, then check the translations against the narration during editorial review. The voice demo uses a fixed Hindi translation.
+
+Set the repository variable `HINDI_SUBTITLES=true` to use Hindi subtitles for scheduled previews. Set the same environment variable for a local run. The local renderer needs fontconfig, Noto Sans Devanagari and Pillow with RAQM text shaping.
+
 Default voice: `Sulafat` (warm). Other options: `Achird` (friendly), `Aoede` (breezy), `Puck` (upbeat), `Charon` (informative). Audition voices at https://aistudio.google.com/generate-speech. Set repository variable `TTS_VOICE` to the preferred name. The workflow uses the Gemini 3.8 Interactions API with explicit speech style metadata and gentle FFmpeg loudness normalization. No eSpeak fallback. Keep billing disabled to remain on the free tier.
 
 For an evergreen voice test: Actions -> Daily AI Reel -> Run workflow -> check `voice_demo`, then start the run. This requires only `GEMINI_API_KEY`, produces a full sample Reel and never publishes. Download the artifact and listen. The naturalness of synthetic narration is subjective and the audio duration check cannot detect every omitted or repeated word; listen to the preview before enabling live posts.
