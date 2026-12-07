@@ -1,0 +1,61 @@
+name: Check service connections
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.ref_name == github.event.repository.default_branch && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Cloudinary authentication
+        env:
+          CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        shell: bash
+        run: |
+          if [[ ! "$CLOUD_NAME" =~ ^[A-Za-z0-9_-]+$ || -z "$API_KEY" || -z "$API_SECRET" ]]; then
+            echo "::error::Check the three Cloudinary repository secrets."
+            exit 1
+          fi
+          if ! curl --silent --fail --max-time 15 --user "$API_KEY:$API_SECRET" \
+            "https://api.cloudinary.com/v1_1/$CLOUD_NAME/ping" | jq -e '.status == "ok"' >/dev/null; then
+            echo "::error::Cloudinary did not confirm the credentials. Check the cloud name and matching key pair."
+            exit 1
+          fi
+          echo "Cloudinary authenticated."
+
+      - name: Check Instagram account and publishing quota
+        if: ${{ !cancelled() }}
+        env:
+          ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+        shell: bash
+        run: |
+          if [[ -z "$ACCESS_TOKEN" ]]; then
+            echo "::error::IG_ACCESS_TOKEN is missing from GitHub Actions repository secrets."
+            exit 1
+          fi
+          if [[ ! "$ACCOUNT_ID" =~ ^[0-9]+$ || ! "$API_VERSION" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Check IG_USER_ID and IG_API_VERSION."
+            exit 1
+          fi
+          base="https://graph.facebook.com/$API_VERSION/$ACCOUNT_ID"
+          if ! curl --silent --fail --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
+            "$base?fields=id,username" | jq -e --arg id "$ACCOUNT_ID" \
+              '.id == $id and .username == "techsimplified2025"' >/dev/null; then
+            echo "::error::Meta did not confirm the configured Instagram account. Check IG_USER_ID and IG_ACCESS_TOKEN."
+            exit 1
+          fi
+          if ! curl --silent --fail --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
+            "$base/content_publishing_limit?fields=quota_usage" | jq -e \
+              '(.data[0].quota_usage | type) == "number"' >/dev/null; then
+            echo "::error::Meta did not return the publishing quota. Check the publishing permission for this account."
+            exit 1
+          fi
+          echo "Instagram confirmed the account and returned its publishing quota."
