@@ -1,1 +1,23 @@
-{"published": [], "pending": null}
+{
+  "published": [],
+  "pending": {
+    "container": "17935614588423983",
+    "record": {
+      "video_sha256": "d45bba947070a9fdf96cc0b61bae579819b7b34424c38b50f2bee7829783696a",
+      "date": "2026-12-08",
+      "topic": "AI Interoperability",
+      "term": "Interoperability",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1051371/nvidia-microsoft-openai-ai-agents-connect",
+          "title": "Nvidia, Microsoft, and OpenAI team up to connect AI agents",
+          "summary": "OpenAI, Nvidia, Microsoft, and Notion are backing a new initiative that aims to connect AI agents across platforms, as reported earlier by Bloomberg. In an announcement on Monday, the companies commit to adopting new and existing \"Interoperable Context\" standards that will allow them to share skills, plugins, and instructions between different AI agents: Moving forward, […]",
+          "date": "2026-12-07T18:26:12+00:00",
+          "id": 4
+        }
+      ]
+    },
+    "cloud_id": "tech-reels/2026-12-08-1796673859"
+  }
+}
