@@ -1,6 +1,6 @@
 # Daily tech / AI Instagram Reels
 
-AI Lingo GitHub Actions automation: fresh RSS news -> Gemini script -> separate editorial check -> Gemini narration -> original animated cards -> Cloudinary -> official Instagram publishing. One Reel a day, English, with an everyday analogy. No paid API is intentionally used. Free quotas and model availability can change. If a service fails, the run fails rather than buying credits or publishing an invented story.
+AI Lingo GitHub Actions automation: fresh RSS news -> Gemini script -> separate editorial check -> Gemini narration -> original motion graphics -> Cloudinary -> official Instagram publishing. One Reel a day, English, with an everyday analogy. No paid API is intentionally used. Free quotas and model availability can change. If a service fails, the run fails rather than buying credits or publishing an invented story.
 
 ## 1. Accounts and prerequisites
 
@@ -38,7 +38,7 @@ Set GitHub Actions budgets to block paid usage where available, and do not enabl
 
 ## 4. Design and safety details
 
-- 1080x1920, H.264 / AAC MP4, 30 fps, five original animated cards with on-screen narration and a conversational voice. One TTS request per video; timing is approximated by word count rather than exact word-level subtitles. No stock footage, licensed music, generative video service, face or voice cloning.
+- 1080×1920 H.264 / AAC video at 30 fps. Each scene uses original moving illustrations and short captions. The RAG demo animates a library-hours lookup. The interoperability explainer illustrates the universal charging cable analogy. News scripts choose visual metaphors for each passage. Scene cuts follow nearby pauses in the narration. Caption timing within a scene is approximate. The animation runs locally with Pillow and FFmpeg.
 - The feed entries are treated as untrusted data. Only the preceding 72 hours of dated news are eligible. Script and independent model check use available RSS summaries, not full articles. Source attribution is attached to the caption. AI-assisted checking is not a guarantee of accuracy; test and spot-check periodically. When the independent check rejects a draft, the run log lists its reasons and the sources used, then one different story is tried before the run stops. If no suitable story or model response is found, no post is created. No hard daily posting guarantee.
 - Exact duplicate topic, term, source URL and same-day post are prevented using history. Similar stories under different titles may still recur.
 - Before the irreversible publish call, the bot persists the container ID. If the call is ambiguous, the next run checks whether Meta marks it published. Otherwise the bot stops to avoid duplicates. Check your Instagram account before clearing `pending` manually from `state.json`. If the post actually appeared, add its record to `published` before clearing `pending`. Do not reset history blindly.
@@ -48,7 +48,7 @@ Set GitHub Actions budgets to block paid usage where available, and do not enabl
 
 ## Natural voice preview and configuration
 
-To add Hindi subtitles, select **Add Hindi subtitles and keep the English narration** in **Daily AI Reel**. Each scene displays the Hindi translation beneath its English headline and explanation. The Instagram caption stays in English. News previews use one additional Gemini text request, then check the translations against the narration during editorial review. The voice demo uses a fixed Hindi translation.
+To add Hindi subtitles, select **Add Hindi subtitles and keep the English narration** in **Daily AI Reel**. Hindi captions appear a phrase at a time beneath the animation. The Instagram caption stays in English. News previews use one additional Gemini text request, then check the translations against the narration during editorial review. The voice demo uses a fixed Hindi translation.
 
 Set the repository variable `HINDI_SUBTITLES=true` to use Hindi subtitles for scheduled previews. Set the same environment variable for a local run. The local renderer needs fontconfig, Noto Sans Devanagari and Pillow with RAQM text shaping.
 

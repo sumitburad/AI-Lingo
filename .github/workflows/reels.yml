@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core fontconfig
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-dejavu-extra fonts-noto-core fontconfig
       - run: pip install -r requirements.txt
       - run: |
           if [ "$VOICE_DEMO" = "true" ]; then

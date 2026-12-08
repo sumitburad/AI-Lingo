@@ -1,0 +1,500 @@
+"""Render original illustrated motion graphics from the Reel script and its voice track."""
+
+import bisect
+import math
+import os
+import random
+import re
+import subprocess
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont, features
+
+W, H, FPS = 720, 1280, 30
+INK, PAPER, MINT, ORANGE = '#18282b', '#fff1cf', '#a2e4b9', '#ff8c4b'
+LILAC, SKY, RED = '#c6bbf8', '#a2d8ff', '#ff785f'
+PALETTES = [
+    ('#203b38', '#324f48', PAPER, MINT),
+    ('#efcf91', '#e0b979', INK, '#9d3c1e'),
+    ('#33335b', '#44446d', PAPER, LILAC),
+    ('#f5ab86', '#e79b78', INK, '#822d22'),
+    ('#203b38', '#324f48', PAPER, MINT),
+]
+DEMO_TITLES = [('Open-book', 'AI.'), ('Find the', 'right page.'), ('Turn a source', 'into an answer.'),
+               ('An old source?', 'Check the date.'), ('Think of', 'an open book.')]
+INTEROP_TITLES = [('Two agents.', 'Two formats.'), ('What if they', 'could connect?'),
+                  ('One cable.', 'Many devices.'), ('A shared', 'format.'), ('Just the', 'beginning.')]
+VISUALS = ('book', 'search', 'chip', 'network', 'signal', 'collection', 'compare')
+FONT_DIR = Path('/usr/share/fonts/truetype/dejavu')
+
+
+def clamp(x):
+    return min(1.0, max(0.0, x))
+
+
+def smooth(x):
+    x = clamp(x)
+    return x * x * (3 - 2 * x)
+
+
+def ramp(t, start, end):
+    return smooth((t - start) / (end - start))
+
+
+@lru_cache(maxsize=128)
+def face(style, size):
+    paths = {'bold': 'DejaVuSans-Bold.ttf', 'serif': 'DejaVuSerifCondensed-BoldItalic.ttf',
+             'mono': 'DejaVuSansMono-Bold.ttf'}
+    return ImageFont.truetype(str(FONT_DIR / paths[style]) if style in paths else style, size)
+
+
+def wrap(text, font, width):
+    lines = []
+    for word in text.split():
+        if lines and font.getlength(lines[-1] + ' ' + word) <= width:
+            lines[-1] += ' ' + word
+        else:
+            lines.append(word)
+    return lines
+
+
+class Ink:
+    """Local illustration coordinates make an object movable as one piece."""
+
+    def __init__(self, draw, x, y, scale=1):
+        self.d, self.x, self.y, self.s = draw, x, y, scale
+
+    def pts(self, points):
+        return [(round(self.x + x*self.s), round(self.y + y*self.s)) for x,y in points]
+
+    def line(self, points, color=INK, w=4):
+        self.d.line(self.pts(points), fill=color, width=max(1, round(w*self.s)), joint='curve')
+
+    def poly(self, points, color, w=4, edge=INK):
+        p = self.pts(points)
+        self.d.polygon(p, fill=color)
+        if w:
+            self.d.line(p+[p[0]], fill=edge, width=max(1,round(w*self.s)), joint='curve')
+
+    def box(self, left, top, right, bottom, color, radius=6, w=4):
+        self.d.rounded_rectangle(self.pts([(left,top),(right,bottom)]), radius=max(0,round(radius*self.s)),
+                                 fill=color, outline=INK if w else None, width=max(1,round(w*self.s)))
+
+    def oval(self, x, y, rx, ry, color=None, edge=INK, w=4):
+        self.d.ellipse(self.pts([(x-rx,y-ry),(x+rx,y+ry)]), fill=color, outline=edge if w else None,
+                       width=max(1,round(w*self.s)))
+
+    def text(self, x, y, value, size, color=INK, style='bold', anchor='mm'):
+        self.d.text(self.pts([(x,y)])[0], value, font=face(style,max(7,round(size*self.s))),
+                    fill=color, anchor=anchor)
+
+
+def star(o, x, y, radius, color, angle=0):
+    pts=[]
+    for i in range(16):
+        a=angle+i*math.pi/8
+        r=radius*(1 if i%2==0 else .34)
+        pts.append((x+r*math.cos(a),y+r*math.sin(a)))
+    o.poly(pts,color,0)
+
+
+def curve(a,b,c,d,steps=22):
+    return [tuple((1-t)**3*a[j]+3*(1-t)**2*t*b[j]+3*(1-t)*t*t*c[j]+t**3*d[j]
+                  for j in (0,1)) for t in (i/steps for i in range(steps+1))]
+
+
+def open_book(o, opening=1, turn=0, old=False, hours=True):
+    # Both pages share a curved spine. The cover, page block and leaf travel in depth.
+    w=52+140*opening
+    def page(side):
+        def pt(x,y): return (side*x*w, y)
+        return (curve((0,-58),pt(.25,-93),pt(.63,-100),pt(1,-81)) +
+                [pt(.96,78)] + curve(pt(.96,78),pt(.62,55),pt(.24,63),(0,96)))
+    for drop,color in [(13,INK),(7,MINT if not old else RED),(0,PAPER)]:
+        for side in (-1,1):
+            o.poly([(x,y+drop) for x,y in page(side)],color,4)
+    for side in (-1,1):
+        for y in (-43,-26,-9,24,40):
+            length=.74 if y<30 else .54
+            o.line(curve((side*.14*w,y+7),(side*.3*w,y-7),(side*.58*w,y-8),(side*length*w,y-4)), '#b5a78b',2)
+    if opening>.62:
+        k=w*.50
+        o.box(k-54,-37,k+54,11,RED if old else '#ffbc64',3,2)
+        if hours:
+            o.text(k,-13,'8 AM' if old else '9 AM',26)
+        else:
+            for yy in (-23,-11,-1): o.line([(k-36,yy),(k+24,yy)],INK,2)
+        o.poly([(-w*.63,-81),(-w*.46,-88),(-w*.47,-28),(-w*.54,-37),(-w*.63,-24)],ORANGE,2)
+    if 0 < turn < 1:
+        x=w*math.cos(math.pi*turn)
+        h=80*math.sin(math.pi*turn)
+        leaf=curve((0,-58),(x*.30,-70-h*.5),(x*.65,-84-h),(x,-81-h*.65))
+        leaf += [(x*.96,68-h*.65)]+curve((x*.96,68-h*.65),(x*.64,50-h),(x*.22,59),(0,96))
+        o.poly(leaf,'#fff8e5',3)
+        for y in (-35,-17,2):
+            o.line(curve((x*.17,y+5),(x*.45,y-h*.35),(x*.63,y-h*.55),(x*.76,y-h*.65)), '#c6b99c',2)
+
+
+def robot(o, t, glance=0, unsure=False):
+    bob=3*math.sin(2*math.pi*t)
+    o.line([(-32,55),(-39,75),(-53,75)],INK,8)
+    o.line([(23,55),(30,73),(46,73)],INK,8)
+    o.line([(10,-61),(21,-85+bob)],INK,5)
+    o.oval(22,-86+bob,8,8,ORANGE,w=3)
+    o.poly([(-61,-52),(-44,-64),(54,-64),(66,-51),(66,40),(52,54),(-49,54)],'#79a6a2')
+    o.box(-64,-54,54,57,PAPER,16,5)
+    o.box(-54,-39,43,28,INK,11,2)
+    ex=glance*5
+    blink = .5+.5*math.cos(2*math.pi*t)
+    eye_h=3 if blink>.995 else 10
+    for x in (-27,16):
+        o.oval(x+ex,-8,5,eye_h,MINT,w=0)
+    if unsure: o.line([(-37,-23),(-22,-20)],MINT,3)
+    o.box(-40,38,-15,43,ORANGE,2,0)
+    for x in (15,24,33): o.oval(x,40,2,2,INK,w=0)
+
+
+def lens(o):
+    o.line([(34,37),(78,85)],INK,23); o.line([(36,39),(75,80)],ORANGE,13)
+    o.oval(0,0,60,60,None,INK,12);o.oval(0,0,53,53,None,'#fff7db',5)
+    o.line(curve((-39,-12),(-35,-28),(-25,-36),(-11,-39)),PAPER,5)
+
+
+def bubble(o, text, width=162, fill=PAPER):
+    o.box(-width/2+4,-31+6,width/2+4,31+6,INK,15,0)
+    o.box(-width/2,-31,width/2,31,fill,15,4)
+    o.poly([(-width*.25,29),(-width*.35,48),(-width*.06,29)],fill,3)
+    o.line([(-width*.25+2,28),(-width*.06-1,28)],fill,5)
+    o.text(0,-1,text,23)
+
+
+def paper(o, old=False, answer=False):
+    o.poly([(-54,-66),(33,-66),(56,-44),(56,66),(-54,66)],RED if old else PAPER)
+    o.poly([(33,-66),(33,-44),(56,-44)],ORANGE,3)
+    o.text(0,-27,'REPLY' if answer else ('OLD' if old else 'HOURS'),15,style='mono')
+    o.box(-44,-3,45,32,'#ffbc64' if not old else '#ffc2a4',3,0)
+    o.text(1,14,'8 AM' if old else '9 AM',21)
+    o.line([(-33,47),(27,47)],INK,3)
+
+
+def route(o, points, progress, color):
+    o.line(points,INK,11);o.line(points,color,5)
+    pos=clamp(progress)*(len(points)-1);i=min(int(pos),len(points)-2);u=pos-i
+    x,y=(points[i][j]*(1-u)+points[i+1][j]*u for j in (0,1))
+    o.oval(x,y,12,12,ORANGE,w=3)
+
+
+def ground(draw,x,y,width):
+    Ink(draw,x,y).oval(0,0,width,15,'#142a2a',w=0)
+
+
+def demo_art(image, i, u):
+    draw=ImageDraw.Draw(image)
+    allink=Ink(draw,0,0)
+    bob=math.sin(math.tau*u)
+    if i==0:
+        # The question enters before the book unfolds; the little reader follows it.
+        ground(draw,358,831,230)
+        robot(Ink(draw,337+13*bob,538-12*ramp(u,0,.35),1.38),u,-1)
+        bubble(Ink(draw,501,423-15*ramp(u,0,.25),.96),'Open when?',174)
+        open_book(Ink(draw,340,720,1.48),ramp(u,.06,.52),ramp(u,.52,.87))
+    elif i==1:
+        ground(draw,350,795,244)
+        open_book(Ink(draw,333,657,1.65),1,ramp(u,.03,.34))
+        p=ramp(u,.24,.82)
+        lx=166+327*p;ly=662-67*math.sin(math.pi*p)-24*p
+        # The lens enlarges the actual moving print under it.
+        diameter=112
+        sample=image.crop((int(lx)-35,int(ly)-35,int(lx)+35,int(ly)+35))
+        sample=sample.resize((diameter,diameter),Image.Resampling.BICUBIC)
+        mask=Image.new('L',(diameter,diameter))
+        ImageDraw.Draw(mask).ellipse((0,0,diameter-1,diameter-1),fill=255)
+        image.paste(sample,(round(lx)-diameter//2,round(ly)-diameter//2),mask)
+        lens(Ink(draw,lx,ly,1.1))
+        if p>.96: star(allink,562,546,15,ORANGE,u)
+    elif i==2:
+        point=curve((141,594),(245,535),(212,732),(324,688))
+        route(allink,point,ramp(u,0,.48),MINT)
+        second=curve((367,680),(441,725),(439,512),(536,531))
+        if u>.38: route(allink,second,ramp(u,.43,.87),LILAC)
+        paper(Ink(draw,133,583-8*bob,.97))
+        robot(Ink(draw,336,687-8*math.sin(math.pi*u),1.04),u,1)
+        if u>.43:
+            s=.4+.6*ramp(u,.43,.72)
+            bubble(Ink(draw,524,524-8*ramp(u,.45,.8),s),'9 AM.',152,MINT)
+        if .06<u<.78:
+            outbound=u>=.49
+            trail=second if outbound else point
+            progress=ramp(u,.49,.78) if outbound else ramp(u,.06,.49)
+            xx,yy=trail[round(progress*(len(trail)-1))]
+            slip=Ink(draw,xx,yy-24,.84)
+            slip.box(-39,-16,39,16,ORANGE,4,3)
+            slip.text(0,0,'9 AM',16)
+        if u>.76: star(allink,579,462,18*ramp(u,.76,.9),ORANGE,u)
+    elif i==3:
+        ground(draw,348,814,208)
+        paper(Ink(draw,191+13*bob,663,1.34),old=True)
+        robot(Ink(draw,443,707,1.28),u,-1,True)
+        bubble(Ink(draw,450,516,1.14),'8 AM?',145)
+        # A visible correction mark traces itself across the obsolete sheet.
+        p=ramp(u,.38,.68)
+        if p: allink.line([(128,731),(128+119*p,731-147*p)],'#b02d23',9)
+        p=ramp(u,.57,.83)
+        if p: allink.line([(132,598),(132+114*p,598+133*p)],'#b02d23',9)
+    else:
+        ground(draw,354,823,218)
+        open_book(Ink(draw,336,694,1.42),1,ramp(u,.02,.32))
+        robot(Ink(draw,375,511-10*bob,.87),u,-1)
+        star(allink,539,572-10*bob,24,ORANGE,u*.5)
+        if u>.28:
+            p=ramp(u,.28,.79)
+            allink.line(curve((487,656),(610,642),(591,566),(566,550))[:max(2,round(23*p))],MINT,4)
+
+
+def choose_visual(scene):
+    choice=scene.get('visual')
+    if isinstance(choice,str) and choice in VISUALS:
+        return choice
+    text=' '.join(scene[k] for k in ('heading','body','narration')).lower()
+    for motif,pattern in [('search',r'find|retriev|search'),('book',r'book|page|librar'),
+                          ('network',r'connect|network|share'),('signal',r'audio|speak|sound|signal'),
+                          ('compare',r'evaluat|compar|limit'),('collection',r'data|dataset|collect')]:
+        if re.search(pattern,text): return motif
+    return 'chip'
+
+
+def topic_art(draw,scene,u):
+    motif=choose_visual(scene)
+    o=Ink(draw,341,659,1.21)
+    t=math.tau*u
+    if motif in ('book','search'):
+        open_book(o,.5+.5*ramp(u,0,.35),ramp(u,.35,.74),hours=False)
+        if motif=='search': lens(Ink(draw,233+201*ramp(u,.1,.85),650-42*math.sin(t/2),.74))
+    elif motif in ('network','collection'):
+        nodes=[(-139,-66),(-93,102),(105,-100),(154,46),(-12,-130)]
+        for j,(x,y) in enumerate(nodes):
+            path=curve((x,y),(x*.6,y*1.3),(x*.2,y*.1),(0,0))
+            route(o,path,(u+j/len(nodes))%1,MINT)
+            o.oval(x,y,22,22,PAPER if j%2 else LILAC)
+        robot(Ink(draw,341,659,.82),u)
+    elif motif=='signal':
+        for j in range(-11,12):
+            x=j*12;h=9+(30+62*(1-abs(j)/12))*(.5+.5*math.sin(t*2+j*.59))
+            o.box(x-4,-h,x+4,h,ORANGE if j%4==0 else MINT,3,2)
+    elif motif=='compare':
+        angle=.15*math.sin(t)
+        def height(x): return x*math.sin(angle)
+        o.poly([(-41,112),(0,-38),(41,112)],ORANGE)
+        o.line([(-145,height(-145)-45),(145,height(145)-45)],INK,10)
+        for x in (-117,117):
+            y=height(x)-43
+            o.line([(x-42,y+92),(x,y),(x+42,y+92)],PAPER,4)
+            o.poly([(x-49,y+91),(x+49,y+91),(x+28,y+111),(x-28,y+111)],LILAC)
+    else:
+        for j in range(4):
+            yy=-68+j*41
+            route(o,curve((-168,yy),(-117,yy),(-117,yy*.7),(-79,yy*.7)),(u+j*.19)%1,MINT)
+        robot(Ink(draw,372,650+9*math.sin(t),1.52),u,math.sin(t))
+
+
+
+def plug(o, end, y, color):
+    o.box(end-84,y-38,end-10,y+38,color,13,5)
+    o.box(end-13,y-24,end+27,y+24,'#d2d8c9',6,4)
+    o.box(end+11,y-14,end+20,y+14,INK,3,0)
+    for dx in (62,50,38): o.line([(end-dx,y-17),(end-dx,y+17)],INK,3)
+
+
+def socket(o,x,y):
+    o.box(x-13,y-42,x+21,y+42,PAPER,7,5)
+    o.box(x-6,y-28,x+10,y+28,INK,5,0)
+
+
+def message_icon(o,x,y,shape,color):
+    if shape=='triangle': o.poly([(x,y-13),(x+14,y+10),(x-14,y+10)],color,2)
+    elif shape=='dot': o.oval(x,y,12,12,color,w=2)
+    else: o.box(x-11,y-11,x+11,y+11,color,3,2)
+
+
+def interop_art(draw,i,u):
+    o=Ink(draw,0,0)
+    phase=math.tau*u
+    if i in (0,3):
+        online=i==3
+        for side,x in enumerate((168,496)):
+            sub=Ink(draw,x,660+7*math.sin(phase+side),1.17)
+            robot(sub,u+.18*side,1-2*side)
+            msg=Ink(draw,x+7,495+3*math.cos(phase+side))
+            msg.box(-47,-31,47,28,PAPER,13,4)
+            msg.poly([(-21,24),(-29,41),(-4,25)],PAPER,3)
+            message_icon(msg,3,-1,'square' if online or side==0 else 'triangle',
+                         ORANGE if side==0 else SKY)
+        if online:
+            arc=curve((182,761),(237,831),(432,831),(486,761),60)
+            o.line(arc,INK,15);o.line(arc,MINT,7)
+            for off in (0,.48):
+                idx=round(((1.6*u+off)%1)*(len(arc)-1));x,y=arc[idx]
+                message_icon(o,x,y,'square',ORANGE)
+        else:
+            travel=math.sin(math.pi*u)**2
+            message_icon(o,233+70*travel,648,'square',ORANGE)
+            message_icon(o,431-65*travel,648,'triangle',SKY)
+            o.line([(330,602),(315,651),(335,645),(319,689)],RED,5)
+    elif i==1:
+        order=[(136,603),(300,493),(513,587),(374,755)]
+        for j in range(3):
+            x,y=order[j];xx,yy=order[j+1]
+            path=curve((x,y),(x+54,y-45),(xx-40,yy-32),(xx,yy),40)
+            scale=ramp(u,j*.16,j*.16+.36)
+            if scale: o.line(path[:max(2,round(len(path)*scale))],INK,8)
+        for j,(x,y) in enumerate(order):
+            robot(Ink(draw,x,y+6*math.sin(phase+j),.72),u+.12*j)
+    elif i==2:
+        dock=Ink(draw,494,622,1.04)
+        dock.box(-77,-112,78,116,LILAC,24,5)
+        dock.box(-62,-91,62,75,INK,10,3)
+        dock.oval(0,95,8,8,PAPER,w=3)
+        socket(o,416,660)
+        p=ramp(u,.13,.65);end=230+168*p
+        path=curve((-28,721),(85,824),(120+60*p,656),(end-65,660),60)
+        o.line(path,INK,35);o.line(path,ORANGE,24)
+        plug(o,end,660,ORANGE)
+        if p>.97:
+            bolt=[(495,557),(463,610),(488,610),(478,644),(520,587),(495,587)]
+            o.poly(bolt,MINT,0)
+            for j in (-1,0,1):
+                o.line([(554,578+j*20),(565+11*math.sin(phase)**2,578+j*28)],PAPER,3)
+    else:
+        # The bridge is being built. The dotted final section stays open.
+        stations=[(145,673),(344,573),(523,688)]
+        arc=curve(stations[0],(198,685),(264,542),stations[1],40)
+        o.line(arc,INK,13);o.line(arc,MINT,6)
+        arc=curve(stations[1],(431,534),(466,694),stations[2],40)
+        for j in range(0,38,5): o.line(arc[j:j+3],PAPER,4)
+        for j,(x,y) in enumerate(stations):
+            robot(Ink(draw,x,y+4*math.sin(phase+j),.77),u+.2*j)
+        lens(Ink(draw,461+15*math.sin(phase),634,.63))
+
+
+def background(i):
+    base,ink,_,_=PALETTES[i]
+    im=Image.new('RGB',(W,H),base);d=ImageDraw.Draw(im)
+    # Off-centre printed rings connect the changing compositions.
+    cx,cy=[(333,673),(250,655),(373,680),(385,665),(336,654)][i]
+    for radius in (179,202,229,261,298,341):
+        d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=ink,width=2)
+    rng=random.Random(24+i)
+    for _ in range(4700):
+        x,y=rng.randrange(W),rng.randrange(H)
+        d.point((x,y),fill=ink)
+    return im
+
+
+def title_layer(lines,i,brand):
+    _,_,fg,accent=PALETTES[i]
+    im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
+    mark=Ink(d,69,95,.62)
+    for j in range(3):
+        mark.poly([(-26+j*15,9),(-17+j*15,-12),(-4+j*15,-12),(-13+j*15,9)],accent,0)
+    d.text((102,94),brand,font=face('mono',21),anchor='lm',fill=fg)
+    size=78
+    while size>30:
+        f=face('serif',size)
+        rows=lines if isinstance(lines,tuple) else wrap(lines,f,598)
+        if max(f.getlength(line) for line in rows)<610 and len(rows)<=3: break
+        size-=2
+    for n,line in enumerate(rows):
+        d.text((48,156+n*(size+4)),line,font=f,fill=fg if n==0 else accent,anchor='lt',stroke_width=0)
+    return im
+
+
+def captions(text,fontpath):
+    # Short phrases keep phone captions legible at the bottom of the picture.
+    f=face(fontpath,37)
+    phrases=[];words=[]
+    for word in text.split():
+        trial=words+[word]
+        if words and (len(wrap(' '.join(trial),f,565))>2 or len(trial)>10):
+            phrases.append(' '.join(words));words=[]
+        words.append(word)
+        if len(words)>=4 and re.search(r'[।?!.,;:]$',word):
+            phrases.append(' '.join(words));words=[]
+    if words: phrases.append(' '.join(words))
+    if not phrases: raise ValueError('Empty caption')
+    total=sum(len(p.split()) for p in phrases);ends=[];layers=[];used=0
+    for phrase in phrases:
+        used+=len(phrase.split());ends.append(used/total)
+        im=Image.new('RGBA',(W,152));d=ImageDraw.Draw(im)
+        rows=wrap(phrase,f,565)
+        for n,line in enumerate(rows):
+            d.text((336,68+(n-(len(rows)-1)/2)*51),line,font=f,fill=PAPER,anchor='mm',
+                   stroke_width=1,stroke_fill=INK)
+        layers.append(im)
+    return ends,layers
+
+
+def scene_times(audio, seconds, scenes):
+    # Favor pauses near word-weighted cuts without relying on a second speech API.
+    detect=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(audio),'-vn','-af',
+                           'silencedetect=noise=-36dB:d=0.16','-f','null','-'],
+                          capture_output=True,text=True,check=True)
+    gaps=[float(e)-float(d)/2 for e,d in re.findall(r'silence_end: ([\d.]+) \| silence_duration: ([\d.]+)',detect.stderr)]
+    weights=[len(s['narration'].split()) for s in scenes]; timeline=[0.]
+    for i in range(1,len(weights)):
+        target=seconds*sum(weights[:i])/sum(weights)
+        nearby=[g for g in gaps if abs(g-target)<1.0 and timeline[-1]+.6<g<seconds-.6]
+        timeline.append(min(nearby,key=lambda g:abs(g-target),default=target))
+    return timeline+[seconds]
+
+
+def animate(script,audio,video,seconds,demo=False,hindi=False):
+    scenes=script['scenes'];timeline=scene_times(audio,seconds,scenes)
+    caption_face='bold'
+    if hindi:
+        if not features.check('raqm'): raise RuntimeError('Hindi captions require complex text shaping')
+        family,caption_face=subprocess.check_output(['fc-match','-f','%{family}\n%{file}','Noto Sans Devanagari'],text=True).splitlines()
+        if 'Noto Sans Devanagari' not in family: raise RuntimeError('Install Noto Sans Devanagari for Hindi captions')
+    interop = script.get('term','').strip().lower() == 'interoperability' and 'cable' in scenes[2]['narration'].lower()
+    brand=os.getenv('BRAND_NAME','AI LINGO')
+    backs=[background(i) for i in range(len(scenes))]
+    headings = DEMO_TITLES if demo else (INTEROP_TITLES if interop else [s['heading'] for s in scenes])
+    titles=[title_layer(heading,i,brand) for i,heading in enumerate(headings)]
+    subs=[captions(s['subtitle_hi'] if hindi else s['narration'],caption_face) for s in scenes]
+    command=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
+             '-r',str(FPS),'-i','pipe:0','-i',str(audio),'-map','0:v','-map','1:a:0','-vf',
+             'scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-threads','2',
+             '-preset','veryfast','-crf','21','-c:a','aac','-ar','48000','-b:a','128k',
+             '-shortest','-movflags','+faststart',str(video)]
+    with subprocess.Popen(command,stdin=subprocess.PIPE) as encoder:
+        try:
+            for frame in range(math.ceil(seconds*FPS)):
+                ts=frame/FPS
+                i=min(len(scenes)-1,bisect.bisect_right(timeline,ts)-1)
+                u=clamp((ts-timeline[i])/(timeline[i+1]-timeline[i]))
+                img=backs[i].copy();d=ImageDraw.Draw(img)
+                if demo: demo_art(img,i,u)
+                elif interop: interop_art(d,i,u)
+                else: topic_art(d,scenes[i],u)
+                if not demo:
+                    # Move the camera with the action and leave captions fixed in the safe area.
+                    travel=ramp(u,.06,.91)
+                    inset=round((12 if i%2 else 34)*travel)
+                    left=round(inset*(.5 if i==2 else 1.0))
+                    top=round(inset*1.7)
+                    if inset:
+                        img=img.transform((W,H),Image.Transform.EXTENT,
+                                          (left,top,W-2*inset+left,H-2*inset*H/W+top),
+                                          Image.Resampling.BILINEAR)
+                        d=ImageDraw.Draw(img)
+                title=titles[i]
+                img.paste(title,(0,0),title)
+                ends,layers=subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]
+                # A full-bleed dark ink field gives English and Devanagari equal contrast.
+                d.polygon([(0,918),(W,890),(W,H),(0,H)],fill=INK)
+                d.line([(50,964),(95,964)],fill=ORANGE,width=5)
+                img.paste(cap,(0,971),cap)
+                encoder.stdin.write(img.tobytes())
+        finally:
+            encoder.stdin.close()
+        if encoder.wait(): raise RuntimeError('Motion graphics encoder failed')
