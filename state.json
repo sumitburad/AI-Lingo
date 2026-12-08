@@ -27,22 +27,5 @@
     }
   ],
   "pending": null,
-  "prepared": [
-    {
-      "video_sha256": "8738ee42b4d9c01a6e7539a3e7abb93e20de24aedc660fcc6ba38b7d4f288505",
-      "date": "2026-12-08",
-      "topic": "AI Code Generation Cost",
-      "term": "Agentic Coding",
-      "sources": [
-        {
-          "source": "GitHub Blog",
-          "url": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
-          "title": "Copilot Fusion: #1 among coding agents, at one-third the cost",
-          "summary": "Copilot Fusion chooses the models, workflow, and reasoning effort for every turn of an agentic coding task. Here's how we built it, and how it ranked first on the Artificial Analysis Coding Agent Index. The post Copilot Fusion: #1 among coding agents, at one-third the cost appeared first on The GitHub Blog .",
-          "date": "2026-12-07T16:54:29+00:00",
-          "id": 29
-        }
-      ]
-    }
-  ]
+  "prepared": []
 }
