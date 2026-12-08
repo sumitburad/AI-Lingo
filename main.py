@@ -355,14 +355,33 @@ def issue_text(value,limit=100):
     # Feed and model text shown outside a code block: no mentions, links or markup.
     return re.sub(r'[^\w\s.,:;!?\'&+-]','',one_line(value,limit)).replace('www.','www ').strip()
 
-def ready_note(d,video_url):
+def ready_note(d,video_url,auto=False,run_url=''):
     if not re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/reel\.mp4',video_url):
         raise RuntimeError('Unexpected video link')
+    if auto and not re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/actions/runs/\d+',run_url):
+        raise RuntimeError('Unexpected run link')
     day=dt.date.fromisoformat(TODAY).strftime('%d %b').lstrip('0')
-    title=f"Reel ready for {day}: {issue_text(d['topic'],80)}"
     # The caption sits in a code block so GitHub shows it verbatim and cannot turn it into mentions or links.
     caption=d['caption'].replace('`',"'").replace('\r','')
     hindi=' · Hindi subtitles' if any(s.get('subtitle_hi') for s in d['scenes']) else ''
+    if auto:
+        title=f"Posting at 7 PM on {day}: {issue_text(d['topic'],80)}"
+        body=f"""This Reel will be posted to Instagram automatically at 7:00 PM IST, with the AI label.
+To stop it, open this run and cancel it before then: {run_url}
+
+**Video:** {video_url}
+
+**Caption:**
+
+````text
+{caption}
+````
+
+Topic: {issue_text(d['topic'])} · Term: {issue_text(d['term'],60)}{hindi}
+The result is added here after 7 PM.
+"""
+        return title,body
+    title=f"Reel ready for {day}: {issue_text(d['topic'],80)}"
     body=f"""Today's Reel is ready. Nothing has been posted to Instagram.
 
 **1. Video:** {video_url}
@@ -440,7 +459,8 @@ def main():
     demo='--demo' in sys.argv
     state=json.loads(STATE.read_text())
     if '--ready-note' in sys.argv:
-        title,body=ready_note(json.loads((OUT/'script.json').read_text()),os.getenv('READY_VIDEO_URL',''))
+        title,body=ready_note(json.loads((OUT/'script.json').read_text()),os.getenv('READY_VIDEO_URL',''),
+                              os.getenv('READY_AUTO','false').lower()=='true',os.getenv('READY_RUN_URL',''))
         (OUT/'ready-title.txt').write_text(title); (OUT/'ready.md').write_text(body)
         return
     if '--record-prepared' in sys.argv:

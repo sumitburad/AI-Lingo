@@ -12,6 +12,10 @@ on:
         description: Add Hindi subtitles and keep the English narration
         type: boolean
         default: false
+      auto_publish:
+        description: Post this news Reel to Instagram automatically at 7 PM IST (cancel the run to stop it)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -62,6 +66,8 @@ jobs:
     permissions:
       contents: write
       issues: write
+    outputs:
+      issue: ${{ steps.share.outputs.issue }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,9 +81,12 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - name: Share the video and caption, and record the story
+        id: share
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: reel-${{ github.run_id }}-${{ github.run_attempt }}
+          READY_AUTO: ${{ inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
+          READY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           export READY_VIDEO_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/reel.mp4"
           python main.py --ready-note
@@ -88,7 +97,8 @@ jobs:
           for n in $(gh issue list --label reel-ready --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "A newer Reel is ready."
           done
-          gh issue create --title "$title" --body-file output/ready.md --label reel-ready
+          url=$(gh issue create --title "$title" --body-file output/ready.md --label reel-ready)
+          echo "issue=${url##*/}" >> "$GITHUB_OUTPUT"
           # Keep the seven newest ready-to-post videos.
           gh release list --limit 100 --json tagName,createdAt \
             --jq '[.[] | select(.tagName | startswith("reel-"))] | sort_by(.createdAt) | reverse | .[7:] | .[].tagName' |
@@ -96,3 +106,63 @@ jobs:
           git config user.name reels-bot
           git config user.email reels-bot@users.noreply.github.com
           python main.py --record-prepared
+  publish:
+    # With auto_publish, post the news Reel at 19:00 IST with the AI label. Cancel the run before then to stop it.
+    needs: [reel, ready]
+    if: ${{ needs.ready.result == 'success' && inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - name: Wait until 19:00 IST
+        run: |
+          now=$(date +%s); target=$(TZ=Asia/Kolkata date -d 'today 19:00' +%s); wait=$(( target - now ))
+          if [ "$wait" -gt 14400 ]; then
+            echo "::error::Started more than four hours before 19:00 IST, so this Reel was not posted."
+            exit 1
+          fi
+          if [ "$wait" -gt 0 ]; then
+            echo "Posting at 19:00 IST, in $(( wait / 60 )) minutes."
+            sleep "$wait"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Publish to Instagram
+        id: post
+        env:
+          ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: |
+          git config user.name reels-bot
+          git config user.email reels-bot@users.noreply.github.com
+          python main.py --publish-reviewed
+      - name: Note the result on the issue
+        if: ${{ always() && needs.ready.outputs.issue != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ needs.ready.outputs.issue }}
+          OUTCOME: ${{ steps.post.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$OUTCOME" = success ]; then
+            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Posted to Instagram at $(TZ=Asia/Kolkata date +%H:%M) IST."
+            gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY"
+          else
+            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Not posted (the step ended as: ${OUTCOME:-not run}). Details: $RUN_URL"
+          fi
