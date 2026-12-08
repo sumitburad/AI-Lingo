@@ -409,9 +409,40 @@ def title_layer(lines,i,brand):
     return im
 
 
+LATIN = re.compile(r'[A-Za-zÀ-ɏ]+')
+
+
+class MixedFont:
+    """Noto Sans Devanagari has no Latin letters, so English words in Hindi captions (AI, GitHub) use DejaVu Sans."""
+
+    def __init__(self, devanagari, latin):
+        self.dev, self.lat = devanagari, latin
+
+    def runs(self, text):
+        out, pos = [], 0
+        for m in LATIN.finditer(text):
+            if m.start() > pos: out.append((text[pos:m.start()], self.dev))
+            out.append((m.group(), self.lat)); pos = m.end()
+        if pos < len(text): out.append((text[pos:], self.dev))
+        return out
+
+    def getlength(self, text):
+        return sum(f.getlength(t) for t, f in self.runs(text))
+
+    def draw(self, d, centre, text, **style):
+        # Same visual centre as anchor 'mm', with every run sharing one baseline.
+        ascent, descent = self.dev.getmetrics()
+        x, baseline = centre[0] - self.getlength(text) / 2, centre[1] + (ascent - descent) / 2
+        for t, f in self.runs(text):
+            d.text((x, baseline), t, font=f, anchor='ls', **style)
+            x += f.getlength(t)
+
+
 def captions(text,fontpath):
     # Short phrases keep phone captions legible at the bottom of the picture.
     f=face(fontpath,37)
+    if fontpath!='bold':
+        f=MixedFont(f,face(str(FONT_DIR/'DejaVuSans.ttf'),34))
     phrases=[];words=[]
     for word in text.split():
         trial=words+[word]
@@ -428,8 +459,11 @@ def captions(text,fontpath):
         im=Image.new('RGBA',(W,152));d=ImageDraw.Draw(im)
         rows=wrap(phrase,f,565)
         for n,line in enumerate(rows):
-            d.text((336,68+(n-(len(rows)-1)/2)*51),line,font=f,fill=PAPER,anchor='mm',
-                   stroke_width=1,stroke_fill=INK)
+            centre=(336,68+(n-(len(rows)-1)/2)*51)
+            if isinstance(f,MixedFont):
+                f.draw(d,centre,line,fill=PAPER,stroke_width=1,stroke_fill=INK)
+            else:
+                d.text(centre,line,font=f,fill=PAPER,anchor='mm',stroke_width=1,stroke_fill=INK)
         layers.append(im)
     return ends,layers
 
