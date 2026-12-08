@@ -109,27 +109,51 @@ def headlines(history):
     if not items: raise RuntimeError('No usable recent source; skip rather than invent news.')
     return items
 
-def gemini_post(url, body):
+BUSY = r'(HTTP (429|500|502|503|504) |Network request failed)'
+BACKUP_IN_USE = {}
+
+def gemini_post(url, body, waits=(15, 45, 120)):
     # Google sometimes answers 429 or 5xx when busy, at times for minutes. These calls publish nothing and
-    # cost nothing on the free tier, so wait and try three more times before stopping. Publishing calls never retry.
-    for wait in (15, 45, 120, None):
+    # cost nothing on the free tier, so wait and try again before stopping. Publishing calls never retry.
+    for wait in (*waits, None):
         try:
             return safe_request('POST',url,headers={'x-goog-api-key':require('GEMINI_API_KEY')},json=body,timeout=120).json()
         except RuntimeError as e:
-            if wait is None or not re.match(r'(HTTP (429|500|502|503|504) |Network request failed)',str(e)): raise
+            if wait is None or not re.match(BUSY,str(e)): raise
             print(f'Gemini request failed ({e}); retrying in {wait} s.')
             time.sleep(wait)
 
-def gemini(model, body):
+def with_backup(kind, primary, backup, call):
+    # One Gemini model can stay busy for many minutes while another answers. After about a minute of busy
+    # replies, try the backup model and keep it for the rest of this run. Any other error stops as before,
+    # and if the backup fails too, the original busy error is raised.
+    if kind in BACKUP_IN_USE or not backup or backup == primary:
+        return call(BACKUP_IN_USE.get(kind, primary), (15, 45, 120))
+    try:
+        return call(primary, (15, 45))
+    except RuntimeError as busy:
+        if not re.match(BUSY, str(busy)): raise
+        print(f'{primary} stayed busy; trying the backup model {backup}.')
+        try:
+            result = call(backup, (15, 45, 120))
+        except RuntimeError as e:
+            print(f'The backup model did not help ({e}).')
+            raise busy from None
+        BACKUP_IN_USE[kind] = backup
+        return result
+
+def gemini(model, body, waits=(15, 45, 120)):
     if not re.fullmatch(r'[a-zA-Z0-9._-]+',model): raise RuntimeError('Invalid model name')
     url=f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
-    r=gemini_post(url,body)
+    r=gemini_post(url,body,waits)
     c=r.get('candidates',[])
     if not c or c[0].get('finishReason') not in ('STOP',None): raise RuntimeError('Model did not complete normally')
     return c[0]['content']['parts']
 
 def ask_json(prompt):
-    parts=gemini(os.getenv('GEMINI_MODEL','gemini-3.1-flash-lite'),{'contents':[{'parts':[{'text':prompt}]}], 'generationConfig':{'responseMimeType':'application/json'}})
+    body={'contents':[{'parts':[{'text':prompt}]}], 'generationConfig':{'responseMimeType':'application/json'}}
+    parts=with_backup('text',os.getenv('GEMINI_MODEL','gemini-3.1-flash-lite'),os.getenv('GEMINI_BACKUP_MODEL','gemini-3.5-flash-lite'),
+                      lambda model,waits: gemini(model,body,waits))
     return json.loads(''.join(p['text'] for p in parts if 'text' in p and not p.get('thought')))
 
 class DraftError(RuntimeError):
@@ -319,8 +343,11 @@ def tts(text,path,demo=False):
     style=os.getenv('TTS_STYLE') or ('Warm, relaxed technology podcast host talking to one friend. Natural English conversation, curious opening, varied sentence melody, short natural pauses, gentle emphasis on key ideas, about 135 to 155 words per minute. Avoid a newsreader cadence, artificial excitement and exaggerated delivery.')
     if not re.fullmatch(r'gemini-3\.8-flash(?:-lite)?-tts',model):
         raise RuntimeError('Choose gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts for this voice workflow.')
-    body={'model':model,'input':[{'type':'user_input','content':[{'type':'text','text':text,'annotations':[{'type':'speech_metadata','style':style}]}]}], 'response_format':{'type':'audio'}, 'generation_config':{'speech_config':[{'voice':voice}]}}
-    result=gemini_post('https://generativelanguage.googleapis.com/v1beta/interactions',body)
+    backup='gemini-3.8-flash-lite-tts' if model=='gemini-3.8-flash-tts' else 'gemini-3.8-flash-tts'
+    def speak(m,waits):
+        body={'model':m,'input':[{'type':'user_input','content':[{'type':'text','text':text,'annotations':[{'type':'speech_metadata','style':style}]}]}], 'response_format':{'type':'audio'}, 'generation_config':{'speech_config':[{'voice':voice}]}}
+        return gemini_post('https://generativelanguage.googleapis.com/v1beta/interactions',body,waits)
+    result=with_backup('voice',model,backup,speak)
     if result.get('status')!='completed': raise RuntimeError('Voice generation did not complete; no post.')
     audio=[part for step in result.get('steps',[]) if step.get('type')=='model_output' for part in step.get('content',[]) if part.get('type')=='audio' and part.get('data')]
     if len(audio)!=1: raise RuntimeError('Expected one complete voice track; no post.')
