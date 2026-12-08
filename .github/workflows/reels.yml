@@ -52,3 +52,47 @@ jobs:
             output/caption.txt
           retention-days: 2
           if-no-files-found: error
+  ready:
+    # Hand each news preview to the owner ready to post from the Instagram app: a public video link
+    # and the caption, in an issue GitHub notifies about. Nothing is posted to Instagram here.
+    needs: reel
+    if: ${{ needs.reel.result == 'success' && inputs.voice_demo != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Share the video and caption, and record the story
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: reel-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          export READY_VIDEO_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/reel.mp4"
+          python main.py --ready-note
+          title=$(cat output/ready-title.txt)
+          gh release create "$TAG" output/reel.mp4 output/caption.txt --prerelease --target "$GITHUB_SHA" \
+            --title "$title" --notes "Ready to post from the Instagram app. Not posted yet."
+          gh label create reel-ready --color 0E8A16 --description "Reel ready to post" --force
+          for n in $(gh issue list --label reel-ready --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "A newer Reel is ready."
+          done
+          gh issue create --title "$title" --body-file output/ready.md --label reel-ready
+          # Keep the seven newest ready-to-post videos.
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("reel-"))] | sort_by(.createdAt) | reverse | .[7:] | .[].tagName' |
+            while read -r old; do gh release delete "$old" --yes --cleanup-tag; done
+          git config user.name reels-bot
+          git config user.email reels-bot@users.noreply.github.com
+          python main.py --record-prepared

@@ -270,6 +270,46 @@ def render(d,demo=False,hindi_subtitles=False):
     return video
 
 
+def issue_text(value,limit=100):
+    # Feed and model text shown outside a code block: no mentions, links or markup.
+    return re.sub(r'[^\w\s.,:;!?\'&+-]','',one_line(value,limit)).replace('www.','www ').strip()
+
+def ready_note(d,video_url):
+    if not re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/reel\.mp4',video_url):
+        raise RuntimeError('Unexpected video link')
+    day=dt.date.fromisoformat(TODAY).strftime('%d %b').lstrip('0')
+    title=f"Reel ready for {day}: {issue_text(d['topic'],80)}"
+    # The caption sits in a code block so GitHub shows it verbatim and cannot turn it into mentions or links.
+    caption=d['caption'].replace('`',"'").replace('\r','')
+    hindi=' · Hindi subtitles' if any(s.get('subtitle_hi') for s in d['scenes']) else ''
+    body=f"""Today's Reel is ready. Nothing has been posted to Instagram.
+
+**1. Video:** {video_url}
+Open the link on your phone and save the video.
+
+**2. Caption:** copy everything in the box.
+
+````text
+{caption}
+````
+
+**3. In the Instagram app:** tap + → Reel → choose the video → paste the caption → turn on the **AI label** in the post's settings (the narration is an AI voice, and unlabelled AI audio is not recommended to non-followers) → then Share, Schedule for 7:00 PM, or Save draft.
+
+Topic: {issue_text(d['topic'])} · Term: {issue_text(d['term'],60)}{hindi}
+This issue closes when the next Reel is ready.
+"""
+    return title,body
+
+def record_prepared(state):
+    # Stories handed over for manual posting count as used, so later previews pick something new.
+    d=json.loads((OUT/'script.json').read_text())
+    digest=hashlib.sha256((OUT/'reel.mp4').read_bytes()).hexdigest()
+    prepared=state.setdefault('prepared',[])
+    if any(p.get('video_sha256')==digest for p in prepared): return
+    prepared.append({'video_sha256':digest,'date':TODAY,'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[])})
+    del prepared[:-90]
+    persist(state)
+
 def persist(state):
     STATE.write_text(json.dumps(state,indent=2,ensure_ascii=False)+'\n')
     run(['git','add','state.json']); run(['git','commit','-m','Update reel automation state']); run(['git','push'])
@@ -318,6 +358,13 @@ def publish(state,d,video,t):
 def main():
     demo='--demo' in sys.argv
     state=json.loads(STATE.read_text())
+    if '--ready-note' in sys.argv:
+        title,body=ready_note(json.loads((OUT/'script.json').read_text()),os.getenv('READY_VIDEO_URL',''))
+        (OUT/'ready-title.txt').write_text(title); (OUT/'ready.md').write_text(body)
+        return
+    if '--record-prepared' in sys.argv:
+        record_prepared(state)
+        return
     if '--publish-reviewed' in sys.argv:
         if os.getenv('ENABLE_PUBLISH') != 'true':
             raise RuntimeError('Publishing is disabled')
@@ -345,7 +392,8 @@ def main():
             add_hindi_subtitles(d['scenes'], DEMO_HINDI)
             d['caption'] = demo_caption(True)
     else:
-        d = script(headlines(state['published']),state['published'],hindi_subtitles)
+        history = state['published'] + state.get('prepared', [])
+        d = script(headlines(history),history,hindi_subtitles)
     (OUT/'script.json').write_text(json.dumps(d,indent=2,ensure_ascii=False)); (OUT/'caption.txt').write_text(d['caption'])
     render(d,demo,hindi_subtitles)
     print('Preview ready.')
