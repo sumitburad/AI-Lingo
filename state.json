@@ -16,19 +16,17 @@
         }
       ],
       "media_id": "18222245833345968"
-    }
-  ],
-  "pending": {
-    "container": "17935696152423983",
-    "record": {
+    },
+    {
       "video_sha256": "499e80c39bd9d85d1dc85df9c00cb194bc88cf865fa84ea75407f60d468ee221",
       "date": "2026-12-08",
       "topic": "Retrieval-augmented generation",
       "term": "RAG",
-      "sources": []
-    },
-    "cloud_id": "tech-reels/2026-12-08-1796736491"
-  },
+      "sources": [],
+      "media_id": "18580719886078918"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "08224262289212d068e55ed25fc764511e94c63c5753668712291f12115aec6a",
