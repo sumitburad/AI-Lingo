@@ -25,7 +25,7 @@ jobs:
   reel:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PREVIEWS == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
@@ -40,7 +40,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-dejavu-extra fonts-noto-core fontconfig
+      - name: Install ffmpeg and fonts
+        timeout-minutes: 20
+        run: |
+          # Ubuntu package mirrors sometimes crawl for half an hour. Give up on a stalled download after 20 s,
+          # limit each try, and after a failed try switch to another mirror. Finished downloads are kept.
+          opts=(-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          for mirror in '' http://archive.ubuntu.com/ubuntu http://azure.archive.ubuntu.com/ubuntu; do
+            if [ -n "$mirror" ]; then
+              echo "Installing packages stalled or failed; switching to $mirror."
+              sudo dpkg --configure -a || true
+              sudo sed -i -E "s#https?://[A-Za-z0-9.-]*archive\.ubuntu\.com/ubuntu/?#$mirror/#g" /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+            fi
+            if sudo timeout 120 apt-get "${opts[@]}" update -qq &&
+               sudo timeout 240 apt-get "${opts[@]}" install -y ffmpeg fonts-dejavu-core fonts-dejavu-extra fonts-noto-core fontconfig; then
+              exit 0
+            fi
+          done
+          echo "::error::Could not install ffmpeg and fonts from three Ubuntu mirrors."
+          exit 1
       - run: pip install -r requirements.txt
       - run: |
           if [ "$VOICE_DEMO" = "true" ]; then
