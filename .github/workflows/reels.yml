@@ -25,7 +25,7 @@ jobs:
   reel:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PREVIEWS == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}

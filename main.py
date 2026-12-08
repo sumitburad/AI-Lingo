@@ -110,9 +110,9 @@ def headlines(history):
     return items
 
 def gemini_post(url, body):
-    # Google sometimes answers 429 or 5xx when busy. These calls publish nothing and cost nothing
-    # on the free tier, so wait and try twice more before stopping. Publishing calls never retry.
-    for wait in (10, 30, None):
+    # Google sometimes answers 429 or 5xx when busy, at times for minutes. These calls publish nothing and
+    # cost nothing on the free tier, so wait and try three more times before stopping. Publishing calls never retry.
+    for wait in (15, 45, 120, None):
         try:
             return safe_request('POST',url,headers={'x-goog-api-key':require('GEMINI_API_KEY')},json=body,timeout=120).json()
         except RuntimeError as e:
