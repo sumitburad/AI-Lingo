@@ -19,7 +19,15 @@ FEEDS = {
     'Ars Technica': 'https://arstechnica.com/feed/',
     'The Verge': 'https://www.theverge.com/rss/index.xml',
 }
-DEMO = {'topic':'Retrieval-augmented generation','term':'RAG','caption':'RAG gives an AI system relevant reference material before it answers. It can still make mistakes. #AIExplained #TechSimplified', 'source_ids':[], 'scenes':[
+# Search keywords and at most five hashtags belong in the caption; no requests to share or comment.
+DEMO_BODY = ('What is RAG, or retrieval-augmented generation? Think of it as open-book AI: before answering, '
+             'the system looks up relevant reference material and uses it to write the reply. That can improve '
+             'answers, but an outdated or wrong source can still mislead it, so the source and its date matter.')
+DEMO_HINDI_LINE = 'हिंदी सबटाइटल के साथ: RAG क्या है और यह कैसे काम करता है?'
+DEMO_TAGS = '#RAG #GenerativeAI #AIExplained #LearnAI #TechSimplified'
+def demo_caption(hindi=False):
+    return DEMO_BODY+'\n\n'+(DEMO_HINDI_LINE+'\n\n' if hindi else '')+DEMO_TAGS
+DEMO = {'topic':'Retrieval-augmented generation','term':'RAG','caption':demo_caption(), 'source_ids':[], 'scenes':[
     {'heading':'AI with an open book','body':'Meet RAG: a smarter way to find relevant information.', 'narration':'What if your AI could open a reference book before answering a question?'},
     {'heading':'Imagine a library','body':'A librarian finds relevant pages before helping you.', 'narration':'Imagine asking a librarian a question. Instead of guessing, they find the relevant pages in a book.'},
     {'heading':'Retrieve, then generate','body':'Find useful context. Give it to the AI. Generate an answer.', 'narration':'That’s how retrieval-augmented generation works. It’s called RAG. The AI finds relevant information first, then uses it to answer your question.'},
@@ -33,6 +41,16 @@ DEMO_HINDI = [
     'इससे जवाब बेहतर हो सकते हैं। फिर भी, अगर स्रोत गलत हो या तर्क में गलती हो, तो जवाब भी गलत हो सकता है।',
     'रैग को खुली किताब वाली परीक्षा की तरह समझिए। किताब से मदद मिलती है, पर हर जवाब सही होने की गारंटी नहीं होती।',
 ]
+
+def is_builtin_demo(d):
+    # The hand-written RAG explainer is the only script without news sources that may be published.
+    scenes=d.get('scenes')
+    if not isinstance(scenes,list) or len(scenes)!=len(DEMO['scenes']) or not all(isinstance(s,dict) for s in scenes): return False
+    if (d.get('topic'),d.get('term'))!=(DEMO['topic'],DEMO['term']): return False
+    if any(s.get(k)!=t[k] for s,t in zip(scenes,DEMO['scenes']) for k in ('heading','body','narration')): return False
+    hindi=[s.get('subtitle_hi') for s in scenes]
+    if all(h is None for h in hindi): return d.get('caption')==demo_caption(False)
+    return hindi==[' '.join(x.split()) for x in DEMO_HINDI] and d.get('caption')==demo_caption(True)
 
 def add_hindi_subtitles(scenes, subtitles):
     if not isinstance(subtitles, list) or len(subtitles) != len(scenes):
@@ -283,14 +301,15 @@ def reconcile(state,t):
 def publish(state,d,video,t):
     ig=require('IG_USER_ID'); pid='tech-reels/'+TODAY+'-'+str(int(time.time()))
     with video.open('rb') as f: upload=cloud('upload',{'public_id':pid,'overwrite':'false'},files={'file':(video.name,f,'video/mp4')})
-    cid=graph('POST',ig+'/media',t,{'media_type':'REELS','video_url':upload['secure_url'],'caption':d['caption'],'share_to_feed':'true'})['id']
+    # The narration is a realistic AI voice, so Instagram requires its AI info label; unlabelled posts are not recommended.
+    cid=graph('POST',ig+'/media',t,{'media_type':'REELS','video_url':upload['secure_url'],'caption':d['caption'],'share_to_feed':'true','is_ai_generated':'true'})['id']
     for _ in range(36):
         status=graph('GET',cid,t,{'fields':'status_code'}).get('status_code')
         if status=='FINISHED': break
         if status in ('ERROR','EXPIRED'): cleanup(pid); raise RuntimeError('Instagram video processing failed')
         time.sleep(10)
     else: raise RuntimeError('Instagram video processing timed out; not published')
-    record={'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'topic':d['topic'],'term':d['term'],'sources':d['sources']}
+    record={'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[])}
     state['pending']={'container':cid,'record':record,'cloud_id':pid}; persist(state)
     result=graph('POST',ig+'/media_publish',t,{'creation_id':cid})
     record['media_id']=result['id']; state['published'].append(record); state['pending']=None; persist(state); cleanup(pid)
@@ -303,13 +322,20 @@ def main():
         if os.getenv('ENABLE_PUBLISH') != 'true':
             raise RuntimeError('Publishing is disabled')
         d=json.loads((OUT/'script.json').read_text())
-        if d['caption'] != (OUT/'caption.txt').read_text() or not d.get('sources'):
-            raise RuntimeError('Expected a reviewed news preview and matching caption')
+        demo_post=is_builtin_demo(d)
+        if d['caption'] != (OUT/'caption.txt').read_text() or not (d.get('sources') or demo_post):
+            raise RuntimeError('Expected a reviewed news preview or the built-in RAG demo, with a matching caption')
         t=require('IG_ACCESS_TOKEN')
         reconcile(state,t)
         digest=hashlib.sha256((OUT/'reel.mp4').read_bytes()).hexdigest()
-        if any(p['date']==TODAY or p.get('video_sha256')==digest for p in state['published']):
-            raise RuntimeError('Already published today or previously used this preview')
+        if any(p.get('video_sha256')==digest for p in state['published']):
+            raise RuntimeError('This preview was already published')
+        if demo_post and any((p.get('topic'),p.get('term'))==(DEMO['topic'],DEMO['term']) for p in state['published']):
+            raise RuntimeError('The built-in RAG demo was already published')
+        # One post per IST day unless the owner ticks the second-post box; never more than two.
+        limit=2 if os.getenv('ALLOW_SECOND_POST_TODAY','false').lower()=='true' else 1
+        if sum(p.get('date')==TODAY for p in state['published'])>=limit:
+            raise RuntimeError('Already published today' if limit==1 else 'Already published twice today')
         publish(state,d,OUT/'reel.mp4',t)
         return
     hindi_subtitles = os.getenv('HINDI_SUBTITLES','false').lower() == 'true'
@@ -317,6 +343,7 @@ def main():
         d = {**DEMO, 'scenes': [s.copy() for s in DEMO['scenes']]}
         if hindi_subtitles:
             add_hindi_subtitles(d['scenes'], DEMO_HINDI)
+            d['caption'] = demo_caption(True)
     else:
         d = script(headlines(state['published']),state['published'],hindi_subtitles)
     (OUT/'script.json').write_text(json.dumps(d,indent=2,ensure_ascii=False)); (OUT/'caption.txt').write_text(d['caption'])

@@ -11,6 +11,11 @@ on:
         required: true
         type: boolean
         default: false
+      second_post_today:
+        description: Allow this to be the second post today (the usual limit is one a day)
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: read
@@ -54,6 +59,7 @@ jobs:
       - name: Publish approved files
         env:
           ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+          ALLOW_SECOND_POST_TODAY: ${{ inputs.second_post_today }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
