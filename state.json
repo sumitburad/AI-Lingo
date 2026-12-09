@@ -24,11 +24,8 @@
       "term": "RAG",
       "sources": [],
       "media_id": "18580719886078918"
-    }
-  ],
-  "pending": {
-    "container": "17935808091423983",
-    "record": {
+    },
+    {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
       "date": "2026-12-09",
       "topic": "AI Safety and Control",
@@ -42,10 +39,11 @@
           "date": "2026-12-08T23:06:51+00:00",
           "id": 5
         }
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-09-1796823006"
-  },
+      ],
+      "media_id": "18660610942060896"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
