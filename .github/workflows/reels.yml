@@ -36,7 +36,8 @@ jobs:
     timeout-minutes: 45
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
+      # Lessons have no news sources to lean on, so a stronger model writes and checks them. It is free too.
+      GEMINI_MODEL: ${{ inputs.reel_type == 'lesson' && (vars.LESSON_MODEL || 'gemini-3.6-flash') || vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
       GEMINI_BACKUP_MODEL: ${{ vars.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite' }}
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
