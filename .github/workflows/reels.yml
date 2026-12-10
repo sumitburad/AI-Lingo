@@ -18,14 +18,19 @@ on:
         type: boolean
         default: false
       auto_publish:
-        description: Post to Instagram automatically, news at 9 AM and a lesson at 7 PM IST (cancel the run to stop it)
+        description: Post this Reel to Instagram automatically (cancel the run before then to stop it)
         type: boolean
         default: false
+      post_at:
+        description: India time to post at, when posting automatically
+        type: choice
+        options: ['19:00', '09:00']
+        default: '19:00'
 permissions:
   contents: read
 env:
-  # When auto_publish posts each kind of Reel, in India time.
-  POST_AT: ${{ inputs.reel_type == 'lesson' && '19:00' || '09:00' }}
+  # When auto_publish posts the Reel, in India time.
+  POST_AT: ${{ inputs.post_at || '19:00' }}
 concurrency:
   group: daily-ai-reel
   cancel-in-progress: false
