@@ -396,7 +396,7 @@ def background(i):
     return im
 
 
-def title_layer(lines,i,brand,tag=''):
+def title_layer(lines,i,brand,tag='',most=3):
     _,_,fg,accent=PALETTES[i]
     im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
     mark=Ink(d,69,95,.62)
@@ -414,7 +414,7 @@ def title_layer(lines,i,brand,tag=''):
     while size>30:
         f=face('serif',size)
         rows=lines if isinstance(lines,tuple) else wrap(lines,f,598)
-        if max(f.getlength(line) for line in rows)<610 and len(rows)<=3: break
+        if max(f.getlength(line) for line in rows)<610 and len(rows)<=most: break
         size-=2
     for n,line in enumerate(rows):
         d.text((48,156+n*(size+4)),line,font=f,fill=fg if n==0 else accent,anchor='lt',stroke_width=0)
@@ -512,7 +512,8 @@ def animate(script,audio,video,seconds,demo=False,hindi=False):
         from lesson_art import lesson_scene, note_layer, short_name
         tags=['WORD OF THE DAY']+[short_name(script['term'])]*(len(scenes)-1)
         notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS'),4:note_layer(scenes[4]['body'],'REMEMBER THIS')}
-    titles=[title_layer(heading,i,brand,tags[i]) for i,heading in enumerate(headings)]
+    # Two-line headings leave a lesson's taller pictures clear.
+    titles=[title_layer(heading,i,brand,tags[i],2 if lesson else 3) for i,heading in enumerate(headings)]
     subs=[captions(s['subtitle_hi'] if hindi else s['narration'],caption_face) for s in scenes]
     command=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
              '-r',str(FPS),'-i','pipe:0','-i',str(audio),'-map','0:v','-map','1:a:0','-vf',

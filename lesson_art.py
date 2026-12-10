@@ -275,6 +275,33 @@ def phone(o, u):
         b.line([(18-width/2,9), (width/2-40,9)], INK, 5)
 
 
+def camera(o, u):
+    # The phone finds a face, frames it and recognises it.
+    robot(o.at(148, 88, .84), u*4, -1)
+    c = o.at(-36, 0)
+    c.box(-104, -168, 104, 168, INK, 32, 0)
+    c.box(-91, -149, 91, 149, SKY, 20, 0)
+    c.box(-28, -161, 28, -155, ROAD, 3, 0)
+    c.poly([(-76,149), (-70,104), (-44,84), (44,84), (70,104), (76,149)], LILAC)
+    c.box(-16, 44, 16, 92, '#ffbc64', 8)
+    c.oval(0, -8, 54, 62, '#ffbc64')
+    c.poly(curve((-55,-12), (-62,-96), (62,-96), (55,-12)) + curve((55,-12), (30,-46), (-6,-50), (-55,-12)), INK, 0)
+    for x in (-20, 20): c.oval(x, -4, 5, 8, INK, w=0)
+    c.line(curve((-24,24), (-10,40), (10,40), (24,24)), INK, 5)
+    found = u > .62
+    r = 84 - 8*ramp(u, .08, .4)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c.line([(sx*r,-10+sy*(r-24)), (sx*r,-10+sy*r), (sx*(r-24),-10+sy*r)], MINT if found else PAPER, 9)
+    if .12 < u < .62:
+        y = -10 + 66*math.sin(u*25)
+        c.line([(-66,y), (66,y)], ORANGE, 5)
+    if found:
+        b = c.at(60, -112, .4 + .6*ramp(u, .62, .7))
+        b.oval(0, 0, 27, 27, MINT)
+        b.line([(-12,1), (-3,11), (13,-10)], INK, 7)
+
+
 def chart(o, u):
     o.box(-200, -146, 200, 146, PAPER, 18, 5)
     o.line([(-164,-112), (-164,108), (170,108)], INK, 6)
@@ -331,7 +358,7 @@ def word_card(o, u, term):
 
 
 LESSON_ART = {'road': road, 'map': city_map, 'sign': signs, 'lanes': lanes, 'pot': pot, 'spice': spice, 'recipe': recipe,
-              'chop': chop, 'oven': oven, 'shelf': shelf, 'phone': phone, 'chart': chart, 'tree': tree}
+              'chop': chop, 'oven': oven, 'shelf': shelf, 'phone': phone, 'camera': camera, 'chart': chart, 'tree': tree}
 LESSON_VISUALS = (*LESSON_ART, *(x for x in VISUALS if x != 'collection'))
 
 
@@ -342,7 +369,7 @@ def lesson_visual(scene):
     for motif, pattern in (('chop', r'chop|slic'), ('spice', r'spic|season|salt|tast|flavo'), ('recipe', r'recipe'),
                            ('oven', r'\boven|bak(e|ing)'), ('shelf', r'pantry|shelf|shelves|jar'), ('pot', r'cook|soup|dish|chef|kitchen'),
                            ('map', r'\bmap|route|gps|detour'), ('sign', r'\bsign|traffic light'), ('lanes', r'\blane|traffic'),
-                           ('road', r'driv|\bcar\b|\broad\b'), ('phone', r'phone|chatbot|\bapp\b')):
+                           ('road', r'driv|\bcar\b|\broad\b'), ('camera', r'camera|photo|\bface'), ('phone', r'phone|chatbot|\bapp\b')):
         if re.search(pattern, text): return motif
     return choose_visual(scene)
 

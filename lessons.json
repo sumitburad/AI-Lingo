@@ -1,0 +1,282 @@
+[
+  {
+    "term": "Artificial Intelligence (AI)",
+    "caption": "Artificial intelligence is software that does jobs that usually need human smarts. Most software is like a train: it only follows its tracks. AI is more like a self-driving car: it watches the road and chooses what to do next. Your camera and your keyboard use it every day.",
+    "hashtags": ["#ArtificialIntelligence", "#AI", "#AIForBeginners"],
+    "scenes": [
+      {
+        "heading": "What is AI, really?",
+        "body": "The helper inside your phone.",
+        "narration": "Your phone can recognise your face, finish your sentences and pick your next song. So what’s doing all that? Artificial intelligence.",
+        "subtitle_hi": "आपका फ़ोन चेहरा पहचानता है, वाक्य पूरे करता है और अगला गाना भी चुन लेता है। यह सब कौन करता है? आर्टिफ़िशियल इंटेलिजेंस।"
+      },
+      {
+        "heading": "The train and the car",
+        "body": "One follows tracks. The other makes choices.",
+        "visual": "road",
+        "narration": "Picture a train. It can only follow its tracks. Now picture a car: its driver watches the road and makes choices.",
+        "subtitle_hi": "एक ट्रेन सोचिए, जो सिर्फ़ अपनी पटरी पर चलती है। अब एक कार सोचिए, जिसका ड्राइवर सड़क देखकर ख़ुद फ़ैसले लेता है।"
+      },
+      {
+        "heading": "Software that can steer",
+        "body": "AI is software that does jobs that usually need human smarts.",
+        "visual": "chip",
+        "narration": "Most software is like the train: it follows fixed steps. AI is like a car that steers itself, even on new roads.",
+        "subtitle_hi": "ज़्यादातर सॉफ़्टवेयर उस ट्रेन जैसे हैं, तय कदमों पर चलते हैं। AI उस कार जैसा है जो नई सड़कों पर भी ख़ुद चल लेती है।"
+      },
+      {
+        "heading": "Already in your pocket",
+        "body": "Cameras, keyboards and playlists all use it.",
+        "visual": "camera",
+        "narration": "You already use it. When your camera finds faces, or your keyboard guesses the next word, AI is doing the steering.",
+        "subtitle_hi": "आप इसे रोज़ इस्तेमाल करते हैं। जब कैमरा चेहरे ढूँढ़ता है या कीबोर्ड अगला शब्द सुझाता है, तब स्टीयरिंग AI ही सँभालता है।"
+      },
+      {
+        "heading": "Keep your eyes on the road",
+        "body": "AI can steer, but it can still take a wrong turn.",
+        "narration": "So AI is software that can steer. It’s handy, but it can take wrong turns, so keep your eyes on the road.",
+        "subtitle_hi": "तो AI ऐसा सॉफ़्टवेयर है जो ख़ुद रास्ता चुन सकता है। काम का है, पर ग़लत मोड़ भी ले सकता है, इसलिए नज़र सड़क पर रखिए।"
+      }
+    ]
+  },
+  {
+    "term": "Machine Learning (ML)",
+    "caption": "Machine learning is how computers get better by learning from examples instead of following fixed rules. Think of learning to cook dal without a recipe: taste, adjust, try again. Your spam filter learned that way, from emails people marked as junk.",
+    "hashtags": ["#MachineLearning", "#ML", "#HowAIWorks"],
+    "scenes": [
+      {
+        "heading": "How can a machine learn?",
+        "body": "No teacher, no rulebook.",
+        "narration": "Nobody ever told your email what every spam message looks like. So how does it know? It’s called machine learning.",
+        "subtitle_hi": "आपके ईमेल को किसी ने नहीं सिखाया कि हर स्पैम मैसेज कैसा दिखता है। फिर उसे पता कैसे चलता है? इसे कहते हैं मशीन लर्निंग।"
+      },
+      {
+        "heading": "Cooking without a recipe",
+        "body": "Taste it, fix it, try again.",
+        "visual": "spice",
+        "narration": "Imagine learning to make dal without a recipe. Too salty? You use less. Too bland? You add spice, and try again.",
+        "subtitle_hi": "मान लीजिए आप बिना रेसिपी के दाल बनाना सीख रहे हैं। नमक ज़्यादा? अगली बार कम। फीकी लगी? मसाला डालिए और फिर कोशिश कीजिए।"
+      },
+      {
+        "heading": "Taste, tweak, repeat",
+        "body": "Machine learning: computers getting better by learning from examples.",
+        "visual": "chart",
+        "narration": "Machine learning works the same way. Instead of following fixed rules, the computer makes guesses, checks its mistakes and slowly improves.",
+        "subtitle_hi": "मशीन लर्निंग भी ऐसे ही काम करती है। तय नियमों पर चलने के बजाय कंप्यूटर अंदाज़े लगाता है, ग़लतियाँ देखता है और धीरे-धीरे सुधरता है।"
+      },
+      {
+        "heading": "How your spam folder knows",
+        "body": "It learned from emails people marked as junk.",
+        "visual": "phone",
+        "narration": "Your spam filter learned like that too. It studied heaps of emails people marked as junk, and picked up the patterns.",
+        "subtitle_hi": "आपके स्पैम फ़िल्टर ने भी ऐसे ही सीखा। लोगों ने जो ढेरों ईमेल जंक बताए, उन्हें देखकर उसने पैटर्न पकड़ लिए।"
+      },
+      {
+        "heading": "Good ingredients matter",
+        "body": "Bad examples in, bad guesses out.",
+        "narration": "So machine learning is cooking by taste. But with bad ingredients, even a clever cook makes a bad dish.",
+        "subtitle_hi": "तो मशीन लर्निंग मतलब चखकर पकाना सीखना। पर सामान ही ख़राब हो, तो अच्छा रसोइया भी ख़राब खाना बनाएगा।"
+      }
+    ]
+  },
+  {
+    "term": "Neural Networks",
+    "caption": "A neural network is a team of tiny helpers inside a computer. Each one spots a small clue and passes it on, like friends in a car calling out what they see: it’s red, it has eight sides, it’s a stop sign! Your phone uses one to recognise your face.",
+    "hashtags": ["#NeuralNetworks", "#ComputerVision", "#HowAIWorks"],
+    "scenes": [
+      {
+        "heading": "How does a car spot a sign?",
+        "body": "Even in the rain.",
+        "narration": "How does a self-driving car know that’s a stop sign, even in the rain? It uses something called a neural network.",
+        "subtitle_hi": "ख़ुद चलने वाली कार बारिश में भी स्टॉप साइन कैसे पहचान लेती है? इसके पीछे होता है न्यूरल नेटवर्क।"
+      },
+      {
+        "heading": "A car full of friends",
+        "body": "Everyone calls out what they see.",
+        "visual": "sign",
+        "narration": "Picture a car full of friends. One shouts, “It’s red!” Another says, “Eight sides!” Together they yell, “Stop sign! Brake!”",
+        "subtitle_hi": "सोचिए, कार दोस्तों से भरी है। एक चिल्लाया, लाल है। दूसरा बोला, आठ कोने हैं। फिर सब साथ में, स्टॉप साइन, ब्रेक लगाओ।"
+      },
+      {
+        "heading": "Tiny helpers in a team",
+        "body": "A neural network: lots of tiny helpers that spot patterns together.",
+        "visual": "network",
+        "narration": "A neural network is that team. Each tiny helper spots one small clue and passes it on, until the whole picture is clear.",
+        "subtitle_hi": "न्यूरल नेटवर्क वही टीम है। हर छोटा मददगार एक सुराग पकड़कर आगे बढ़ाता है, जब तक पूरी तस्वीर साफ़ न हो जाए।"
+      },
+      {
+        "heading": "Yes, that’s you!",
+        "body": "How your phone knows your face.",
+        "visual": "camera",
+        "narration": "Your phone does this with your face. Some helpers notice edges, others notice eyes, and the last ones say, “Yes, that’s you!”",
+        "subtitle_hi": "आपका फ़ोन चेहरा ऐसे ही पहचानता है। कुछ मददगार किनारे देखते हैं, कुछ आँखें, और आख़िर वाले कहते हैं, हाँ, यह आप ही हैं।"
+      },
+      {
+        "heading": "Small clues, big answer",
+        "body": "Many small clues add up to one big answer.",
+        "narration": "So a neural network is teamwork. Nobody sees everything, but add up enough small clues, and you get the answer.",
+        "subtitle_hi": "तो न्यूरल नेटवर्क मतलब टीमवर्क। कोई अकेला सब नहीं देखता, पर छोटे-छोटे सुराग जुड़कर जवाब बन जाते हैं।"
+      }
+    ]
+  },
+  {
+    "term": "Deep Learning",
+    "caption": "Deep learning is machine learning that works through many layers, each one building on the last. Think of a restaurant kitchen: one cook chops, the next fries, another adds the spices. It’s how your phone turns your voice into words.",
+    "hashtags": ["#DeepLearning", "#NeuralNetworks", "#HowAIWorks"],
+    "scenes": [
+      {
+        "heading": "Why is it called deep?",
+        "body": "Hint: it isn’t deep thoughts.",
+        "narration": "What makes deep learning so deep? It isn’t deep thoughts. It’s all about layers, and lots of them.",
+        "subtitle_hi": "डीप लर्निंग में डीप क्या है? गहरी सोच नहीं, बल्कि परतें। ढेर सारी परतें।"
+      },
+      {
+        "heading": "One dish, many cooks",
+        "body": "Each cook builds on the one before.",
+        "visual": "pot",
+        "narration": "Think of a busy restaurant kitchen. One cook chops, the next fries, another adds the spices, and the last one serves.",
+        "subtitle_hi": "किसी रेस्टोरेंट की व्यस्त रसोई सोचिए। एक रसोइया काटता है, दूसरा तलता है, तीसरा मसाले डालता है और आख़िरी परोसता है।"
+      },
+      {
+        "heading": "Every layer adds something",
+        "body": "Deep learning: machine learning that works through many layers.",
+        "visual": "network",
+        "narration": "Deep learning does that with information. It goes through layer after layer, and each one builds on the work before it.",
+        "subtitle_hi": "डीप लर्निंग जानकारी के साथ यही करती है। जानकारी एक के बाद एक परत से गुज़रती है, और हर परत पिछली परत का काम आगे बढ़ाती है।"
+      },
+      {
+        "heading": "How it catches your words",
+        "body": "From sounds, to words, to sentences.",
+        "visual": "signal",
+        "narration": "When you talk to your phone, early layers catch sounds, later ones find words, and the deepest piece together the sentence.",
+        "subtitle_hi": "जब आप फ़ोन से बोलते हैं, तो शुरू की परतें आवाज़ें पकड़ती हैं, अगली परतें शब्द ढूँढ़ती हैं, और सबसे गहरी परतें पूरा वाक्य जोड़ती हैं।"
+      },
+      {
+        "heading": "It takes a whole kitchen",
+        "body": "More layers solve harder problems, but need far more examples.",
+        "narration": "So deep learning is a kitchen full of cooks. More layers can handle trickier dishes, but they need far more ingredients.",
+        "subtitle_hi": "तो डीप लर्निंग रसोइयों से भरी रसोई है। ज़्यादा परतें मुश्किल पकवान बना लेती हैं, पर उन्हें सामान भी बहुत ज़्यादा चाहिए।"
+      }
+    ]
+  },
+  {
+    "term": "Model",
+    "caption": "A model is what AI learns from examples and then uses to make guesses. Think of a city map: not the real city, just a simple version that gets you there. When a food app tells you twenty minutes, that’s a model guessing from past deliveries.",
+    "hashtags": ["#AIModel", "#MachineLearning", "#HowAIWorks"],
+    "scenes": [
+      {
+        "heading": "Model? Not the fashion kind",
+        "body": "No runway needed.",
+        "narration": "Everyone’s talking about AI models. But nobody’s walking a runway here. So what on earth is a model?",
+        "subtitle_hi": "हर कोई AI मॉडल की बात कर रहा है, पर यहाँ कोई रैंप पर नहीं चल रहा। तो आख़िर यह मॉडल है क्या?"
+      },
+      {
+        "heading": "A city you can fold",
+        "body": "Not the real city, but it gets you there.",
+        "visual": "map",
+        "narration": "Think of a city map. It isn’t the real city, just a simple version, but it gets you where you’re going.",
+        "subtitle_hi": "शहर का नक्शा सोचिए। वह असली शहर नहीं, बस उसका आसान रूप है, फिर भी आपको मंज़िल तक पहुँचा देता है।"
+      },
+      {
+        "heading": "A map for making guesses",
+        "body": "A model is what AI learns from examples and uses to make guesses.",
+        "visual": "chip",
+        "narration": "A model is like that map. The computer studies lots of examples, then draws a simple map it uses to make guesses.",
+        "subtitle_hi": "मॉडल उसी नक्शे जैसा है। कंप्यूटर ढेरों उदाहरण देखता है, फिर एक आसान नक्शा बनाता है, जिससे वह अंदाज़े लगाता है।"
+      },
+      {
+        "heading": "Twenty minutes, it says",
+        "body": "A guess based on past deliveries.",
+        "visual": "phone",
+        "narration": "When a food app says twenty minutes, that’s a model guessing. It’s learned from lots of past deliveries, traffic jams included.",
+        "subtitle_hi": "जब फ़ूड ऐप बीस मिनट बताता है, तो वह एक मॉडल का अंदाज़ा है। उसने पुरानी ढेरों डिलीवरी से सीखा है, ट्रैफ़िक जाम समेत।"
+      },
+      {
+        "heading": "Even good maps get old",
+        "body": "A model is a handy map, not the real world.",
+        "narration": "So a model is a map, not the real world. Useful, but when the roads change, it needs redrawing.",
+        "subtitle_hi": "तो मॉडल एक नक्शा है, असली दुनिया नहीं। काम का है, पर सड़कें बदल जाएँ, तो नक्शा भी नया बनाना पड़ता है।"
+      }
+    ]
+  },
+  {
+    "term": "Algorithm",
+    "caption": "An algorithm is a set of clear steps for getting something done. Your chai recipe is one: boil water, add tea, milk and sugar, simmer, strain. Computers follow theirs much faster, like when your maps app finds the quickest way home.",
+    "hashtags": ["#Algorithm", "#CodingForBeginners", "#HowAIWorks"],
+    "scenes": [
+      {
+        "heading": "Is it the algorithm’s fault?",
+        "body": "You used one this morning.",
+        "narration": "People blame the algorithm for everything they see online. But you followed an algorithm this morning, probably in your kitchen.",
+        "subtitle_hi": "ऑनलाइन कुछ भी दिखे, लोग एल्गोरिदम को दोष देते हैं। पर आज सुबह आपने भी एक एल्गोरिदम अपनाया था, शायद अपनी रसोई में।"
+      },
+      {
+        "heading": "How you make chai",
+        "body": "Same steps, same chai, every time.",
+        "visual": "pot",
+        "narration": "Say you’re making chai. Boil water, add tea, then milk and sugar, simmer and strain. Same steps, same chai, every time.",
+        "subtitle_hi": "मान लीजिए आप चाय बना रहे हैं। पानी उबालिए, चायपत्ती डालिए, फिर दूध और चीनी, पकाइए और छान लीजिए। वही कदम, हर बार वही चाय।"
+      },
+      {
+        "heading": "A recipe for computers",
+        "body": "An algorithm is a set of clear steps for getting something done.",
+        "visual": "recipe",
+        "narration": "That recipe is an algorithm: clear steps, in the right order, to get something done. Computers just follow theirs much faster.",
+        "subtitle_hi": "यही रेसिपी एक एल्गोरिदम है, यानी काम पूरा करने के साफ़ कदम, सही क्रम में। कंप्यूटर बस अपने कदम बहुत तेज़ी से पूरे करता है।"
+      },
+      {
+        "heading": "The quickest way home",
+        "body": "Check, compare, choose.",
+        "visual": "map",
+        "narration": "When your maps app finds the quickest way home, it’s following an algorithm: check the roads, compare times, pick the best.",
+        "subtitle_hi": "जब मैप ऐप घर का सबसे तेज़ रास्ता ढूँढ़ता है, तो वह एल्गोरिदम पर चलता है। सड़कें देखो, समय मिलाओ, सबसे अच्छा रास्ता चुनो।"
+      },
+      {
+        "heading": "Don’t blame the cook",
+        "body": "An algorithm is only as good as its steps.",
+        "narration": "So an algorithm is just a recipe. If the dish comes out wrong, don’t blame the cook. Check the steps.",
+        "subtitle_hi": "तो एल्गोरिदम बस एक रेसिपी है। पकवान बिगड़ जाए, तो रसोइए को दोष मत दीजिए। उसके कदम जाँचिए।"
+      }
+    ]
+  },
+  {
+    "term": "Inference",
+    "caption": "Inference is when a trained AI makes its best guess about something new. Training is like driving school; inference is the drive itself, on a road you’ve never seen. It happens every time you ask a chatbot a question.",
+    "hashtags": ["#AIInference", "#MachineLearning", "#HowAIWorks"],
+    "scenes": [
+      {
+        "heading": "What comes after training?",
+        "body": "The part you actually see.",
+        "narration": "An AI has finished its training. Now you ask it something brand new. What happens next is called inference.",
+        "subtitle_hi": "AI की ट्रेनिंग पूरी हो गई। अब आप उससे कुछ बिल्कुल नया पूछते हैं। इसके बाद जो होता है, उसे इन्फ़रेंस कहते हैं।"
+      },
+      {
+        "heading": "Your first solo drive",
+        "body": "New road, heavy rain, no teacher.",
+        "visual": "road",
+        "narration": "Remember passing your driving test? The lessons are over. Now it’s a strange road, heavy rain, and you use what you learned.",
+        "subtitle_hi": "याद है, जब आपने ड्राइविंग टेस्ट पास किया था? क्लास ख़त्म। अब अनजान सड़क है, तेज़ बारिश है, और जो सीखा वही काम आता है।"
+      },
+      {
+        "heading": "No more lessons, just driving",
+        "body": "Inference: a trained AI making its best guess about something new.",
+        "visual": "chip",
+        "narration": "That’s inference. The model isn’t learning anymore. It takes what it already learned, and makes its best guess about something new.",
+        "subtitle_hi": "यही इन्फ़रेंस है। मॉडल अब सीख नहीं रहा। जो सीख चुका है, उसी से किसी नई चीज़ के बारे में सबसे अच्छा अंदाज़ा लगाता है।"
+      },
+      {
+        "heading": "Every time you hit send",
+        "body": "Chatbots do it all day.",
+        "visual": "phone",
+        "narration": "Every time you ask a chatbot a question, that’s inference. So is your camera spotting a smile it has never seen.",
+        "subtitle_hi": "जब भी आप चैटबॉट से सवाल पूछते हैं, वह इन्फ़रेंस है। आपका कैमरा कोई अनदेखी मुस्कान पहचान ले, तो वह भी।"
+      },
+      {
+        "heading": "School’s out, keys in hand",
+        "body": "Training is the driving school. Inference is the drive.",
+        "narration": "So training is the driving school, and inference is the drive. And on strange roads, even good drivers can get lost.",
+        "subtitle_hi": "तो ट्रेनिंग ड्राइविंग स्कूल है, और इन्फ़रेंस असली ड्राइव। और अनजान सड़कों पर अच्छे ड्राइवर भी रास्ता भटक सकते हैं।"
+      }
+    ]
+  }
+]
