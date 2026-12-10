@@ -65,6 +65,10 @@ class Ink:
     def __init__(self, draw, x, y, scale=1):
         self.d, self.x, self.y, self.s = draw, x, y, scale
 
+    def at(self, x, y, scale=1):
+        # A smaller drawing that moves and scales with this one.
+        return Ink(self.d, self.x + x*self.s, self.y + y*self.s, self.s*scale)
+
     def pts(self, points):
         return [(round(self.x + x*self.s), round(self.y + y*self.s)) for x,y in points]
 
@@ -264,20 +268,21 @@ def choose_visual(scene):
     return 'chip'
 
 
-def topic_art(draw,scene,u):
+def topic_art(draw,scene,u,x=341,y=659,zoom=1):
     motif=choose_visual(scene)
-    o=Ink(draw,341,659,1.21)
+    cx,cy=x,y
+    o=Ink(draw,cx,cy,1.21*zoom)
     t=math.tau*u
     if motif in ('book','search'):
         open_book(o,.5+.5*ramp(u,0,.35),ramp(u,.35,.74),hours=False)
-        if motif=='search': lens(Ink(draw,233+201*ramp(u,.1,.85),650-42*math.sin(t/2),.74))
+        if motif=='search': lens(Ink(draw,cx+zoom*(201*ramp(u,.1,.85)-108),cy-zoom*(9+42*math.sin(t/2)),.74*zoom))
     elif motif in ('network','collection'):
         nodes=[(-139,-66),(-93,102),(105,-100),(154,46),(-12,-130)]
         for j,(x,y) in enumerate(nodes):
             path=curve((x,y),(x*.6,y*1.3),(x*.2,y*.1),(0,0))
             route(o,path,(u+j/len(nodes))%1,MINT)
             o.oval(x,y,22,22,PAPER if j%2 else LILAC)
-        robot(Ink(draw,341,659,.82),u)
+        robot(Ink(draw,cx,cy,.82*zoom),u)
     elif motif=='signal':
         for j in range(-11,12):
             x=j*12;h=9+(30+62*(1-abs(j)/12))*(.5+.5*math.sin(t*2+j*.59))
@@ -295,7 +300,7 @@ def topic_art(draw,scene,u):
         for j in range(4):
             yy=-68+j*41
             route(o,curve((-168,yy),(-117,yy),(-117,yy*.7),(-79,yy*.7)),(u+j*.19)%1,MINT)
-        robot(Ink(draw,372,650+9*math.sin(t),1.52),u,math.sin(t))
+        robot(Ink(draw,cx+31*zoom,cy+zoom*(9*math.sin(t)-9),1.52*zoom),u,math.sin(t))
 
 
 
@@ -391,13 +396,20 @@ def background(i):
     return im
 
 
-def title_layer(lines,i,brand):
+def title_layer(lines,i,brand,tag=''):
     _,_,fg,accent=PALETTES[i]
     im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
     mark=Ink(d,69,95,.62)
     for j in range(3):
         mark.poly([(-26+j*15,9),(-17+j*15,-12),(-4+j*15,-12),(-13+j*15,9)],accent,0)
     d.text((102,94),brand,font=face('mono',21),anchor='lm',fill=fg)
+    if tag:
+        # Lessons keep the word being taught in view, for anyone who joins halfway.
+        size=20
+        while size>11 and face('mono',size).getlength(tag)>340: size-=1
+        f=face('mono',size);width=f.getlength(tag)
+        d.rounded_rectangle((640-width,75,672,113),radius=19,outline=accent,width=3)
+        d.text((656,94),tag,font=f,anchor='rm',fill=fg)
     size=78
     while size>30:
         f=face('serif',size)
@@ -489,11 +501,18 @@ def animate(script,audio,video,seconds,demo=False,hindi=False):
         if not features.check('raqm'): raise RuntimeError('Hindi captions require complex text shaping')
         family,caption_face=subprocess.check_output(['fc-match','-f','%{family}\n%{file}','Noto Sans Devanagari'],text=True).splitlines()
         if 'Noto Sans Devanagari' not in family: raise RuntimeError('Install Noto Sans Devanagari for Hindi captions')
-    interop = script.get('term','').strip().lower() == 'interoperability' and 'cable' in scenes[2]['narration'].lower()
+    lesson = script.get('kind') == 'lesson'
+    interop = not lesson and script.get('term','').strip().lower() == 'interoperability' and 'cable' in scenes[2]['narration'].lower()
     brand=os.getenv('BRAND_NAME','AI LINGO')
     backs=[background(i) for i in range(len(scenes))]
     headings = DEMO_TITLES if demo else (INTEROP_TITLES if interop else [s['heading'] for s in scenes])
-    titles=[title_layer(heading,i,brand) for i,heading in enumerate(headings)]
+    tags,notes=['']*len(scenes),{}
+    if lesson:
+        # Imported here because lesson_art draws with this module's tools.
+        from lesson_art import lesson_scene, note_layer, short_name
+        tags=['WORD OF THE DAY']+[short_name(script['term'])]*(len(scenes)-1)
+        notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS'),4:note_layer(scenes[4]['body'],'REMEMBER THIS')}
+    titles=[title_layer(heading,i,brand,tags[i]) for i,heading in enumerate(headings)]
     subs=[captions(s['subtitle_hi'] if hindi else s['narration'],caption_face) for s in scenes]
     command=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
              '-r',str(FPS),'-i','pipe:0','-i',str(audio),'-map','0:v','-map','1:a:0','-vf',
@@ -509,6 +528,7 @@ def animate(script,audio,video,seconds,demo=False,hindi=False):
                 img=backs[i].copy();d=ImageDraw.Draw(img)
                 if demo: demo_art(img,i,u)
                 elif interop: interop_art(d,i,u)
+                elif lesson: lesson_scene(d,script,i,u)
                 else: topic_art(d,scenes[i],u)
                 if not demo:
                     # Move the camera with the action and leave captions fixed in the safe area.
@@ -523,6 +543,9 @@ def animate(script,audio,video,seconds,demo=False,hindi=False):
                         d=ImageDraw.Draw(img)
                 title=titles[i]
                 img.paste(title,(0,0),title)
+                if i in notes and u>.05:
+                    note=notes[i]
+                    img.paste(note,(0,880-note.height+round(30*(1-ramp(u,.05,.11)))),note)
                 ends,layers=subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]
                 # A full-bleed dark ink field gives English and Devanagari equal contrast.
                 d.polygon([(0,918),(W,890),(W,H),(0,H)],fill=INK)

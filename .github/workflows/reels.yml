@@ -4,6 +4,11 @@ on:
     - cron: '37 13 * * *' # 19:07 India time
   workflow_dispatch:
     inputs:
+      reel_type:
+        description: 'news: a story from the latest AI headlines. lesson: the next word from the Ai Lingo list'
+        type: choice
+        options: [news, lesson]
+        default: news
       voice_demo:
         description: Generate an evergreen voice test (never publishes)
         type: boolean
@@ -13,11 +18,14 @@ on:
         type: boolean
         default: false
       auto_publish:
-        description: Post this news Reel to Instagram automatically at 7 PM IST (cancel the run to stop it)
+        description: Post to Instagram automatically, news at 9 AM and a lesson at 7 PM IST (cancel the run to stop it)
         type: boolean
         default: false
 permissions:
   contents: read
+env:
+  # When auto_publish posts each kind of Reel, in India time.
+  POST_AT: ${{ inputs.reel_type == 'lesson' && '19:00' || '09:00' }}
 concurrency:
   group: daily-ai-reel
   cancel-in-progress: false
@@ -33,6 +41,7 @@ jobs:
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
       VOICE_DEMO: ${{ inputs.voice_demo }}
+      REEL_TYPE: ${{ inputs.reel_type || 'news' }}
       HINDI_SUBTITLES: ${{ inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true') }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
     steps:
@@ -63,6 +72,8 @@ jobs:
       - run: |
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo
+          elif [ "$REEL_TYPE" = "lesson" ]; then
+            python main.py --lesson
           else
             python main.py
           fi
@@ -76,10 +87,11 @@ jobs:
           retention-days: 2
           if-no-files-found: error
   ready:
-    # Hand each news preview to the owner ready to post from the Instagram app: a public video link
-    # and the caption, in an issue GitHub notifies about. Nothing is posted to Instagram here.
+    # Hand each Reel to the owner ready to post from the Instagram app: a public video link and the
+    # caption, in an issue GitHub notifies about. Nothing is posted to Instagram here. Test runs from
+    # another branch stop after the preview.
     needs: reel
-    if: ${{ needs.reel.result == 'success' && inputs.voice_demo != true }}
+    if: ${{ needs.reel.result == 'success' && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -118,15 +130,15 @@ jobs:
           done
           url=$(gh issue create --title "$title" --body-file output/ready.md --label reel-ready)
           echo "issue=${url##*/}" >> "$GITHUB_OUTPUT"
-          # Keep the seven newest ready-to-post videos.
+          # Keep the fourteen newest ready-to-post videos: a week of them.
           gh release list --limit 100 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("reel-"))] | sort_by(.createdAt) | reverse | .[7:] | .[].tagName' |
+            --jq '[.[] | select(.tagName | startswith("reel-"))] | sort_by(.createdAt) | reverse | .[14:] | .[].tagName' |
             while read -r old; do gh release delete "$old" --yes --cleanup-tag; done
           git config user.name reels-bot
           git config user.email reels-bot@users.noreply.github.com
           python main.py --record-prepared
   publish:
-    # With auto_publish, post the news Reel at 19:00 IST with the AI label. Cancel the run before then to stop it.
+    # With auto_publish, post the Reel at POST_AT with the AI label. Cancel the run before then to stop it.
     needs: [reel, ready]
     if: ${{ needs.ready.result == 'success' && inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
@@ -135,15 +147,15 @@ jobs:
       contents: write
       issues: write
     steps:
-      - name: Wait until 19:00 IST
+      - name: Wait until the posting time
         run: |
-          now=$(date +%s); target=$(TZ=Asia/Kolkata date -d 'today 19:00' +%s); wait=$(( target - now ))
+          now=$(date +%s); target=$(TZ=Asia/Kolkata date -d "today $POST_AT" +%s); wait=$(( target - now ))
           if [ "$wait" -gt 14400 ]; then
-            echo "::error::Started more than four hours before 19:00 IST, so this Reel was not posted."
+            echo "::error::Started more than four hours before $POST_AT IST, so this Reel was not posted."
             exit 1
           fi
           if [ "$wait" -gt 0 ]; then
-            echo "Posting at 19:00 IST, in $(( wait / 60 )) minutes."
+            echo "Posting at $POST_AT IST, in $(( wait / 60 )) minutes."
             sleep "$wait"
           fi
       - uses: actions/checkout@v4

@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       second_post_today:
-        description: Allow this to be the second post today (the usual limit is one a day)
+        description: Allow a second news Reel or lesson today (the usual limit is one of each a day)
         required: true
         type: boolean
         default: false
