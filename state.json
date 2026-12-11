@@ -76,20 +76,18 @@
         }
       ],
       "media_id": "18117849677272901"
-    }
-  ],
-  "pending": {
-    "container": "17936064375423983",
-    "record": {
+    },
+    {
       "video_sha256": "78d680e451295823cf00c473d147a37b0ef0749959564747939761c2da3ef150",
       "date": "2026-12-11",
       "kind": "lesson",
       "topic": "Artificial Intelligence",
       "term": "Artificial Intelligence (AI)",
-      "sources": []
-    },
-    "cloud_id": "tech-reels/2026-12-11-1796995806"
-  },
+      "sources": [],
+      "media_id": "18648896602034221"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
