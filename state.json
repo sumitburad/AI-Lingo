@@ -58,11 +58,8 @@
         }
       ],
       "media_id": "17920693056472964"
-    }
-  ],
-  "pending": {
-    "container": "17936010693423983",
-    "record": {
+    },
+    {
       "video_sha256": "08cf1174f50c974f4caea78a27cef584e27da749a335839efb2aa087f780dd54",
       "date": "2026-12-11",
       "kind": "news",
@@ -77,10 +74,11 @@
           "date": "2026-12-10T19:29:32+00:00",
           "id": 17
         }
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-11-1796959803"
-  },
+      ],
+      "media_id": "18117849677272901"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
