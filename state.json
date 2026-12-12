@@ -87,7 +87,27 @@
       "media_id": "18648896602034221"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17936146392423983",
+    "record": {
+      "video_sha256": "ead47be5e655fee8b900d0ab3f0625ba28d93cfcfb7b2bab5775e3ba01e2d0a7",
+      "date": "2026-12-12",
+      "kind": "news",
+      "topic": "AI Content Detection",
+      "term": "Content Credentials",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video",
+          "title": "Google’s SynthID Detector is checking for C2PA metadata now",
+          "summary": "Now Google's SynthID Detector can also spot C2PA content credentials, to flag more instances of AI-generated or AI-edited media, and give background on how it was made. SynthID is a Google-developed watermarking approach that can indicate if an upload was made or edited with AI, but it's only supported by a few companies currently, including […]",
+          "date": "2026-12-11T23:13:05+00:00",
+          "id": 2
+        }
+      ]
+    },
+    "cloud_id": "tech-reels/2026-12-12-1797046205"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
