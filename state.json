@@ -85,11 +85,8 @@
       "term": "Artificial Intelligence (AI)",
       "sources": [],
       "media_id": "18648896602034221"
-    }
-  ],
-  "pending": {
-    "container": "17936146392423983",
-    "record": {
+    },
+    {
       "video_sha256": "ead47be5e655fee8b900d0ab3f0625ba28d93cfcfb7b2bab5775e3ba01e2d0a7",
       "date": "2026-12-12",
       "kind": "news",
@@ -104,10 +101,11 @@
           "date": "2026-12-11T23:13:05+00:00",
           "id": 2
         }
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-12-1797046205"
-  },
+      ],
+      "media_id": "18042502196895221"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
