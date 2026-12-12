@@ -105,7 +105,18 @@
       "media_id": "18042502196895221"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17936204877423983",
+    "record": {
+      "video_sha256": "783e601712b2d9ff0659f37079b67a9ea5875f64363ead22183832b1c8d0085d",
+      "date": "2026-12-12",
+      "kind": "lesson",
+      "topic": "Machine Learning",
+      "term": "Machine Learning (ML)",
+      "sources": []
+    },
+    "cloud_id": "tech-reels/2026-12-12-1797082204"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
