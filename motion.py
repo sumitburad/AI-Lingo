@@ -43,11 +43,14 @@ class Look:
     """One Reel's colours, background pattern, heading layout and ending. The logo, word tag and caption band stay."""
 
     def __init__(self, n):
+        # n is the day times two, plus one for a lesson. Each kind steps through every theme, layout, pattern and
+        # ending on consecutive days, and the news and the lesson on the same day never share one.
         self.n = n
-        self.theme = THEMES[n % len(THEMES)]
-        self.layout = LAYOUTS[n % len(LAYOUTS)]
-        self.pattern = PATTERNS[(n + n//len(PATTERNS)) % len(PATTERNS)]
-        self.ending = n % 3
+        day, lesson = divmod(n, 2)
+        self.theme = THEMES[(day + 3*lesson) % len(THEMES)]
+        self.layout = LAYOUTS[(day + 2*lesson) % len(LAYOUTS)]
+        self.pattern = PATTERNS[(day + day//len(PATTERNS) + lesson) % len(PATTERNS)]
+        self.ending = (day + lesson) % 3
 
     def palette(self, i):
         return self.theme[i % len(self.theme)]
