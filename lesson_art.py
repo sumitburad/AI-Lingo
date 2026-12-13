@@ -613,38 +613,50 @@ LESSON_ART = {'road': road, 'map': city_map, 'sign': signs, 'lanes': lanes, 'pot
               'chop': chop, 'oven': oven, 'shelf': shelf, 'cricket': cricket, 'score': score, 'train': train, 'chai': chai,
               'exam': exam, 'phone': phone, 'camera': camera, 'chart': chart, 'tree': tree}
 LESSON_VISUALS = (*LESSON_ART, *(x for x in VISUALS if x != 'collection'))
-# Keywords that pick a picture when a script names none or an unknown one.
-MOTIFS = (('cricket', r'cricket|batter|batsman|bowler|wicket|\bsixer?\b|\bpitch\b'), ('score', r'scoreboard|win predictor|match odds'),
-          ('train', r'\btrains?\b|railway|platform|\bcoach'), ('chai', r'\bchai\b|\btea\b|kettle|tea stall'),
-          ('exam', r'\bexams?\b|\btests?\b|question paper|student|marks'),
+# Keywords that pick a lesson picture when a script names none or an unknown one. Words that also mean something in
+# AI, such as "train" a model or "test" it, are left out.
+MOTIFS = (('cricket', r'cricket|batter|batsman|bowler|wicket'), ('score', r'scoreboard|win predictor'),
+          ('train', r'railway|train station|\btrain journey'), ('chai', r'\bchai\b|\bcup of tea\b|kettle|tea stall'),
+          ('exam', r'\bexams?\b|question paper'),
           ('chop', r'chop|slic'), ('spice', r'spic|season|salt|tast|flavo'), ('recipe', r'recipe'),
           ('oven', r'\boven|bak(e|ing)'), ('shelf', r'pantry|shelf|shelves|jar'), ('pot', r'cook|soup|dish|chef|kitchen'),
           ('map', r'\bmap|route|gps|detour'), ('sign', r'\bsign|traffic light'), ('lanes', r'\blane|traffic'),
           ('road', r'driv|\bcar\b|\broad\b'), ('camera', r'camera|photo|\bface'), ('phone', r'phone|chatbot|\bapp\b'))
 
 
+def text_of(scene):
+    return ' '.join(str(scene.get(k, '')) for k in ('heading', 'body', 'narration')).lower()
+
+
 def lesson_visual(scene):
     choice = scene.get('visual')
     if choice in LESSON_VISUALS: return choice
-    text = ' '.join(scene[k] for k in ('heading', 'body', 'narration')).lower()
+    text = text_of(scene)
     for motif, pattern in MOTIFS:
         if re.search(pattern, text): return motif
     return choose_visual(scene)
 
 
-def picture(draw, scene, u, x=341, y=659, zoom=1):
+def news_visual(scene):
+    # News may name any picture. An unknown name falls back to the news ideas, as before, not to the lesson worlds.
+    choice = scene.get('visual')
+    if isinstance(choice, str) and (choice in LESSON_ART or choice in VISUALS): return choice
+    return choose_visual(scene)
+
+
+def picture(draw, scene, u, x=341, y=659, zoom=1, news=False):
     # One scene's picture, from the lesson worlds or the news ideas, wherever the script asks for it.
-    motif = lesson_visual(scene)
+    motif = news_visual(scene) if news else lesson_visual(scene)
     if motif in LESSON_ART: LESSON_ART[motif](Ink(draw, x, y, 1.21*zoom), u)
     else: topic_art(draw, {**scene, 'visual': motif}, u, x, y, zoom)
 
 
 def scene_pictures(script):
     # The pictures a Reel shows before its ending, recorded so the next lessons can choose others.
-    scenes = script.get('scenes') or []
+    scenes = [s for s in script.get('scenes') or [] if isinstance(s, dict)]
     if script.get('kind') == 'lesson':
         return [lesson_visual(s) for k, s in enumerate(scenes[:-1]) if k or s.get('visual')]
-    return [lesson_visual(s) for s in scenes]
+    return [news_visual(s) for s in scenes]
 
 
 def lesson_scene(draw, script, i, u):

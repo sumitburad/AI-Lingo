@@ -506,11 +506,15 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker=''):
         d.text((W/2 if centred else 48,top),kicker,font=face('mono',19),anchor='mt' if centred else 'lt',fill=accent)
         top+=36
     room=540 if layout in ('sticker','card') else 598
+    if layout=='card' and kicker: top+=16
+    # Line spacing and the room each layout needs below its last line, so headings never run off the 404 px layer.
+    gap,below={'sticker':(18,16),'card':(6,30)}.get(layout,(4,0))
     size=78
     while size>30:
         f=face('serif',size)
         rows=lines if isinstance(lines,tuple) else wrap(lines,f,room)
-        if max(f.getlength(line) for line in rows)<room+12 and len(rows)<=most: break
+        bottom=top+(len(rows)-1)*(size+gap)+size*1.2+below
+        if max(f.getlength(line) for line in rows)<room+12 and len(rows)<=most and bottom<=398: break
         size-=2
     if layout=='sticker':
         # Each line on its own printed label.
@@ -521,7 +525,6 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker=''):
     elif layout=='card':
         # A paper card, slightly turned, with the second line marked as if by a highlighter.
         card=Image.new('RGBA',(W,404));c=ImageDraw.Draw(card)
-        if kicker: top+=16
         height=len(rows)*(size+6)+40
         c.rounded_rectangle((50,top-14,W-42,top-14+height),radius=18,fill=INK)
         c.rounded_rectangle((42,top-22,W-50,top-22+height),radius=18,fill=PAPER,outline=INK,width=4)
@@ -640,7 +643,7 @@ class Reel:
             self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS'),4:note_layer(scenes[4]['body'],'REMEMBER THIS')}
             self.art=lambda d,i,u:lesson_scene(d,script,i,u)
         else:
-            self.art=lambda d,i,u:picture(d,scenes[i],u)
+            self.art=lambda d,i,u:picture(d,scenes[i],u,news=True)
         # Two-line headings leave a lesson's taller pictures clear.
         self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i])
                      for i,h in enumerate(self.headings)]

@@ -65,11 +65,21 @@ def hashtag_line(candidates,hindi):
         specific.append(x)
     return ' '.join([BROAD_TAG,*specific[:2 if hindi else 3],SERIES_TAG]+([HINDI_TAG] if hindi else []))
 
+TAG=r'#[A-Za-z][A-Za-z0-9]*'
+
+def tag_list(value):
+    # Hashtags as a model gave them: a list, or now and then one string.
+    if isinstance(value,list): return value
+    return re.findall(TAG,value) if isinstance(value,str) else []
+
 def strip_hashtags(text):
-    # The hashtags a model wrote, gathered so they can go together at the end. Inline ones keep their word.
-    found=re.findall(r'#[A-Za-z][A-Za-z0-9]*',text)
-    text=re.sub(r'(?:\s*#[A-Za-z][A-Za-z0-9]*)+\s*$','',text)
-    return re.sub(r'#([A-Za-z][A-Za-z0-9]*)',r'\1',text).strip(),found
+    # The hashtags a model wrote, gathered so they can go together at the end. Lines of only hashtags go; a hashtag
+    # inside a sentence keeps its word.
+    found=re.findall(TAG,text)
+    lines=[line for line in text.splitlines() if not re.fullmatch(r'\s*(?:'+TAG+r'[\s,]*)+',line)]
+    text=re.sub(r'(?:[ \t]*'+TAG+r')+[ \t]*$','','\n'.join(lines))
+    text=re.sub(r'\n{3,}','\n\n',re.sub(r'#([A-Za-z][A-Za-z0-9]*)',r'\1',text))
+    return text.strip(),found
 
 def has_subtitles(d):
     return any(s.get('subtitle_hi') for s in d.get('scenes',[]))
@@ -358,7 +368,7 @@ def script(items,history,hindi_subtitles=False):
             print(f'Editorial check passed on draft {attempt}'+(' after repair.' if repaired else '.'))
             d['kind']='news'; d['sources']=sources
             body,found=strip_hashtags(d['caption'])
-            tags=hashtag_line((d['hashtags'] if isinstance(d.get('hashtags'),list) else [])+found+[camel_tag(d['term'])],has_subtitles(d))
+            tags=hashtag_line(tag_list(d.get('hashtags'))+found+[camel_tag(d['term'])],has_subtitles(d))
             d['caption']=body+'\n\n'+tags
             d['caption']+='\n\nSources (AI-assisted explainer):\n'+'\n'.join(f"{x['source']} | {x['date'][:10]} | {x['url']}" for x in sources)
             if len(d['caption'])>2000: raise RuntimeError('Caption too long')
@@ -470,7 +480,7 @@ def lesson_caption(d):
     # The hook first, because Instagram shows only the first line until it is tapped; it names the word, for search.
     # Then the meaning, the analogy and the example, the series line and at most five hashtags.
     # The script's own tags first: a bare word such as #Model can mean something else entirely on Instagram.
-    tags=hashtag_line((d['hashtags'] if isinstance(d.get('hashtags'),list) else [])+[camel_tag(d['topic'])],has_subtitles(d))
+    tags=hashtag_line(tag_list(d.get('hashtags'))+[camel_tag(d['topic'])],has_subtitles(d))
     hook=d.get('caption_hook')
     if isinstance(hook,str) and names_word(hook,d):
         return f"{' '.join(hook.split())}\n\n{d['caption']}\n\nAI word of the day: {d['term']}\n{tags}"

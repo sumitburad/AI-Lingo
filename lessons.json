@@ -185,15 +185,15 @@
         "heading": "A map for making guesses",
         "body": "A model: what AI learns from examples and uses to make guesses.",
         "visual": "chip",
-        "narration": "A model is like that map. The computer studies lots of examples, like past matches, then uses that simple map to make guesses.",
-        "subtitle_hi": "मॉडल उसी नक्शे जैसा है। कंप्यूटर ढेरों उदाहरण देखता है, जैसे पुराने मैच, फिर उसी आसान नक्शे से अंदाज़े लगाता है।"
+        "narration": "A model is like that map. The computer studies lots of examples, like past matches, and draws a simple map for making guesses.",
+        "subtitle_hi": "मॉडल उसी नक्शे जैसा है। कंप्यूटर ढेरों उदाहरण देखता है, जैसे पुराने मैच, और अंदाज़े लगाने के लिए एक आसान नक्शा बनाता है।"
       },
       {
         "heading": "Even good maps get old",
         "body": "When the world changes, it needs redrawing.",
         "visual": "road",
-        "narration": "But here’s the catch: a model only knows the examples it learned from. When the roads change, the map needs redrawing.",
-        "subtitle_hi": "पर एक पेच है: मॉडल सिर्फ़ उन्हीं उदाहरणों को जानता है, जिनसे उसने सीखा। सड़कें बदल जाएँ, तो नक्शा फिर से बनाना पड़ता है।"
+        "narration": "But here’s the catch: a model only knows what its examples taught it. When the roads change, the map needs redrawing.",
+        "subtitle_hi": "पर एक पेच है: मॉडल सिर्फ़ उतना ही जानता है, जितना उसके उदाहरणों ने सिखाया। सड़कें बदल जाएँ, तो नक्शा फिर से बनाना पड़ता है।"
       },
       {
         "heading": "A map, not the real world",
