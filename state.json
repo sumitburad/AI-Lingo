@@ -114,7 +114,27 @@
       "media_id": "17977326795196788"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17936291223423983",
+    "record": {
+      "video_sha256": "57b7d00873303958c4367c29ebdc07c48d8334842f4256a750dc178e04f0e0f6",
+      "date": "2026-12-13",
+      "kind": "news",
+      "topic": "Data center cooling technology",
+      "term": "Heat Pump",
+      "sources": [
+        {
+          "source": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers/",
+          "title": "SpaceX-inspired heat pump startup raises $320M to cool data centers",
+          "summary": "Karman claims that its HPU, which can move 10 megawatts of heat, can replace five conventional chillers while using 10% less power.",
+          "date": "2026-12-11T16:10:27+00:00",
+          "id": 28
+        }
+      ]
+    },
+    "cloud_id": "tech-reels/2026-12-13-1797132604"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
