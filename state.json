@@ -130,6 +130,15 @@
         }
       ],
       "media_id": "17901408018613413"
+    },
+    {
+      "video_sha256": "a0cddef3c2e80cfe350ea8937dd231a4c410fb306c5b22f3abe02177196c9dff",
+      "date": "2026-12-13",
+      "kind": "lesson",
+      "topic": "Neural Networks",
+      "term": "Neural Networks",
+      "sources": [],
+      "posted_manually": true
     }
   ],
   "pending": null,
