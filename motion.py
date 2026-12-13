@@ -1,6 +1,7 @@
 """Render original illustrated motion graphics from the Reel script and its voice track."""
 
 import bisect
+import datetime as dt
 import math
 import os
 import random
@@ -8,19 +9,61 @@ import re
 import subprocess
 from functools import lru_cache
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw, ImageFont, features
 
 W, H, FPS = 720, 1280, 30
 INK, PAPER, MINT, ORANGE = '#18282b', '#fff1cf', '#a2e4b9', '#ff8c4b'
-LILAC, SKY, RED = '#c6bbf8', '#a2d8ff', '#ff785f'
-PALETTES = [
-    ('#203b38', '#324f48', PAPER, MINT),
-    ('#efcf91', '#e0b979', INK, '#9d3c1e'),
-    ('#33335b', '#44446d', PAPER, LILAC),
-    ('#f5ab86', '#e79b78', INK, '#822d22'),
-    ('#203b38', '#324f48', PAPER, MINT),
+LILAC, SKY, RED, GOLD = '#c6bbf8', '#a2d8ff', '#ff785f', '#ffd46b'
+CORAL, PINK = '#ffb38a', '#f4a7c4'
+
+# Scene backgrounds: (colour, pattern colour, heading colour, second heading line). Dark and light alternate.
+TEAL, INDIGO, NAVY = ('#203b38', '#324f48'), ('#33335b', '#44446d'), ('#1d2f4a', '#2c4060')
+PLUM, FOREST, WINE, SLATE = ('#3a2942', '#4b3856'), ('#22392b', '#31503d'), ('#47242f', '#5b3440'), ('#2b3138', '#3b434c')
+SAND, PEACH, ROSE = ('#efcf91', '#e0b979'), ('#f5ab86', '#e79b78'), ('#f3b6b0', '#e6a19b')
+BUTTER, SEAFOAM = ('#f6dd8c', '#e9cc72'), ('#b9e2d2', '#a3d3c1')
+POWDER, LAVENDER = ('#b9d6f0', '#a2c5e4'), ('#d6cbf2', '#c3b6e8')
+def dark(swatch, accent): return (*swatch, PAPER, accent)
+def light(swatch, accent): return (*swatch, INK, accent)
+# Each Reel takes one theme, so a week of Reels doesn't repeat the same five colours in the same order.
+THEMES = [
+    [dark(TEAL, MINT), light(SAND, '#9d3c1e'), dark(INDIGO, LILAC), light(PEACH, '#822d22'), dark(TEAL, MINT)],
+    [dark(NAVY, GOLD), light(ROSE, '#822d22'), dark(FOREST, MINT), light(BUTTER, '#9d3c1e'), dark(NAVY, GOLD)],
+    [dark(SLATE, SKY), light(SEAFOAM, '#1d5c63'), dark(PLUM, PINK), light(POWDER, '#1d4e89'), dark(SLATE, SKY)],
+    [dark(WINE, GOLD), light(SEAFOAM, '#822d22'), dark(NAVY, SKY), light(ROSE, '#5b2a6e'), dark(WINE, GOLD)],
+    [dark(FOREST, GOLD), light(LAVENDER, '#5b2a6e'), dark(TEAL, MINT), light(PEACH, '#822d22'), dark(FOREST, GOLD)],
+    [dark(PLUM, CORAL), light(POWDER, '#1d4e89'), dark(SLATE, MINT), light(SAND, '#9d3c1e'), dark(PLUM, CORAL)],
 ]
+PATTERNS = ('rings', 'dots', 'stripes', 'waves')
+LAYOUTS = ('classic', 'centred', 'sticker', 'card')
+
+
+class Look:
+    """One Reel's colours, background pattern, heading layout and ending. The logo, word tag and caption band stay."""
+
+    def __init__(self, n):
+        self.n = n
+        self.theme = THEMES[n % len(THEMES)]
+        self.layout = LAYOUTS[n % len(LAYOUTS)]
+        self.pattern = PATTERNS[(n + n//len(PATTERNS)) % len(PATTERNS)]
+        self.ending = n % 3
+
+    def palette(self, i):
+        return self.theme[i % len(self.theme)]
+
+
+def choose_look(script, day=None):
+    # The morning news and the evening lesson differ, and so do consecutive days. REEL_LOOK picks one for tests.
+    pick = os.getenv('REEL_LOOK', '')
+    if pick.isdigit(): return Look(int(pick))
+    day = day or dt.datetime.now(ZoneInfo('Asia/Kolkata')).date()
+    return Look(day.toordinal()*2 + (script.get('kind') == 'lesson'))
+
+
+# What is being drawn right now. The robot appears only in the first and last scenes; the pictures in between
+# show people and things instead.
+STAGE = {'mascot': True, 'look': Look(0)}
 DEMO_TITLES = [('Open-book', 'AI.'), ('Find the', 'right page.'), ('Turn a source', 'into an answer.'),
                ('An old source?', 'Check the date.'), ('Think of', 'an open book.')]
 INTEROP_TITLES = [('Two agents.', 'Two formats.'), ('What if they', 'could connect?'),
@@ -141,6 +184,7 @@ def open_book(o, opening=1, turn=0, old=False, hours=True):
 
 
 def robot(o, t, glance=0, unsure=False):
+    if not STAGE['mascot']: return
     bob=3*math.sin(2*math.pi*t)
     o.line([(-32,55),(-39,75),(-53,75)],INK,8)
     o.line([(23,55),(30,73),(46,73)],INK,8)
@@ -282,7 +326,8 @@ def topic_art(draw,scene,u,x=341,y=659,zoom=1):
             path=curve((x,y),(x*.6,y*1.3),(x*.2,y*.1),(0,0))
             route(o,path,(u+j/len(nodes))%1,MINT)
             o.oval(x,y,22,22,PAPER if j%2 else LILAC)
-        robot(Ink(draw,cx,cy,.82*zoom),u)
+        if STAGE['mascot']: robot(Ink(draw,cx,cy,.82*zoom),u)
+        else: hub(o,u)
     elif motif=='signal':
         for j in range(-11,12):
             x=j*12;h=9+(30+62*(1-abs(j)/12))*(.5+.5*math.sin(t*2+j*.59))
@@ -300,7 +345,30 @@ def topic_art(draw,scene,u,x=341,y=659,zoom=1):
         for j in range(4):
             yy=-68+j*41
             route(o,curve((-168,yy),(-117,yy),(-117,yy*.7),(-79,yy*.7)),(u+j*.19)%1,MINT)
-        robot(Ink(draw,cx+31*zoom,cy+zoom*(9*math.sin(t)-9),1.52*zoom),u,math.sin(t))
+        if STAGE['mascot']: robot(Ink(draw,cx+31*zoom,cy+zoom*(9*math.sin(t)-9),1.52*zoom),u,math.sin(t))
+        else: chip(o.at(26,0),u)
+
+
+def hub(o, u):
+    # Where the connections meet, when the robot isn't in the scene.
+    pulse=1+.08*math.sin(math.tau*u*3)
+    o.oval(0,0,58*pulse,58*pulse,None,MINT,3)
+    o.oval(0,0,44,44,ORANGE,w=5)
+    o.oval(0,0,18,18,PAPER,w=3)
+
+
+def chip(o, u):
+    # A processor with glowing paths, standing in for the robot in the middle scenes.
+    for k in range(5):
+        p=-64+k*32
+        for a,b in (((p,-96),(p,-78)),((p,78),(p,96)),((-96,p),(-78,p)),((78,p),(96,p))):
+            o.line([a,b],INK,9);o.line([a,b],GOLD,4)
+    o.box(-80,-80,80,80,INK,16,0)
+    o.box(-66,-66,66,66,'#2c4060',10,0)
+    lit=int(u*8)%4
+    for k,(x,y) in enumerate(((-38,-38),(38,-38),(38,38),(-38,38))):
+        o.box(x-14,y-14,x+14,y+14,MINT if k==lit else '#4b6b8a',5,0)
+    o.text(0,0,'AI',34,PAPER,'mono')
 
 
 
@@ -382,13 +450,27 @@ def interop_art(draw,i,u):
         lens(Ink(draw,461+15*math.sin(phase),634,.63))
 
 
-def background(i):
-    base,ink,_,_=PALETTES[i]
+def background(i,look=None):
+    look=look or STAGE['look']
+    base,ink,_,_=look.palette(i)
     im=Image.new('RGB',(W,H),base);d=ImageDraw.Draw(im)
-    # Off-centre printed rings connect the changing compositions.
-    cx,cy=[(333,673),(250,655),(373,680),(385,665),(336,654)][i]
-    for radius in (179,202,229,261,298,341):
-        d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=ink,width=2)
+    # An off-centre printed pattern connects the changing compositions.
+    cx,cy=[(333,673),(250,655),(373,680),(385,665),(336,654)][i%5]
+    if look.pattern=='rings':
+        for radius in (179,202,229,261,298,341):
+            d.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),outline=ink,width=2)
+    elif look.pattern=='dots':
+        # A halftone that swells towards the picture.
+        for row,y in enumerate(range(20,H,38)):
+            for x in range(20+19*(row%2),W,38):
+                r=1.5+6.5*max(0.,1-math.dist((x,y),(cx,cy))/560)
+                d.ellipse((x-r,y-r,x+r,y+r),fill=ink)
+    elif look.pattern=='stripes':
+        for k in range(-W,W+H,104):
+            d.polygon([(k,0),(k+30,0),(k+30+.58*H,H),(k+.58*H,H)],fill=ink)
+    else:
+        for y in range(46,H,56):
+            d.line([(x,y+10*math.sin(x/47+y/83+i)) for x in range(-12,W+24,12)],fill=ink,width=3)
     rng=random.Random(24+i)
     for _ in range(4700):
         x,y=rng.randrange(W),rng.randrange(H)
@@ -396,8 +478,14 @@ def background(i):
     return im
 
 
-def title_layer(lines,i,brand,tag='',most=3):
-    _,_,fg,accent=PALETTES[i]
+def bright(color):
+    r,g,b=(int(color[k:k+2],16) for k in (1,3,5))
+    return .299*r+.587*g+.114*b>140
+
+
+def title_layer(lines,i,brand,tag='',most=3,look=None,kicker=''):
+    look=look or STAGE['look']
+    base,_,fg,accent=look.palette(i)
     im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
     mark=Ink(d,69,95,.62)
     for j in range(3):
@@ -410,14 +498,43 @@ def title_layer(lines,i,brand,tag='',most=3):
         f=face('mono',size);width=f.getlength(tag)
         d.rounded_rectangle((640-width,75,672,113),radius=19,outline=accent,width=3)
         d.text((656,94),tag,font=f,anchor='rm',fill=fg)
+    layout=look.layout
+    centred=layout in ('centred','card')
+    top=156
+    if kicker:
+        # A small label above the heading, such as WORD OF THE DAY over a lesson's hook.
+        d.text((W/2 if centred else 48,top),kicker,font=face('mono',19),anchor='mt' if centred else 'lt',fill=accent)
+        top+=36
+    room=540 if layout in ('sticker','card') else 598
     size=78
     while size>30:
         f=face('serif',size)
-        rows=lines if isinstance(lines,tuple) else wrap(lines,f,598)
-        if max(f.getlength(line) for line in rows)<610 and len(rows)<=most: break
+        rows=lines if isinstance(lines,tuple) else wrap(lines,f,room)
+        if max(f.getlength(line) for line in rows)<room+12 and len(rows)<=most: break
         size-=2
-    for n,line in enumerate(rows):
-        d.text((48,156+n*(size+4)),line,font=f,fill=fg if n==0 else accent,anchor='lt',stroke_width=0)
+    if layout=='sticker':
+        # Each line on its own printed label.
+        for n,line in enumerate(rows):
+            y=top+n*(size+18);fill=fg if n==0 else accent;width=f.getlength(line)
+            d.rounded_rectangle((34,y-6,62+width,y+size+10),radius=10,fill=fill)
+            d.text((48,y),line,font=f,fill=INK if bright(fill) else PAPER,anchor='lt')
+    elif layout=='card':
+        # A paper card, slightly turned, with the second line marked as if by a highlighter.
+        card=Image.new('RGBA',(W,404));c=ImageDraw.Draw(card)
+        if kicker: top+=16
+        height=len(rows)*(size+6)+40
+        c.rounded_rectangle((50,top-14,W-42,top-14+height),radius=18,fill=INK)
+        c.rounded_rectangle((42,top-22,W-50,top-22+height),radius=18,fill=PAPER,outline=INK,width=4)
+        for n,line in enumerate(rows):
+            y=top-2+n*(size+6);width=f.getlength(line)
+            if n: c.rectangle((W/2-width/2-6,y+size*.48,W/2+width/2+6,y+size*.92),fill=ORANGE if bright(base) else accent)
+            c.text((W/2-4,y),line,font=f,fill=INK,anchor='mt')
+        card=card.rotate(-1.6 if look.n%2 else 1.6,resample=Image.Resampling.BICUBIC,center=(W/2,top+height/2))
+        im.alpha_composite(card)
+    else:
+        for n,line in enumerate(rows):
+            d.text((W/2 if centred else 48,top+n*(size+4)),line,font=f,fill=fg if n==0 else accent,
+                   anchor='mt' if centred else 'lt')
     return im
 
 
@@ -494,27 +611,94 @@ def scene_times(audio, seconds, scenes):
     return timeline+[seconds]
 
 
-def animate(script,audio,video,seconds,demo=False,hindi=False):
-    scenes=script['scenes'];timeline=scene_times(audio,seconds,scenes)
-    caption_face='bold'
-    if hindi:
-        if not features.check('raqm'): raise RuntimeError('Hindi captions require complex text shaping')
-        family,caption_face=subprocess.check_output(['fc-match','-f','%{family}\n%{file}','Noto Sans Devanagari'],text=True).splitlines()
-        if 'Noto Sans Devanagari' not in family: raise RuntimeError('Install Noto Sans Devanagari for Hindi captions')
-    lesson = script.get('kind') == 'lesson'
-    interop = not lesson and script.get('term','').strip().lower() == 'interoperability' and 'cable' in scenes[2]['narration'].lower()
-    brand=os.getenv('BRAND_NAME','AI LINGO')
-    backs=[background(i) for i in range(len(scenes))]
-    headings = DEMO_TITLES if demo else (INTEROP_TITLES if interop else [s['heading'] for s in scenes])
-    tags,notes=['']*len(scenes),{}
-    if lesson:
+class Reel:
+    """Every frame of one Reel, kept apart from the encoder so single frames and the cover can be checked."""
+
+    def __init__(self,script,audio,seconds,demo=False,hindi=False,look=None):
+        scenes=self.scenes=script['scenes'];self.script=script;self.demo=demo
+        self.timeline=scene_times(audio,seconds,scenes) if audio else [seconds*k/len(scenes) for k in range(len(scenes)+1)]
+        caption_face='bold'
+        if hindi:
+            if not features.check('raqm'): raise RuntimeError('Hindi captions require complex text shaping')
+            family,caption_face=subprocess.check_output(['fc-match','-f','%{family}\n%{file}','Noto Sans Devanagari'],text=True).splitlines()
+            if 'Noto Sans Devanagari' not in family: raise RuntimeError('Install Noto Sans Devanagari for Hindi captions')
+        self.lesson=lesson=script.get('kind')=='lesson'
+        self.interop=not lesson and script.get('term','').strip().lower()=='interoperability' and 'cable' in scenes[2]['narration'].lower()
+        self.look=STAGE['look']=look or choose_look(script)
+        self.brand=os.getenv('BRAND_NAME','AI LINGO')
+        self.backs=[background(i,self.look) for i in range(len(scenes))]
+        self.headings=DEMO_TITLES if demo else (INTEROP_TITLES if self.interop else [s['heading'] for s in scenes])
         # Imported here because lesson_art draws with this module's tools.
-        from lesson_art import lesson_scene, note_layer, short_name
-        tags=['WORD OF THE DAY']+[short_name(script['term'])]*(len(scenes)-1)
-        notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS'),4:note_layer(scenes[4]['body'],'REMEMBER THIS')}
-    # Two-line headings leave a lesson's taller pictures clear.
-    titles=[title_layer(heading,i,brand,tags[i],2 if lesson else 3) for i,heading in enumerate(headings)]
-    subs=[captions(s['subtitle_hi'] if hindi else s['narration'],caption_face) for s in scenes]
+        from lesson_art import lesson_scene, note_layer, picture, short_name
+        self.tags,self.kickers,self.notes=['']*len(scenes),['']*len(scenes),{}
+        if lesson:
+            name=short_name(script['term'])
+            # A lesson opens on its hook and a moving picture. Older ones open on the word card.
+            hook_first=bool(scenes[0].get('visual'))
+            self.tags=[name if hook_first else 'WORD OF THE DAY']+[name]*(len(scenes)-1)
+            if hook_first: self.kickers[0]='WORD OF THE DAY'
+            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS'),4:note_layer(scenes[4]['body'],'REMEMBER THIS')}
+            self.art=lambda d,i,u:lesson_scene(d,script,i,u)
+        else:
+            self.art=lambda d,i,u:picture(d,scenes[i],u)
+        # Two-line headings leave a lesson's taller pictures clear.
+        self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i])
+                     for i,h in enumerate(self.headings)]
+        self.subs=[captions(s['subtitle_hi'] if hindi else s['narration'],caption_face) for s in scenes]
+
+    def scene_art(self,img,i,u):
+        d=ImageDraw.Draw(img)
+        STAGE['look']=self.look
+        STAGE['mascot']=self.demo or self.interop or i in (0,len(self.scenes)-1)
+        if self.demo: demo_art(img,i,u)
+        elif self.interop: interop_art(d,i,u)
+        else: self.art(d,i,u)
+
+    def frame(self,ts):
+        i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
+        u=clamp((ts-self.timeline[i])/(self.timeline[i+1]-self.timeline[i]))
+        img=self.backs[i].copy()
+        self.scene_art(img,i,u)
+        if not self.demo:
+            # Move the camera with the action and leave captions fixed in the safe area. Some looks pull back instead.
+            travel=ramp(u,.06,.91)
+            if self.look.layout in ('centred','card'): travel=1-travel
+            inset=round((12 if i%2 else 34)*travel)
+            left=round(inset*(.5 if i==2 else 1.0))
+            top=round(inset*1.7)
+            if inset:
+                img=img.transform((W,H),Image.Transform.EXTENT,
+                                  (left,top,W-2*inset+left,H-2*inset*H/W+top),
+                                  Image.Resampling.BILINEAR)
+        d=ImageDraw.Draw(img)
+        title=self.titles[i]
+        img.paste(title,(0,0),title)
+        if i in self.notes and u>.05:
+            note=self.notes[i]
+            img.paste(note,(0,880-note.height+round(30*(1-ramp(u,.05,.11)))),note)
+        ends,layers=self.subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]
+        # A full-bleed dark ink field gives English and Devanagari equal contrast.
+        d.polygon([(0,918),(W,890),(W,H),(0,H)],fill=INK)
+        d.line([(50,964),(95,964)],fill=ORANGE,width=5)
+        img.paste(cap,(0,971),cap)
+        return img
+
+    def cover(self,path):
+        # The profile grid shows the middle three quarters of the height, so the hook and the picture sit inside it.
+        img=self.backs[0].copy()
+        self.scene_art(img,0,.8)
+        title=self.titles[0]
+        img.paste(title,(0,40),title)
+        d=ImageDraw.Draw(img)
+        label=('WORD OF THE DAY' if self.lesson else 'TODAY IN AI')
+        f=face('mono',24);width=f.getlength(label)
+        d.rounded_rectangle((W/2-width/2-26,1010,W/2+width/2+26,1062),radius=26,fill=INK,outline=PAPER,width=3)
+        d.text((W/2,1036),label,font=f,anchor='mm',fill=PAPER)
+        img.resize((1080,1920),Image.Resampling.LANCZOS).convert('RGB').save(path,'JPEG',quality=90)
+
+
+def animate(script,audio,video,seconds,demo=False,hindi=False,look=None):
+    reel=Reel(script,audio,seconds,demo,hindi,look)
     command=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
              '-r',str(FPS),'-i','pipe:0','-i',str(audio),'-map','0:v','-map','1:a:0','-vf',
              'scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-threads','2',
@@ -523,36 +707,8 @@ def animate(script,audio,video,seconds,demo=False,hindi=False):
     with subprocess.Popen(command,stdin=subprocess.PIPE) as encoder:
         try:
             for frame in range(math.ceil(seconds*FPS)):
-                ts=frame/FPS
-                i=min(len(scenes)-1,bisect.bisect_right(timeline,ts)-1)
-                u=clamp((ts-timeline[i])/(timeline[i+1]-timeline[i]))
-                img=backs[i].copy();d=ImageDraw.Draw(img)
-                if demo: demo_art(img,i,u)
-                elif interop: interop_art(d,i,u)
-                elif lesson: lesson_scene(d,script,i,u)
-                else: topic_art(d,scenes[i],u)
-                if not demo:
-                    # Move the camera with the action and leave captions fixed in the safe area.
-                    travel=ramp(u,.06,.91)
-                    inset=round((12 if i%2 else 34)*travel)
-                    left=round(inset*(.5 if i==2 else 1.0))
-                    top=round(inset*1.7)
-                    if inset:
-                        img=img.transform((W,H),Image.Transform.EXTENT,
-                                          (left,top,W-2*inset+left,H-2*inset*H/W+top),
-                                          Image.Resampling.BILINEAR)
-                        d=ImageDraw.Draw(img)
-                title=titles[i]
-                img.paste(title,(0,0),title)
-                if i in notes and u>.05:
-                    note=notes[i]
-                    img.paste(note,(0,880-note.height+round(30*(1-ramp(u,.05,.11)))),note)
-                ends,layers=subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]
-                # A full-bleed dark ink field gives English and Devanagari equal contrast.
-                d.polygon([(0,918),(W,890),(W,H),(0,H)],fill=INK)
-                d.line([(50,964),(95,964)],fill=ORANGE,width=5)
-                img.paste(cap,(0,971),cap)
-                encoder.stdin.write(img.tobytes())
+                encoder.stdin.write(reel.frame(frame/FPS).tobytes())
         finally:
             encoder.stdin.close()
         if encoder.wait(): raise RuntimeError('Motion graphics encoder failed')
+    return reel

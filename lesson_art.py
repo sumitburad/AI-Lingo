@@ -1,14 +1,19 @@
-"""Illustrations for the evening lessons: the word card, and the driving and cooking worlds of the Ai Lingo analogies."""
+"""Illustrations for the lessons and news Reels: the word card, the endings, and the everyday worlds of the analogies
+(driving, cooking, cricket, trains, the chai stall and exams)."""
 
 import math
 import re
 
 from PIL import Image, ImageDraw
 
-from motion import (FONT_DIR, INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, VISUALS, W, Ink, choose_visual, clamp, curve, face,
-                    ramp, robot, star, topic_art, wrap)
+from motion import (FONT_DIR, INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, STAGE, VISUALS, W, Ink, choose_visual, clamp,
+                    curve, face, ramp, robot, star, topic_art, wrap)
 
 GOLD, STEEL, WOOD, ROAD, CREAM = '#ffd46b', '#d2d8c9', '#c98a4b', '#3a4f52', '#fff8e5'
+TEA, GRASS, PITCH = '#b8692e', '#6fbf73', '#e8cf8f'
+SKIN = ('#f1c19a', '#d9a066', '#b47549', '#8a5638')
+HAIR = (INK, '#3b2a20', '#5a3825')
+SHIRT = (SKY, MINT, LILAC, '#ffbc64', ORANGE, RED)
 # DejaVu Sans Condensed Bold: more words per line on the on-screen cards.
 CARD_FONT = str(FONT_DIR / 'DejaVuSansCondensed-Bold.ttf')
 
@@ -47,7 +52,47 @@ def along(points, p):
     return out
 
 
+def person(o, u, seed=0, hat=None, arms='down', glance=0):
+    # A friendly figure in the robot's flat style. Skin, hair and shirt change with the Reel's look and the seed.
+    k = STAGE['look'].n + seed
+    skin, hair, shirt = SKIN[k % len(SKIN)], HAIR[(k//2) % len(HAIR)], SHIRT[(k*5 + seed) % len(SHIRT)]
+    bob = 3*math.sin(2*math.pi*u*4)
+    for x in (-20, 20): o.line([(x,56), (x*1.1,104)], INK, 13)
+    for x in (-20, 20): o.oval(x*1.1 + 6, 106, 15, 7, INK, w=0)
+    if arms == 'up':
+        for side in (-1, 1):
+            o.line([(side*40,8), (side*62,-34), (side*58,-62)], INK, 15)
+            o.line([(side*40,8), (side*62,-34), (side*58,-62)], skin, 9)
+    o.box(-44, -8, 44, 64, shirt, 24)
+    if arms == 'down':
+        for side in (-1, 1): o.line([(side*42,6), (side*54,46)], INK, 15); o.line([(side*42,6), (side*54,46)], skin, 9)
+    elif arms == 'front':
+        o.line([(-40,10), (-8,34), (14,30)], INK, 15); o.line([(-40,10), (-8,34), (14,30)], skin, 9)
+    o.box(-9, -22, 9, -4, skin, 4, 3)
+    o.oval(0, -56+bob, 38, 40, skin)
+    ex = 4*glance
+    for x in (-13, 13): o.oval(x+ex, -56+bob, 4, 6, INK, w=0)
+    o.line(curve((-13,-37+bob), (-5,-29+bob), (5,-29+bob), (13,-37+bob)), INK, 4)
+    if hat is None or hat == 'chef':
+        o.poly(curve((-39,-58+bob), (-44,-106+bob), (44,-106+bob), (39,-58+bob)) +
+               curve((39,-58+bob), (24,-82+bob), (-10,-84+bob), (-39,-58+bob)), hair, 0)
+    if hat == 'chef':
+        for x, y in ((-26,-108), (24,-108), (-1,-122)): o.oval(x, y+bob, 24, 22, PAPER)
+        o.box(-36, -106+bob, 36, -84+bob, PAPER, 6)
+    elif hat == 'helmet':
+        o.poly(curve((-44,-50+bob), (-48,-118+bob), (48,-118+bob), (44,-50+bob)) + [(44,-62+bob), (-44,-62+bob)], '#1d4e89')
+        o.box(-46, -60+bob, 54, -52+bob, '#1d4e89', 3, 3)
+        for x in (-24, -8, 8, 24): o.line([(x,-52+bob), (x,-18+bob)], STEEL, 3)
+        o.line([(-30,-36+bob), (34,-36+bob)], STEEL, 3)
+    elif hat == 'cap':
+        o.poly(curve((-40,-60+bob), (-42,-104+bob), (42,-104+bob), (40,-60+bob)), RED)
+        o.poly([(30,-66+bob), (72,-62+bob), (70,-54+bob), (30,-58+bob)], RED, 3)
+
+
 def chef(o, u, glance=0):
+    if not STAGE['mascot']:
+        person(o.at(0, -4, 1.04), u, 1, 'chef', 'front', glance)
+        return
     robot(o, u*4, glance)
     for x, y in ((-34,-84), (30,-84), (-2,-99)): o.oval(x, y, 27, 25, PAPER)
     o.box(-45, -81, 41, -53, PAPER, 6)
@@ -113,6 +158,8 @@ def city_map(o, u):
 
 
 def signs(o, u):
+    # Without the robot beside them, the light and the sign move to the middle.
+    o = o if STAGE['mascot'] else o.at(52, 0)
     for x, top in ((-124,20), (24,-20)): o.box(x-8, top, x+8, 146, STEEL, 3)
     o.box(-170, -152, -78, 30, INK, 20, 0)
     lit = 0 if u < .4 else 1 if u < .62 else 2
@@ -262,7 +309,7 @@ def shelf(o, u):
 
 def phone(o, u):
     robot(o.at(148, 88, .84), u*4, -1)
-    c = o.at(-36, 0)
+    c = o.at(-36 if STAGE['mascot'] else 0, 0)
     c.box(-104, -168, 104, 168, INK, 32, 0)
     c.box(-91, -149, 91, 149, CREAM, 20, 0)
     c.box(-28, -161, 28, -155, ROAD, 3, 0)
@@ -278,13 +325,14 @@ def phone(o, u):
 def camera(o, u):
     # The phone finds a face, frames it and recognises it.
     robot(o.at(148, 88, .84), u*4, -1)
-    c = o.at(-36, 0)
+    c = o.at(-36 if STAGE['mascot'] else 0, 0)
     c.box(-104, -168, 104, 168, INK, 32, 0)
     c.box(-91, -149, 91, 149, SKY, 20, 0)
     c.box(-28, -161, 28, -155, ROAD, 3, 0)
-    c.poly([(-76,149), (-70,104), (-44,84), (44,84), (70,104), (76,149)], LILAC)
-    c.box(-16, 44, 16, 92, '#ffbc64', 8)
-    c.oval(0, -8, 54, 62, '#ffbc64')
+    skin = SKIN[STAGE['look'].n % len(SKIN)]
+    c.poly([(-76,149), (-70,104), (-44,84), (44,84), (70,104), (76,149)], SHIRT[1 + STAGE['look'].n % (len(SHIRT)-1)])
+    c.box(-16, 44, 16, 92, skin, 8)
+    c.oval(0, -8, 54, 62, skin)
     c.poly(curve((-55,-12), (-62,-96), (62,-96), (55,-12)) + curve((55,-12), (30,-46), (-6,-50), (-55,-12)), INK, 0)
     for x in (-20, 20): c.oval(x, -4, 5, 8, INK, w=0)
     c.line(curve((-24,24), (-10,40), (10,40), (24,24)), INK, 5)
@@ -344,6 +392,42 @@ def idea(o, u):
     o.line([(-18,-88), (-9,-104), (0,-88), (9,-104), (18,-88)], INK, 4)
 
 
+def trophy(o, u):
+    # The robot lifts a cup: something worth keeping.
+    lift = 10*ramp(u, .05, .3)
+    robot(o.at(-4, 74, 1.12), u*4, 0)
+    c = o.at(0, -96 - lift)
+    c.box(-16, 46, 16, 70, WOOD, 4)
+    c.box(-40, 66, 40, 84, WOOD, 6)
+    c.poly(curve((-58,-44), (-58,24), (58,24), (58,-44)), GOLD)
+    for side in (-1, 1): c.line(curve((side*56,-34), (side*92,-34), (side*88,10), (side*40,16)), INK, 9)
+    c.box(-8, 20, 8, 48, GOLD, 3, 3)
+    star(c, 0, -14, 22, ORANGE, u)
+    for k in range(3):
+        a = u*4 + k*2.1
+        star(o, 120*math.cos(a), -150 + 50*math.sin(a), 9, PAPER, a)
+
+
+def placard(o, u, term=''):
+    # The robot holds up the word, so the last frame names it.
+    robot(o.at(-4, 92, 1.04), u*4, 0)
+    sway = .05*math.sin(u*10)
+    o.line([(-60,-14), (-58,40)], INK, 8); o.line([(60,-14), (58,40)], INK, 8)
+    board = [(-150,-150), (150,-150), (150,-14), (-150,-14)]
+    o.poly([(x*math.cos(sway) - (y+82)*math.sin(sway), x*math.sin(sway) + (y+82)*math.cos(sway) - 82) for x, y in board], PAPER, 5)
+    size, lines = fit(short_name(term) or 'AI', 'bold', 250, 2, 46, 22, 110)
+    for n, line in enumerate(lines): o.text(0, -82 + (n - (len(lines)-1)/2)*(size+4), line, size)
+    for k in range(2): star(o, -170 + 340*k, -170 + 18*math.sin(u*9 + k), 14, ORANGE, u + k)
+
+
+def ending(o, u, term=''):
+    # The last scene changes from Reel to Reel: a light bulb, a cup, or the word on a placard.
+    kind = STAGE['look'].ending
+    if kind == 1: trophy(o, u)
+    elif kind == 2: placard(o, u, term)
+    else: idea(o, u)
+
+
 def word_card(o, u, term):
     # The opening frame is also the cover on the profile grid, so the word is complete from the start.
     robot(o.at(-104, -134 - 5*abs(math.sin(u*18)), .88), u*4, 1)
@@ -357,21 +441,157 @@ def word_card(o, u, term):
     star(c, 190, -100, 30, GOLD, u)
 
 
-LESSON_ART = {'road': road, 'map': city_map, 'sign': signs, 'lanes': lanes, 'pot': pot, 'spice': spice, 'recipe': recipe,
-              'chop': chop, 'oven': oven, 'shelf': shelf, 'phone': phone, 'camera': camera, 'chart': chart, 'tree': tree}
-LESSON_VISUALS = (*LESSON_ART, *(x for x in VISUALS if x != 'collection'))
+# Cricket
+
+def cricket(o, u):
+    # The ball comes down the pitch, the bat swings and the ball flies away.
+    o.poly([(-250,132), (250,132), (170,40), (-170,40)], PITCH)
+    o.line([(-150,64), (150,64)], PAPER, 5)
+    for x in (128, 146, 164):
+        o.box(x-4, -28, x+4, 64, CREAM, 2, 3)
+    o.box(122, -36, 170, -28, CREAM, 2, 3)
+    swing = ramp(u, .36, .48)
+    hit = u > .44
+    b = o.at(54, -8, .98)
+    person(b, u, 2, 'helmet', 'none', -1)
+    angle = -2.2 + 2.9*swing - .4*ramp(u, .5, .8)
+    handle = (-30, 8)
+    bat = [(-7,0), (7,0), (11,118), (-11,118)]
+    b.poly([(handle[0] + x*math.cos(angle) - y*math.sin(angle), handle[1] + x*math.sin(angle) + y*math.cos(angle)) for x, y in bat], WOOD, 4)
+    b.line([handle, (handle[0] - 28*math.sin(angle), handle[1] + 28*math.cos(angle))], INK, 11)
+    for shoulder in ((-40,10), (34,12)):
+        b.line([shoulder, handle], INK, 15); b.line([shoulder, handle], SKIN[(STAGE['look'].n + 2) % len(SKIN)], 9)
+    if not hit:
+        p = ramp(u, .02, .44)
+        x, y = -260 + 300*p, -60 + 90*p - 70*math.sin(math.pi*p)
+    else:
+        p = ramp(u, .44, .9)
+        x, y = 40 - 330*p, 30 - 290*p + 120*p*p
+    if u < .92: o.oval(x, y, 14, 14, RED, w=3)
+    if hit and u < .92: o.line([(x+14, y+10), (x+44, y+30)], PAPER, 4)
+    if u > .84: star(o, -200, -190, 34*ramp(u, .84, .92), GOLD, u)
 
 
-def lesson_visual(scene):
-    choice = scene.get('visual')
-    if choice in LESSON_VISUALS: return choice
-    text = ' '.join(scene[k] for k in ('heading', 'body', 'narration')).lower()
-    for motif, pattern in (('chop', r'chop|slic'), ('spice', r'spic|season|salt|tast|flavo'), ('recipe', r'recipe'),
-                           ('oven', r'\boven|bak(e|ing)'), ('shelf', r'pantry|shelf|shelves|jar'), ('pot', r'cook|soup|dish|chef|kitchen'),
-                           ('map', r'\bmap|route|gps|detour'), ('sign', r'\bsign|traffic light'), ('lanes', r'\blane|traffic'),
-                           ('road', r'driv|\bcar\b|\broad\b'), ('camera', r'camera|photo|\bface'), ('phone', r'phone|chatbot|\bapp\b')):
-        if re.search(pattern, text): return motif
-    return choose_visual(scene)
+def score(o, u):
+    # A match scoreboard whose win-predictor bar shifts ball by ball.
+    o.box(-206, -150, 206, 150, INK, 20, 0)
+    o.box(-192, -136, 192, 136, '#24363a', 14, 0)
+    o.text(0, -104, 'WIN PREDICTOR', 26, PAPER, 'mono')
+    share = .5 + .18*math.sin(u*7.5) + .08*ramp(u, .4, .9)
+    left, right = -160, 160
+    mid = left + (right-left)*share
+    o.box(left, -54, mid, -6, MINT, 8, 0)
+    o.box(mid, -54, right, -6, ORANGE, 8, 0)
+    o.line([(mid,-64), (mid,4)], PAPER, 5)
+    o.text(left+6, 30, 'TEAM A', 22, MINT, 'mono', 'lm')
+    o.text(right-6, 30, 'TEAM B', 22, ORANGE, 'mono', 'rm')
+    for k in range(6):
+        lit = int(u*12) % 6 >= k
+        o.oval(-100 + k*40, 92, 13, 13, GOLD if lit else '#3b5357', w=0)
+    o.oval(150, 92, 16, 16, RED, w=3)
+    o.line(curve((141,84), (147,92), (147,92), (141,100)), PAPER, 2)
+
+
+# Trains
+
+def train(o, u):
+    # A train runs along its line; the poles and the platform sign slip past.
+    gone = u*1100
+    for j in range(5):
+        x = (j*190 - gone*.45) % 950 - 475
+        o.box(x-5, -150, x+5, 70, STEEL, 2, 3)
+        o.line([(x-30,-140), (x+30,-140)], INK, 4)
+    s = (260 - gone*.6) % 1300 - 650
+    o.box(s-8, -40, s+8, 70, STEEL, 2, 3)
+    o.box(s-80, -100, s+80, -44, GOLD, 8)
+    o.text(s, -72, 'STATION', 24, INK, 'mono')
+    o.box(-480, 94, 480, 112, ROAD, 0, 0)
+    for j in range(14):
+        x = (j*72 - gone) % 1008 - 504
+        o.box(x-8, 90, x+8, 118, WOOD, 2, 0)
+    for y in (94, 108): o.line([(-480,y), (480,y)], STEEL, 5)
+    bob = 2*math.sin(u*90)
+    for k, color in enumerate((ORANGE, SKY, SKY)):
+        c = o.at(110 - k*176, 36 + bob)
+        if k == 0:
+            c.poly([(-80,-76), (40,-76), (86,-20), (86,48), (-80,48)], color)
+            c.box(-60, -58, 2, -16, INK, 8, 0)
+            c.box(-54, -52, -4, -22, MINT, 6, 0)
+            c.oval(70, 18, 10, 10, GOLD, w=3)
+        else:
+            c.box(-84, -76, 84, 48, color, 14)
+            for wx in (-56, -8, 40): c.box(wx-18, -56, wx+18, -18, INK, 6, 0)
+            c.line([(-84,6), (84,6)], RED, 6)
+        for wx in (-50, 50):
+            c.oval(wx, 54, 18, 18, INK, w=0)
+            c.oval(wx, 54, 7, 7, STEEL, w=0)
+        if k: o.line([(110 - k*176 + 84, 36+bob), (110 - (k-1)*176 - 84, 36+bob)], INK, 6)
+
+
+# The chai stall
+
+def chai(o, u):
+    # The kettle pours into one glass after another, and steam rises from the full ones.
+    o.box(-230, 92, 230, 160, RED, 10)
+    o.box(-246, 92, 246, 112, WOOD, 6)
+    o.text(0, 138, 'CHAI', 30, PAPER, 'mono')
+    glasses = (-120, 0, 120)
+    for k, x in enumerate(glasses):
+        level = ramp(u, .08 + k*.28, .28 + k*.28)
+        o.poly([(x-34,4), (x+34,4), (x+26,92), (x-26,92)], CREAM, 4)
+        if level > .02:
+            top = 88 - 80*level
+            o.poly([(x-26 - 8*(88-top)/88, top), (x+26 + 8*(88-top)/88, top), (x+26,88), (x-26,88)], TEA, 0)
+            o.line([(x-30,4), (x-26,92)], INK, 4); o.line([(x+30,4), (x+26,92)], INK, 4)
+        if level > .9:
+            for j in range(2):
+                rise = (u*2.2 + j*.5 + k*.3) % 1
+                o.line([(x - 10 + 16*j + 7*math.sin(rise*9 + j + step), -8 - 70*rise + 8*step) for step in range(4)], PAPER, 4)
+    k = min(2, int(clamp(u - .04)/.28))
+    pour = .1 < (u - .04 - k*.28)/.28 < .9 and u < .9
+    x = glasses[k] - 40
+    tilt = -.55 if pour else -.1
+    c = o.at(x, -96)
+    body = [(-46,-44), (46,-44), (54,40), (-54,40)]
+    def tip(points): return [(px*math.cos(tilt) - py*math.sin(tilt), px*math.sin(tilt) + py*math.cos(tilt)) for px, py in points]
+    c.poly(tip([(-14,-64), (14,-64), (18,-44), (-18,-44)]), STEEL)
+    c.poly(tip(body), STEEL)
+    c.poly(tip([(46,0), (98,-38), (104,-30), (52,22)]), STEEL)
+    c.line(tip([(-54,-24), (-82,-4), (-56,28)]), INK, 9)
+    if pour:
+        sx, sy = tip([(102,-34)])[0]
+        o.line([(x+sx, -96+sy), (x+sx+4, -96+sy+30), (glasses[k], 40)], TEA, 7)
+
+
+# School and exams
+
+def exam(o, u):
+    # An exam paper: each answer gets its tick while the clock keeps time.
+    o.box(-230, 112, 230, 140, WOOD, 8)
+    paper = o.at(-30, -6)
+    paper.poly([(-140,-150), (130,-160), (146,112), (-128,122)], PAPER)
+    paper.text(-4, -122, 'EXAM', 28, INK, 'mono')
+    for k in range(4):
+        y = -70 + k*50
+        paper.box(-112, y-14, -84, y+14, CREAM, 4, 3)
+        paper.line([(-68,y-4), (92-18*(k % 2),y-6)], INK, 5)
+        paper.line([(-68,y+12), (40+22*(k % 2),y+10)], '#c6b99c', 4)
+        t = ramp(u, .1 + k*.2, .2 + k*.2)
+        if t: paper.line(along([(-106,y), (-98,y+9), (-80,y-16)], t), '#1f8a5b', 7)
+    k = min(3, int(clamp(u - .06)/.2))
+    px, py = -64, -70 + k*50 - 12*abs(math.sin(u*30))
+    pen = paper.at(px, py)
+    pen.poly([(0,0), (10,-12), (64,-66), (54,-76), (0,-22), (-10,-10)], GOLD, 4)
+    pen.poly([(0,0), (-10,-10), (-4,4)], INK, 0)
+    c = o.at(170, -150, .9)
+    c.oval(0, 0, 52, 52, PAPER, w=6)
+    for k in range(12):
+        a = k*math.pi/6
+        c.line([(42*math.cos(a), 42*math.sin(a)), (48*math.cos(a), 48*math.sin(a))], INK, 3)
+    a = -math.pi/2 + u*math.tau
+    c.line([(0,0), (34*math.cos(a), 34*math.sin(a))], RED, 5)
+    c.line([(0,0), (22*math.cos(a/12 - 1), 22*math.sin(a/12 - 1))], INK, 7)
+    c.oval(0, 0, 6, 6, INK, w=0)
 
 
 def note_layer(text, label):
@@ -389,11 +609,49 @@ def note_layer(text, label):
     return im
 
 
-def lesson_scene(draw, script, i, u):
-    # Scene 1 shows the word and scene 5 the idea. Scenes 3 and 5 leave room for their cards.
-    scene = script['scenes'][i]
-    x, y, zoom = (341, 549, .75) if i in (2, 4) else (341, 659, 1)
-    if i == 0: word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
-    elif i == 4: idea(Ink(draw, x, y, 1.21*zoom), u)
-    elif (motif := lesson_visual(scene)) in LESSON_ART: LESSON_ART[motif](Ink(draw, x, y, 1.21*zoom), u)
+LESSON_ART = {'road': road, 'map': city_map, 'sign': signs, 'lanes': lanes, 'pot': pot, 'spice': spice, 'recipe': recipe,
+              'chop': chop, 'oven': oven, 'shelf': shelf, 'cricket': cricket, 'score': score, 'train': train, 'chai': chai,
+              'exam': exam, 'phone': phone, 'camera': camera, 'chart': chart, 'tree': tree}
+LESSON_VISUALS = (*LESSON_ART, *(x for x in VISUALS if x != 'collection'))
+# Keywords that pick a picture when a script names none or an unknown one.
+MOTIFS = (('cricket', r'cricket|batter|batsman|bowler|wicket|\bsixer?\b|\bpitch\b'), ('score', r'scoreboard|win predictor|match odds'),
+          ('train', r'\btrains?\b|railway|platform|\bcoach'), ('chai', r'\bchai\b|\btea\b|kettle|tea stall'),
+          ('exam', r'\bexams?\b|\btests?\b|question paper|student|marks'),
+          ('chop', r'chop|slic'), ('spice', r'spic|season|salt|tast|flavo'), ('recipe', r'recipe'),
+          ('oven', r'\boven|bak(e|ing)'), ('shelf', r'pantry|shelf|shelves|jar'), ('pot', r'cook|soup|dish|chef|kitchen'),
+          ('map', r'\bmap|route|gps|detour'), ('sign', r'\bsign|traffic light'), ('lanes', r'\blane|traffic'),
+          ('road', r'driv|\bcar\b|\broad\b'), ('camera', r'camera|photo|\bface'), ('phone', r'phone|chatbot|\bapp\b'))
+
+
+def lesson_visual(scene):
+    choice = scene.get('visual')
+    if choice in LESSON_VISUALS: return choice
+    text = ' '.join(scene[k] for k in ('heading', 'body', 'narration')).lower()
+    for motif, pattern in MOTIFS:
+        if re.search(pattern, text): return motif
+    return choose_visual(scene)
+
+
+def picture(draw, scene, u, x=341, y=659, zoom=1):
+    # One scene's picture, from the lesson worlds or the news ideas, wherever the script asks for it.
+    motif = lesson_visual(scene)
+    if motif in LESSON_ART: LESSON_ART[motif](Ink(draw, x, y, 1.21*zoom), u)
     else: topic_art(draw, {**scene, 'visual': motif}, u, x, y, zoom)
+
+
+def scene_pictures(script):
+    # The pictures a Reel shows before its ending, recorded so the next lessons can choose others.
+    scenes = script.get('scenes') or []
+    if script.get('kind') == 'lesson':
+        return [lesson_visual(s) for k, s in enumerate(scenes[:-1]) if k or s.get('visual')]
+    return [lesson_visual(s) for s in scenes]
+
+
+def lesson_scene(draw, script, i, u):
+    # Scene 1 opens on the hook's picture (older lessons on the word card), and the last scene is the ending.
+    # Scenes 3 and 5 leave room for their cards.
+    scene, last = script['scenes'][i], len(script['scenes']) - 1
+    x, y, zoom = (341, 549, .75) if i in (2, last) else (341, 659, 1)
+    if i == 0 and not scene.get('visual'): word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
+    elif i == last: ending(Ink(draw, x, y, 1.21*zoom), u, script['term'])
+    else: picture(draw, scene, u, x, y, zoom)

@@ -26,6 +26,10 @@ on:
         type: choice
         options: ['19:00', '09:00']
         default: '19:00'
+      trial_reel:
+        description: Post as a trial Reel (shown to non-followers first, then to followers if it does well)
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -90,6 +94,7 @@ jobs:
             output/reel.mp4
             output/script.json
             output/caption.txt
+            output/cover.jpg
           retention-days: 2
           if-no-files-found: error
   ready:
@@ -123,12 +128,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: reel-${{ github.run_id }}-${{ github.run_attempt }}
           READY_AUTO: ${{ inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
+          READY_TRIAL: ${{ inputs.trial_reel == true }}
           READY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           export READY_VIDEO_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/reel.mp4"
+          files=(output/reel.mp4 output/caption.txt)
+          # The cover for the profile grid, when the preview made one.
+          if [ -f output/cover.jpg ]; then
+            files+=(output/cover.jpg)
+            export READY_COVER_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/cover.jpg"
+          fi
           python main.py --ready-note
           title=$(cat output/ready-title.txt)
-          gh release create "$TAG" output/reel.mp4 output/caption.txt --prerelease --target "$GITHUB_SHA" \
+          gh release create "$TAG" "${files[@]}" --prerelease --target "$GITHUB_SHA" \
             --title "$title" --notes "Ready to post from the Instagram app. Not posted yet."
           gh label create reel-ready --color 0E8A16 --description "Reel ready to post" --force
           for n in $(gh issue list --label reel-ready --state open --json number --jq '.[].number'); do
@@ -182,6 +194,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          TRIAL_REEL: ${{ inputs.trial_reel == true }}
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
