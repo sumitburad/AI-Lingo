@@ -166,7 +166,25 @@
       "media_id": "18007514315796959"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17936480343423983",
+    "record": {
+      "video_sha256": "bb37c1efaebccc9c5b7391bd568ad67df50b1448814c7871aef7d234f7732b13",
+      "date": "2026-12-14",
+      "kind": "lesson",
+      "topic": "Deep Learning",
+      "term": "Deep Learning",
+      "sources": [],
+      "visuals": [
+        "signal",
+        "chop",
+        "pot",
+        "shelf"
+      ]
+    },
+    "cloud_id": "tech-reels/2026-12-14-1797255003",
+    "cover_id": "tech-reels/2026-12-14-1797255003-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
