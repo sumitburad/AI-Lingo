@@ -139,11 +139,8 @@
       "term": "Neural Networks",
       "sources": [],
       "posted_manually": true
-    }
-  ],
-  "pending": {
-    "container": "17936436033423983",
-    "record": {
+    },
+    {
       "video_sha256": "c521db2375c87415f9d244209aaf17862a9bf2236aa0312ed10746d421dd2160",
       "date": "2026-12-14",
       "kind": "news",
@@ -165,11 +162,11 @@
         "signal",
         "collection",
         "chart"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-14-1797219006",
-    "cover_id": "tech-reels/2026-12-14-1797219006-cover"
-  },
+      ],
+      "media_id": "18007514315796959"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
