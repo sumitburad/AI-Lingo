@@ -164,11 +164,8 @@
         "chart"
       ],
       "media_id": "18007514315796959"
-    }
-  ],
-  "pending": {
-    "container": "17936480343423983",
-    "record": {
+    },
+    {
       "video_sha256": "bb37c1efaebccc9c5b7391bd568ad67df50b1448814c7871aef7d234f7732b13",
       "date": "2026-12-14",
       "kind": "lesson",
@@ -180,11 +177,11 @@
         "chop",
         "pot",
         "shelf"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-14-1797255003",
-    "cover_id": "tech-reels/2026-12-14-1797255003-cover"
-  },
+      ],
+      "media_id": "17986961624908476"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
