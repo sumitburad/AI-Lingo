@@ -204,11 +204,8 @@
         "shelf"
       ],
       "media_id": "17959444644341684"
-    }
-  ],
-  "pending": {
-    "container": "17936617860423983",
-    "record": {
+    },
+    {
       "video_sha256": "454e3c7f501989de84442d61ec164850ea27dbae8144998cee1635c35b80d6f3",
       "date": "2026-12-15",
       "kind": "lesson",
@@ -220,11 +217,11 @@
         "map",
         "chip",
         "road"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-15-1797341405",
-    "cover_id": "tech-reels/2026-12-15-1797341405-cover"
-  },
+      ],
+      "media_id": "17868085566695170"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
