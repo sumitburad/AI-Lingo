@@ -63,7 +63,7 @@ jobs:
             echo "::error::Check IG_USER_ID and IG_API_VERSION."
             exit 1
           fi
-          expected="techsimplified2025"
+          expected="aintechsimplified"
           host="https://graph.facebook.com/$API_VERSION"
           base="$host/$ACCOUNT_ID"
           response=$(mktemp)

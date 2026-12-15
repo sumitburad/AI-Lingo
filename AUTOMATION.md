@@ -25,7 +25,7 @@ Go to Settings -> Secrets and variables -> Actions -> New repository secret. Ent
 
 Keep the access token in GitHub Secrets. Renew it before the expiry shown by Meta and replace the secret. No token is written to Git history.
 
-To confirm the secrets, run **Check service connections** from Actions on the default branch. If Meta rejects IG_USER_ID, the run lists the Instagram accounts shared with the token and shows the account ID to save for @techsimplified2025. Meta's error code is reported; the token and Meta's responses are not.
+To confirm the secrets, run **Check service connections** from Actions on the default branch. If Meta rejects IG_USER_ID, the run lists the Instagram accounts shared with the token and shows the account ID to save for @aintechsimplified. Meta's error code is reported; the token and Meta's responses are not.
 
 Set GitHub Actions budgets to block paid usage where available, and do not enable metered overages. The Reel job has a 45-minute hard limit; a normal run takes about 10 minutes. If an Ubuntu package mirror stalls while ffmpeg and the fonts install, the step gives up on that mirror after a few minutes and tries two others. Verify your included usage in your account's billing panel. Schedules can be delayed by GitHub.
 
