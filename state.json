@@ -289,6 +289,30 @@
         "collection",
         "chart"
       ]
+    },
+    {
+      "video_sha256": "8b420a3b423dcf9f6a5869ced1e94df05d7649c69db82526467e4a639eca77d4",
+      "date": "2026-12-15",
+      "kind": "news",
+      "topic": "AI Chip Cooling",
+      "term": "Bottleneck",
+      "sources": [
+        {
+          "source": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/14/kara-raises-8-2m-to-cool-ai-chips-with-lab-grown-diamonds/",
+          "title": "Kara raises $8.2M to cool AI chips with lab-grown diamonds",
+          "summary": "Cooling AI chips has become one of the industry’s most stubborn and expensive bottlenecks.",
+          "date": "2026-12-14T17:00:00+00:00",
+          "id": 25
+        }
+      ],
+      "visuals": [
+        "chip",
+        "chart",
+        "road",
+        "network",
+        "shelf"
+      ]
     }
   ]
 }
