@@ -179,11 +179,8 @@
         "shelf"
       ],
       "media_id": "17986961624908476"
-    }
-  ],
-  "pending": {
-    "container": "17936551440423983",
-    "record": {
+    },
+    {
       "video_sha256": "8b420a3b423dcf9f6a5869ced1e94df05d7649c69db82526467e4a639eca77d4",
       "date": "2026-12-15",
       "kind": "news",
@@ -205,11 +202,11 @@
         "road",
         "network",
         "shelf"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-15-1797305404",
-    "cover_id": "tech-reels/2026-12-15-1797305404-cover"
-  },
+      ],
+      "media_id": "17959444644341684"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
