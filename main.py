@@ -598,7 +598,7 @@ def issue_text(value,limit=100):
 def clock(post_at):
     return dt.time.fromisoformat(post_at).strftime('%I:%M %p').lstrip('0')
 
-def ready_note(d,video_url,auto=False,run_url='',post_at='19:00',cover_url='',trial=False):
+def ready_note(d,video_url,auto=False,run_url='',post_at='19:00',cover_url='',trial=False,youtube=False):
     if not re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/reel\.mp4',video_url):
         raise RuntimeError('Unexpected video link')
     if cover_url and cover_url!=video_url.rsplit('/',1)[0]+'/cover.jpg':
@@ -615,7 +615,8 @@ def ready_note(d,video_url,auto=False,run_url='',post_at='19:00',cover_url='',tr
         title=f"Posting at {hour} on {day}: {issue_text(d['topic'],80)}"
         trial_note=', as a trial Reel: shown to non-followers first, and to followers if it does well' if trial else ''
         cover_line=f"\n**Cover:** {cover_url}\n" if cover_url else ''
-        body=f"""This Reel will be posted to Instagram automatically at {when} IST, with the AI label{trial_note}.
+        where='Instagram and YouTube Shorts' if youtube else 'Instagram'
+        body=f"""This Reel will be posted to {where} automatically at {when} IST, with the AI label{trial_note}.
 To stop it, open this run and cancel it before then: {run_url}
 
 **Video:** {video_url}
@@ -749,26 +750,62 @@ def publish(state,d,video,t):
     record['media_id']=result['id']; state['published'].append(record); state['pending']=None; persist(state); cleanup(pid,cover_id)
     print('Published Instagram Reel:',record['media_id'])
 
+def reviewed_post():
+    # The same checks guard every platform: publishing is switched on, and the files are a reviewed preview.
+    if os.getenv('ENABLE_PUBLISH') != 'true':
+        raise RuntimeError('Publishing is disabled')
+    d=json.loads((OUT/'script.json').read_text())
+    demo_post=is_builtin_demo(d)
+    lesson_post=kind_of(d)=='lesson' and any(w['term']==d.get('term') for w in word_list())
+    if d['caption'] != (OUT/'caption.txt').read_text() or not (d.get('sources') or demo_post or lesson_post):
+        raise RuntimeError('Expected a reviewed news preview, an Ai Lingo lesson or the built-in RAG demo, with a matching caption')
+    return d,demo_post,lesson_post
+
+def publish_youtube(state,d,video,demo_post,lesson_post):
+    # Posts the same reviewed video as a YouTube Short. YouTube keeps its own history in state.json, so an
+    # Instagram failure never stops it and it never posts the same video twice.
+    import youtube
+    if os.getenv('ENABLE_YOUTUBE') != 'true':
+        raise RuntimeError('YouTube posting is disabled (repository variable ENABLE_YOUTUBE)')
+    if state.get('youtube_pending'):
+        raise RuntimeError('An earlier YouTube upload is uncertain. Check YouTube Studio, then clear "youtube_pending" in state.json. If the video is there, add its record to "youtube" first.')
+    posted=state.setdefault('youtube',[])
+    digest=hashlib.sha256(video.read_bytes()).hexdigest()
+    if any(p.get('video_sha256')==digest for p in posted):
+        raise RuntimeError('This video is already on YouTube')
+    if demo_post and any((p.get('topic'),p.get('term'))==(DEMO['topic'],DEMO['term']) for p in posted):
+        raise RuntimeError('The built-in RAG demo is already on YouTube')
+    limit=2 if os.getenv('ALLOW_SECOND_POST_TODAY','false').lower()=='true' else 1
+    if sum(p.get('date')==TODAY and kind_of(p)==kind_of(d) for p in posted)>=limit:
+        raise RuntimeError(f"Already posted {'a lesson' if lesson_post else 'a news Short'} to YouTube "+('today' if limit==1 else 'twice today'))
+    youtube.metadata(d)  # Fail on a bad privacy setting or caption before anything is sent.
+    record={k:v for k,v in record_of(d,video).items() if k!='visuals'}
+    # Marked uncertain before the upload, which cannot be taken back, so a failure is never retried blindly.
+    state['youtube_pending']=record; persist(state)
+    record['youtube_id']=youtube.upload(d,video,safe_request,require)
+    posted.append(record); del posted[:-RECENT]
+    state['youtube_pending']=None; persist(state)
+    print('Posted YouTube Short:',record['youtube_id'],'('+youtube.privacy()+')')
+
 def main():
     demo='--demo' in sys.argv
     state=json.loads(STATE.read_text())
     if '--ready-note' in sys.argv:
         title,body=ready_note(json.loads((OUT/'script.json').read_text()),os.getenv('READY_VIDEO_URL',''),
                               os.getenv('READY_AUTO','false').lower()=='true',os.getenv('READY_RUN_URL',''),os.getenv('POST_AT','19:00'),
-                              os.getenv('READY_COVER_URL',''),os.getenv('READY_TRIAL','false').lower()=='true')
+                              os.getenv('READY_COVER_URL',''),os.getenv('READY_TRIAL','false').lower()=='true',
+                              os.getenv('READY_YOUTUBE','false').lower()=='true')
         (OUT/'ready-title.txt').write_text(title); (OUT/'ready.md').write_text(body)
         return
     if '--record-prepared' in sys.argv:
         record_prepared(state)
         return
+    if '--publish-youtube' in sys.argv:
+        d,demo_post,lesson_post=reviewed_post()
+        publish_youtube(state,d,OUT/'reel.mp4',demo_post,lesson_post)
+        return
     if '--publish-reviewed' in sys.argv:
-        if os.getenv('ENABLE_PUBLISH') != 'true':
-            raise RuntimeError('Publishing is disabled')
-        d=json.loads((OUT/'script.json').read_text())
-        demo_post=is_builtin_demo(d)
-        lesson_post=kind_of(d)=='lesson' and any(w['term']==d.get('term') for w in word_list())
-        if d['caption'] != (OUT/'caption.txt').read_text() or not (d.get('sources') or demo_post or lesson_post):
-            raise RuntimeError('Expected a reviewed news preview, an Ai Lingo lesson or the built-in RAG demo, with a matching caption')
+        d,demo_post,lesson_post=reviewed_post()
         t=require('IG_ACCESS_TOKEN')
         reconcile(state,t)
         digest=hashlib.sha256((OUT/'reel.mp4').read_bytes()).hexdigest()

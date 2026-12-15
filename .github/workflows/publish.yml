@@ -58,6 +58,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - name: Publish approved files
+        id: ig
         env:
           ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
           ALLOW_SECOND_POST_TODAY: ${{ inputs.second_post_today }}
@@ -71,3 +72,17 @@ jobs:
           git config user.name reels-bot
           git config user.email reels-bot@users.noreply.github.com
           python main.py --publish-reviewed
+      - name: Post to YouTube Shorts
+        if: ${{ !cancelled() && (steps.ig.outcome == 'success' || steps.ig.outcome == 'failure') && vars.ENABLE_YOUTUBE == 'true' }}
+        env:
+          ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+          ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
+          ALLOW_SECOND_POST_TODAY: ${{ inputs.second_post_today }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          git config user.name reels-bot
+          git config user.email reels-bot@users.noreply.github.com
+          python main.py --publish-youtube

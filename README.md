@@ -8,4 +8,6 @@ This repository also makes two Instagram Reels a day, with natural Gemini narrat
 - [Automation setup and configuration](AUTOMATION.md)
 - [GitHub Actions workflow](.github/workflows/reels.yml)
 
+The same Reels can also post to YouTube Shorts once the owner switches that on ([setup](AUTOMATION.md#6-youtube-shorts-off-until-you-switch-it-on)).
+
 The owner gets each video and caption before it posts and can stop it.

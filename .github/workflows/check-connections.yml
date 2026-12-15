@@ -146,3 +146,51 @@ jobs:
             exit 1
           fi
           echo "Instagram confirmed @$username and returned its publishing quota."
+
+      - name: Check YouTube sign-in
+        if: ${{ !cancelled() }}
+        env:
+          CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "$CLIENT_ID$CLIENT_SECRET$REFRESH_TOKEN" ]]; then
+            echo "YouTube is not set up yet; skipped."
+            exit 0
+          fi
+          if [[ -z "$CLIENT_ID" || -z "$CLIENT_SECRET" || -z "$REFRESH_TOKEN" ]]; then
+            echo "::error::Add all three YouTube secrets: YT_CLIENT_ID, YT_CLIENT_SECRET and YT_REFRESH_TOKEN."
+            exit 1
+          fi
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          # Report only HTTP statuses and Google's error name; never a token or a response body.
+          if ! status=$(curl --silent --max-time 15 --output "$response" --write-out '%{http_code}' \
+            --data-urlencode "client_id=$CLIENT_ID" --data-urlencode "client_secret=$CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" --data-urlencode "grant_type=refresh_token" \
+            https://oauth2.googleapis.com/token); then
+            echo "::error::Google could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            reason=$(jq -r '.error // "unknown" | tostring | gsub("[^a-z_]"; "")' "$response" 2>/dev/null || echo unreadable)
+            echo "::error::Google refused the YouTube sign-in (HTTP $status, $reason). invalid_grant usually means the refresh token expired or was revoked: publish the OAuth consent screen to production and make a new token."
+            exit 1
+          fi
+          token=$(jq -r '.access_token // empty' "$response")
+          echo "::add-mask::$token"
+          if ! status=$(curl --silent --max-time 15 --oauth2-bearer "$token" --output "$response" --write-out '%{http_code}' \
+            'https://www.googleapis.com/youtube/v3/channels?part=id&mine=true'); then
+            echo "::error::YouTube could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            echo "::error::YouTube returned HTTP $status. Check that the YouTube Data API v3 is enabled in the Google Cloud project."
+            exit 1
+          fi
+          if ! jq -e '(.items | length) > 0' "$response" >/dev/null 2>&1; then
+            echo "::error::This sign-in has no YouTube channel. Sign in with the account that owns the channel when you make the refresh token."
+            exit 1
+          fi
+          echo "YouTube sign-in works and has a channel."
