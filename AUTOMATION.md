@@ -65,3 +65,18 @@ Default voice: `Sulafat` (warm). Other options: `Achird` (friendly), `Aoede` (br
 For an evergreen voice test: Actions -> Daily AI Reel -> Run workflow -> check `voice_demo`, then start the run. This requires only `GEMINI_API_KEY`, produces a full sample Reel and never publishes. Download the artifact and listen. The naturalness of synthetic narration is subjective and the audio duration check cannot detect every omitted or repeated word; listen to the preview before enabling live posts.
 
 Local Linux test: set GEMINI_API_KEY in your secure environment, install requirements, ffmpeg, ffprobe and DejaVu Sans, then run `python main.py --demo`. On macOS use GitHub Actions instead. No API key should be committed or shared in chat. Listen to the downloaded preview to review the delivery and pronunciation.
+
+## 6. YouTube Shorts (off until you switch it on)
+
+The same reviewed video and caption can also go to YouTube as a Short. A vertical video under three minutes is shown as a Short, so nothing is re-rendered. The upload uses the YouTube Data API, which is free: 100 uploads a day per Google Cloud project, far more than two a day needs. The title is the caption's first line (at most 100 characters), the description is the full caption with its sources, the caption's hashtags become the video's tags, the category is Education, and every upload is marked as containing synthetic media because the narration is an AI voice.
+
+Setup, all yours to do:
+
+1. Create the YouTube channel, ideally with the same name as the Instagram account.
+2. In Google Cloud, signed in as the channel's owner: create a project, enable **YouTube Data API v3**, set up the OAuth consent screen (External) and **publish it to production**. A consent screen left in Testing makes the sign-in expire after 7 days.
+3. Create an OAuth client of type **Desktop app**. Save its ID and secret as the secrets `YT_CLIENT_ID` and `YT_CLIENT_SECRET`.
+4. Make a refresh token with the scopes `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.readonly`, signed in as the channel's owner (for example in Google's OAuth 2.0 Playground, with "Use your own OAuth credentials" ticked). Save it as the secret `YT_REFRESH_TOKEN`. Never paste it anywhere else.
+5. Run **Check service connections**. The YouTube line should say the sign-in works and has a channel.
+6. Set the repository variable `ENABLE_YOUTUBE=true`. Leave `YT_PRIVACY` unset for the first posts: they upload as **private**, so you can check them in YouTube Studio. When they look right, set `YT_PRIVACY=public` (or `unlisted`).
+
+How it runs: in **Daily AI Reel** with `auto_publish`, and in **Publish reviewed Reel**, a YouTube step runs right after the Instagram step, at the same posting time. It runs even if Instagram failed, but never when the job stopped earlier, for example a run started more than four hours early. Cancelling the run before the posting time stops both. YouTube keeps its own history in `state.json` under `youtube`, with the same limits: one news Short and one lesson a day (the second-post box allows one more), and never the same video twice. Before the upload, the record is saved as `youtube_pending`; if an upload ends uncertainly, later YouTube posts stop until you check YouTube Studio and clear `youtube_pending` (adding the record to `youtube` first if the video did appear). The ready issue says when a Reel will also go to YouTube, and the result is added to it.

@@ -129,6 +129,7 @@ jobs:
           TAG: reel-${{ github.run_id }}-${{ github.run_attempt }}
           READY_AUTO: ${{ inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
           READY_TRIAL: ${{ inputs.trial_reel == true }}
+          READY_YOUTUBE: ${{ vars.ENABLE_YOUTUBE == 'true' }}
           READY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           export READY_VIDEO_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/reel.mp4"
@@ -202,12 +203,29 @@ jobs:
           git config user.name reels-bot
           git config user.email reels-bot@users.noreply.github.com
           python main.py --publish-reviewed
+      - name: Post to YouTube Shorts
+        id: youtube
+        # Runs after the Instagram step whether or not Instagram worked, but never when an earlier step stopped
+        # the job, such as a run started too early. Off until the owner sets ENABLE_YOUTUBE=true.
+        if: ${{ !cancelled() && (steps.post.outcome == 'success' || steps.post.outcome == 'failure') && vars.ENABLE_YOUTUBE == 'true' }}
+        env:
+          ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+          ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          git config user.name reels-bot
+          git config user.email reels-bot@users.noreply.github.com
+          python main.py --publish-youtube
       - name: Note the result on the issue
         if: ${{ always() && needs.ready.outputs.issue != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ needs.ready.outputs.issue }}
           OUTCOME: ${{ steps.post.outcome }}
+          YT_OUTCOME: ${{ steps.youtube.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$OUTCOME" = success ]; then
@@ -215,4 +233,9 @@ jobs:
             gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY"
           else
             gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Not posted (the step ended as: ${OUTCOME:-not run}). Details: $RUN_URL"
+          fi
+          if [ "$YT_OUTCOME" = success ]; then
+            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Posted to YouTube Shorts too."
+          elif [ "$YT_OUTCOME" = failure ]; then
+            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Not posted to YouTube. Details: $RUN_URL"
           fi
