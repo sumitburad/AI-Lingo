@@ -371,12 +371,5 @@
     }
   ],
   "youtube": [],
-  "youtube_pending": {
-    "video_sha256": "1782571624bdb92d739689862b5ebc5d58b1b78008d91ca4b574702f1034324e",
-    "date": "2026-12-16",
-    "kind": "lesson",
-    "topic": "Algorithm",
-    "term": "Algorithm",
-    "sources": []
-  }
+  "youtube_pending": null
 }

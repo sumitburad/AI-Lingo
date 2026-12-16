@@ -121,6 +121,8 @@ def safe_request(method, url, **kwargs):
         try:
             error=r.json().get('error',{})
             if isinstance(error,dict): code=str(error.get('code',error.get('status','')))
+            # Google's sign-in server names its error as a short word, such as invalid_grant.
+            elif isinstance(error,str) and re.fullmatch(r'[a-z_]{1,40}',error): code=error
         except Exception: pass
         raise RuntimeError(f'HTTP {r.status_code} from {urlsplit(url).hostname}; code {code}')
     return r
@@ -802,10 +804,12 @@ def publish_youtube(state,d,video,demo_post,lesson_post):
     if sum(p.get('date')==TODAY and kind_of(p)==kind_of(d) for p in posted)>=limit:
         raise RuntimeError(f"Already posted {'a lesson' if lesson_post else 'a news Short'} to YouTube "+('today' if limit==1 else 'twice today'))
     youtube.metadata(d)  # Fail on a bad privacy setting or caption before anything is sent.
+    # Sign in first: if Google refuses, nothing was sent, so nothing is marked uncertain and the next post can go.
+    token=youtube.access_token(safe_request,require)
     record={k:v for k,v in record_of(d,video).items() if k!='visuals'}
     # Marked uncertain before the upload, which cannot be taken back, so a failure is never retried blindly.
     state['youtube_pending']=record; persist(state)
-    record['youtube_id']=youtube.upload(d,video,safe_request,require)
+    record['youtube_id']=youtube.upload(d,video,safe_request,require,token)
     posted.append(record); del posted[:-RECENT]
     state['youtube_pending']=None; persist(state)
     print('Posted YouTube Short:',record['youtube_id'],'('+youtube.privacy()+')')
