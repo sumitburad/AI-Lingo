@@ -74,9 +74,9 @@ def access_token(request, require):
         'refresh_token': require('YT_REFRESH_TOKEN'), 'grant_type': 'refresh_token'}).json()['access_token']
 
 
-def upload(d, video, request, require):
+def upload(d, video, request, require, token=None):
     """Upload the video and return its YouTube ID. This is the step that cannot be taken back."""
-    token = access_token(request, require)
+    token = token or access_token(request, require)
     meta = metadata(d)
     size = video.stat().st_size
     start = request('POST', UPLOAD_URL + '?uploadType=resumable&part=snippet,status',
