@@ -221,7 +221,25 @@
       "media_id": "17868085566695170"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17936758440423983",
+    "record": {
+      "video_sha256": "1782571624bdb92d739689862b5ebc5d58b1b78008d91ca4b574702f1034324e",
+      "date": "2026-12-16",
+      "kind": "lesson",
+      "topic": "Algorithm",
+      "term": "Algorithm",
+      "sources": [],
+      "visuals": [
+        "phone",
+        "chai",
+        "recipe",
+        "compare"
+      ]
+    },
+    "cloud_id": "tech-reels/2026-12-16-1797427803",
+    "cover_id": "tech-reels/2026-12-16-1797427803-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
