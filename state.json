@@ -452,14 +452,16 @@
         }
       ],
       "youtube_id": "5-mnOxQ9GQo"
+    },
+    {
+      "video_sha256": "9cb454835384bd4ee19147f4121685b2d4fb9e631871b85084b2f7cc62d9874a",
+      "date": "2026-12-17",
+      "kind": "lesson",
+      "topic": "Inference",
+      "term": "Inference",
+      "sources": [],
+      "youtube_id": "cnaTDVp5d5k"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "9cb454835384bd4ee19147f4121685b2d4fb9e631871b85084b2f7cc62d9874a",
-    "date": "2026-12-17",
-    "kind": "lesson",
-    "topic": "Inference",
-    "term": "Inference",
-    "sources": []
-  }
+  "youtube_pending": null
 }
