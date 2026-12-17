@@ -92,5 +92,10 @@ def upload(d, video, request, require, token=None):
     video_id = result.get('id')
     if not isinstance(video_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{6,20}', video_id):
         raise RuntimeError('YouTube did not return a video ID')
+    # YouTube can lock an upload as private (for example an unverified project); say so plainly in the log.
+    actual = (result.get('status') or {}).get('privacyStatus')
+    wanted = meta['status']['privacyStatus']
+    if isinstance(actual, str) and actual != wanted:
+        print(f'::warning::YouTube set the video to {actual[:20]}, not {wanted}. Check it in YouTube Studio.')
     return video_id
 
