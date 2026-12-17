@@ -234,11 +234,8 @@
         "compare"
       ],
       "media_id": "17939158125142419"
-    }
-  ],
-  "pending": {
-    "container": "17936851050423983",
-    "record": {
+    },
+    {
       "video_sha256": "594c9e07cca348eeafe9512361f90c82d3c20114fdb584093150dfaa2a2fb22f",
       "date": "2026-12-17",
       "kind": "news",
@@ -260,11 +257,11 @@
         "recipe",
         "chart",
         "book"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-17-1797478204",
-    "cover_id": "tech-reels/2026-12-17-1797478204-cover"
-  },
+      ],
+      "media_id": "17905347999611208"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
