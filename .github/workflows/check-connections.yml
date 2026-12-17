@@ -180,6 +180,13 @@ jobs:
           fi
           token=$(jq -r '.access_token // empty' "$response")
           echo "::add-mask::$token"
+          # Google adds refresh_token_expires_in when the sign-in is time-limited, as it is for an app left in Testing.
+          lifetime=$(jq -r '.refresh_token_expires_in // empty | numbers | floor' "$response" 2>/dev/null || true)
+          if [[ -n "$lifetime" ]]; then
+            echo "::warning::Google says this YouTube sign-in ends in $(( lifetime / 86400 )) days ($(( lifetime / 3600 )) hours). The app is probably still in Testing: on Google Auth Platform > Audience press Publish app, wait a few hours, then make a new refresh token."
+          else
+            echo "Google gave no end date for this YouTube sign-in, so it lasts until it is revoked or unused for six months."
+          fi
           if ! status=$(curl --silent --max-time 15 --oauth2-bearer "$token" --output "$response" --write-out '%{http_code}' \
             'https://www.googleapis.com/youtube/v3/channels?part=id&mine=true'); then
             echo "::error::YouTube could not be reached."
