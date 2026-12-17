@@ -261,7 +261,25 @@
       "media_id": "17905347999611208"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17936924184423983",
+    "record": {
+      "video_sha256": "9cb454835384bd4ee19147f4121685b2d4fb9e631871b85084b2f7cc62d9874a",
+      "date": "2026-12-17",
+      "kind": "lesson",
+      "topic": "Inference",
+      "term": "Inference",
+      "sources": [],
+      "visuals": [
+        "exam",
+        "book",
+        "network",
+        "tree"
+      ]
+    },
+    "cloud_id": "tech-reels/2026-12-17-1797514204",
+    "cover_id": "tech-reels/2026-12-17-1797514204-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
