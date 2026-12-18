@@ -512,5 +512,21 @@
       "youtube_id": "cnaTDVp5d5k"
     }
   ],
-  "youtube_pending": null
+  "youtube_pending": {
+    "video_sha256": "1aa23577c89f31c27bfa0fb499c47534fd47922997da78a6adf3892f22cbdc79",
+    "date": "2026-12-18",
+    "kind": "news",
+    "topic": "App Development",
+    "term": "Vibe-coding",
+    "sources": [
+      {
+        "source": "TechCrunch AI",
+        "url": "https://techcrunch.com/2026/12/17/lovable-now-lets-you-vibe-code-native-ios-and-android-apps/",
+        "title": "Lovable now lets you vibe-code native iOS and Android apps",
+        "summary": "The AI app builder is expanding beyond web apps, helping users create, test, and submit native mobile apps to Apple's and Google's app stores.",
+        "date": "2026-12-17T18:09:35+00:00",
+        "id": 25
+      }
+    ]
+  }
 }
