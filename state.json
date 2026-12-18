@@ -299,11 +299,8 @@
         "tree"
       ],
       "media_id": "18135475300835814"
-    }
-  ],
-  "pending": {
-    "container": "17937113985423983",
-    "record": {
+    },
+    {
       "video_sha256": "4071966ae1b1c78a5a8bdc7922bac7a2da54af71bbe49d44d20a6eee713fa6c3",
       "date": "2026-12-18",
       "kind": "lesson",
@@ -315,11 +312,11 @@
         "pot",
         "spice",
         "oven"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-18-1797600602",
-    "cover_id": "tech-reels/2026-12-18-1797600602-cover"
-  },
+      ],
+      "media_id": "18114617834301175"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
