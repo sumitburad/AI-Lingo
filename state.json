@@ -274,11 +274,8 @@
         "tree"
       ],
       "media_id": "18115407626238293"
-    }
-  ],
-  "pending": {
-    "container": "17937042051423983",
-    "record": {
+    },
+    {
       "video_sha256": "1aa23577c89f31c27bfa0fb499c47534fd47922997da78a6adf3892f22cbdc79",
       "date": "2026-12-18",
       "kind": "news",
@@ -300,11 +297,11 @@
         "recipe",
         "chip",
         "tree"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-18-1797564605",
-    "cover_id": "tech-reels/2026-12-18-1797564605-cover"
-  },
+      ],
+      "media_id": "18135475300835814"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
