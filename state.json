@@ -636,5 +636,12 @@
       "youtube_id": "UuRzvJMQ3s0"
     }
   ],
-  "youtube_pending": null
+  "youtube_pending": {
+    "video_sha256": "7a327422a67173c93e060dd126e73d58ce7c10afda527a73eadd92acd681dd2f",
+    "date": "2026-12-19",
+    "kind": "lesson",
+    "topic": "Feature Extraction",
+    "term": "Feature Extraction",
+    "sources": []
+  }
 }
