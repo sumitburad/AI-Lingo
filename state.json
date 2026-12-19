@@ -314,11 +314,8 @@
         "oven"
       ],
       "media_id": "18114617834301175"
-    }
-  ],
-  "pending": {
-    "container": "17937251334423983",
-    "record": {
+    },
+    {
       "video_sha256": "5e058e9534c2340f72e16c4a2c7c2befa5c7de47cad4e6867b4a9dfe45285cc0",
       "date": "2026-12-19",
       "kind": "news",
@@ -340,11 +337,11 @@
         "recipe",
         "collection",
         "exam"
-      ]
-    },
-    "cloud_id": "tech-reels/2026-12-19-1797651004",
-    "cover_id": "tech-reels/2026-12-19-1797651004-cover"
-  },
+      ],
+      "media_id": "18090318926330472"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
