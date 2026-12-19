@@ -81,6 +81,7 @@ OWN_FONTS = Path(__file__).with_name('assets') / 'fonts'
 # Where the captions sit: below the picture and above Instagram's name, caption and audio lines, which cover roughly
 # the bottom fifth of the screen, and clear of the like and share buttons on the right.
 CAPTION_Y, CAPTION_WIDTH, CAPTION_X = 902, 560, 340
+LAYER = 240  # Height of a caption layer: room for three stacked lines.
 YELLOW, WHITE = '#ffe14d', '#ffffff'
 
 
@@ -665,6 +666,7 @@ class WordCaptions:
 
     def __init__(self, words, cuts, punch):
         self.words, self.punch = words, {k for group in punch for k in group}
+        self.group_of = {k: tuple(group) for group in punch for k in group}
         self.cache, self.chunks = {}, []
         together = {k: n for n, group in enumerate(punch) for k in group}
         for i in range(len(cuts) - 1):
@@ -695,37 +697,67 @@ class WordCaptions:
     def layer(self, chunk, active):
         key = (id(chunk), active)
         if key in self.cache: return self.cache[key]
-        texts = [caption_text(self.words[k]['text']) for k in chunk['words']]
-        size = 66
-        while True:
-            f = face('caption', size); space = f.getlength(' ') + 6
-            pad = round(size * .22)
-            widths = [f.getlength(t) + (2 * pad if k in self.punch else 0) for t, k in zip(texts, chunk['words'])]
-            total = sum(widths) + space * (len(texts) - 1)
-            if total <= CAPTION_WIDTH or size <= 40: break
-            size -= 2
-        im = Image.new('RGBA', (W, 200)); shadow = Image.new('RGBA', (W, 200))
-        d, s = ImageDraw.Draw(im), ImageDraw.Draw(shadow)
+        ks = chunk['words']
+        texts = [caption_text(self.words[k]['text']) for k in ks]
+        size, rows = self.fit(texts, ks)
+        f = face('caption', size); space = f.getlength(' ') + 6; pad = round(size * .22)
         stroke = max(4, size // 10)
-        base = 100 + round(size * .35)
-        x = CAPTION_X - total / 2
-        for t, k, width in zip(texts, chunk['words'], widths):
-            boxed = k in self.punch
-            lit = k == active
-            tx = x + (pad if boxed else 0)
-            s.text((tx, base + 6), t, font=f, anchor='ls', fill=(0, 0, 0, 170), stroke_width=stroke, stroke_fill=(0, 0, 0, 170))
-            if boxed and lit:
-                d.rounded_rectangle((x, base - size * .86, x + width, base + size * .2), radius=round(size * .2),
-                                    fill=ORANGE, outline=INK, width=4)
-                d.text((tx, base), t, font=f, anchor='ls', fill=INK)
-            else:
-                d.text((tx, base), t, font=f, anchor='ls', fill=YELLOW if lit else WHITE, stroke_width=stroke,
-                       stroke_fill='#111111')
-            x += width + space
+        lit = self.group_of.get(active, ())  # A key phrase lights up as one, in its box.
+        im = Image.new('RGBA', (W, LAYER)); shadow = Image.new('RGBA', (W, LAYER))
+        d, s = ImageDraw.Draw(im), ImageDraw.Draw(shadow)
+        step = round(size * 1.18)
+        for r, row in enumerate(rows):
+            base = LAYER / 2 - step * (len(rows) - 1) / 2 + r * step + size * .35
+            x, placed = CAPTION_X - self.measure(size, texts, ks, row) / 2, []
+            for n, i in enumerate(row):
+                group = self.group_of.get(ks[i])
+                if group and (n == 0 or self.group_of.get(ks[row[n - 1]]) != group): x += pad
+                width = f.getlength(texts[i]); placed.append((i, x, width)); x += width
+                if group and (n == len(row) - 1 or self.group_of.get(ks[row[n + 1]]) != group): x += pad
+                x += space
+            boxed = [p for p in placed if ks[p[0]] in lit]
+            if boxed:
+                d.rounded_rectangle((boxed[0][1] - pad, base - size * .86, boxed[-1][1] + boxed[-1][2] + pad, base + size * .2),
+                                    radius=round(size * .2), fill=ORANGE, outline=INK, width=4)
+            for i, x, _ in placed:
+                s.text((x, base + 6), texts[i], font=f, anchor='ls', fill=(0, 0, 0, 170), stroke_width=stroke,
+                       stroke_fill=(0, 0, 0, 170))
+                if ks[i] in lit:
+                    d.text((x, base), texts[i], font=f, anchor='ls', fill=INK)
+                else:
+                    d.text((x, base), texts[i], font=f, anchor='ls', fill=YELLOW if ks[i] == active else WHITE,
+                           stroke_width=stroke, stroke_fill='#111111')
         out = shadow.filter(ImageFilter.GaussianBlur(5))
         out.alpha_composite(im)
         self.cache[key] = out
         return out
+
+    def measure(self, size, texts, ks, row):
+        f = face('caption', size)
+        groups = {self.group_of[ks[i]] for i in row if ks[i] in self.group_of}
+        return (sum(f.getlength(texts[i]) for i in row) + (f.getlength(' ') + 6) * (len(row) - 1)
+                + 2 * round(size * .22) * len(groups))
+
+    def fit(self, texts, ks):
+        # The biggest size that fits on one line; else two lines, split outside a key phrase if that fits; else a word
+        # a line; else smaller.
+        every = list(range(len(texts)))
+        for size in range(66, 46, -2):
+            if self.measure(size, texts, ks, every) <= CAPTION_WIDTH: return size, [every]
+        if len(every) > 1:
+            outside = [j for j in every[1:] if self.group_of.get(ks[j - 1]) is None or
+                       self.group_of.get(ks[j - 1]) != self.group_of.get(ks[j])]
+            for splits in (outside, every[1:]):
+                for size in range(62, 38, -2) if splits else ():
+                    widest = lambda j: max(self.measure(size, texts, ks, every[:j]), self.measure(size, texts, ks, every[j:]))
+                    j = min(splits, key=widest)
+                    if widest(j) <= CAPTION_WIDTH: return size, [every[:j], every[j:]]
+            if len(every) <= 3:
+                for size in range(56, 30, -2):
+                    if all(self.measure(size, texts, ks, [i]) <= CAPTION_WIDTH for i in every): return size, [[i] for i in every]
+        size = 46
+        while size > 20 and self.measure(size, texts, ks, every) > CAPTION_WIDTH: size -= 2
+        return size, [every]
 
     def at(self, ts):
         if not self.chunks: return None
@@ -739,9 +771,9 @@ class WordCaptions:
         # Each new group of words pops in, except the very first, which is already there in the opening frame.
         if age < .1 and chunk['start'] > 0:
             scale = .8 + .2 * ease_back(age / .1)
-            small = im.resize((max(1, round(W * scale)), max(1, round(200 * scale))), Image.Resampling.BILINEAR)
-            return small, (round(CAPTION_X - CAPTION_X * scale), round(CAPTION_Y - 100 * scale))
-        return im, (0, CAPTION_Y - 100)
+            small = im.resize((max(1, round(W * scale)), max(1, round(LAYER * scale))), Image.Resampling.BILINEAR)
+            return small, (round(CAPTION_X - CAPTION_X * scale), round(CAPTION_Y - LAYER / 2 * scale))
+        return im, (0, CAPTION_Y - LAYER // 2)
 
 
 def scene_times(audio, seconds, scenes):
@@ -835,7 +867,7 @@ class Reel:
         if not self.hindi: img.paste(self.shade,(0,H-self.shade.height),self.shade)
         if i in self.notes and u>.05:
             note=self.notes[i]
-            bottom=880 if self.hindi else 846
+            bottom=880 if self.hindi else 822
             img.paste(note,(0,bottom-note.height+round(30*(1-ramp(u,.05,.11)))),note)
         if self.hindi:
             ends,layers=self.subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]

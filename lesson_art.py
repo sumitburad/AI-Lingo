@@ -663,7 +663,7 @@ def lesson_scene(draw, script, i, u):
     # Scene 1 opens on the hook's picture (older lessons on the word card), and the last scene is the ending.
     # Scenes 3 and 5 leave room for their cards.
     scene, last = script['scenes'][i], len(script['scenes']) - 1
-    x, y, zoom = (341, 549, .75) if i in (2, last) else (341, 659, 1)
+    x, y, zoom = (341, 527, .72) if i == 2 else (341, 549, .75) if i == last else (341, 659, 1)
     if i == 0 and not scene.get('visual'): word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
     elif i == last: ending(Ink(draw, x, y, 1.21*zoom), u, script['term'])
     else: picture(draw, scene, u, x, y, zoom)
