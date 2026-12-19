@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       hindi_subtitles:
-        description: Add Hindi subtitles and keep the English narration
+        description: No effect - Hindi subtitles are off for all Reels (the repository variable ENABLE_HINDI_SUBTITLES=true lets this box add them again)
         type: boolean
         default: false
       auto_publish:
@@ -36,14 +36,20 @@ env:
   # When auto_publish posts the Reel, in India time.
   POST_AT: ${{ inputs.post_at || '19:00' }}
 concurrency:
-  group: daily-ai-reel
+  # Test runs from other branches never wait behind, or cancel, the daily Reels.
+  group: ${{ github.ref == 'refs/heads/main' && 'daily-ai-reel' || format('daily-ai-reel-{0}', github.ref_name) }}
   cancel-in-progress: false
 jobs:
   reel:
     if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PREVIEWS == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: read
+      # To read the owner's topic issues for the news Reel.
+      issues: read
     env:
+      GH_TOKEN: ${{ github.token }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       # Lessons have no news sources to lean on, so a stronger model writes and checks them. It is free too.
       GEMINI_MODEL: ${{ inputs.reel_type == 'lesson' && (vars.LESSON_MODEL || 'gemini-3.6-flash') || vars.GEMINI_MODEL || 'gemini-3.1-flash-lite' }}
@@ -52,7 +58,8 @@ jobs:
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
       VOICE_DEMO: ${{ inputs.voice_demo }}
       REEL_TYPE: ${{ inputs.reel_type || 'news' }}
-      HINDI_SUBTITLES: ${{ inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true') }}
+      # Hindi subtitles are off for all Reels, whatever a run asks for, unless the owner switches them back on.
+      HINDI_SUBTITLES: ${{ vars.ENABLE_HINDI_SUBTITLES == 'true' && (inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true')) }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
     steps:
       - uses: actions/checkout@v4
@@ -79,6 +86,9 @@ jobs:
           echo "::error::Could not install ffmpeg and fonts from three Ubuntu mirrors."
           exit 1
       - run: pip install -r requirements.txt
+      - name: Install the word aligner for the captions
+        # PocketSphinx comes with its English model. If it can't be installed, caption timing is estimated instead.
+        run: pip install pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
       - run: |
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo
@@ -97,12 +107,40 @@ jobs:
             output/cover.jpg
           retention-days: 2
           if-no-files-found: error
+  music:
+    # Finds the trending Instagram song that Instagram adds under the narration when it posts the Reel, through Meta's
+    # Instagram Audio API. Read-only: nothing is posted here. If no song can be found the Reel posts without one.
+    # Set the repository variable IG_MUSIC to off to post without music, MUSIC_VOLUME to change the song's volume
+    # (40 by default; the narration stays at 100) and MUSIC_QUERY to search instead of taking what's trending.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.voice_demo != true && vars.IG_MUSIC != 'off' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      music: ${{ steps.pick.outputs.music }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Pick a trending song
+        id: pick
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          IG_MUSIC: ${{ vars.IG_MUSIC }}
+          MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
+          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '40' }}
+        run: python main.py --pick-music
   ready:
     # Hand each Reel to the owner ready to post from the Instagram app: a public video link and the
     # caption, in an issue GitHub notifies about. Nothing is posted to Instagram here. Test runs from
-    # another branch stop after the preview.
-    needs: reel
-    if: ${{ needs.reel.result == 'success' && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
+    # another branch stop after the preview. A missing song never holds the Reel back.
+    needs: [reel, music]
+    if: ${{ !cancelled() && needs.reel.result == 'success' && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -131,6 +169,8 @@ jobs:
           READY_TRIAL: ${{ inputs.trial_reel == true }}
           READY_YOUTUBE: ${{ vars.ENABLE_YOUTUBE == 'true' }}
           READY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          READY_MUSIC: ${{ needs.music.outputs.music }}
+          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '40' }}
         run: |
           export READY_VIDEO_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/reel.mp4"
           files=(output/reel.mp4 output/caption.txt)
@@ -144,11 +184,14 @@ jobs:
           gh release create "$TAG" "${files[@]}" --prerelease --target "$GITHUB_SHA" \
             --title "$title" --notes "Ready to post from the Instagram app. Not posted yet."
           gh label create reel-ready --color 0E8A16 --description "Reel ready to post" --force
+          gh label create news-topic --color 1D76DB --description "Topic for the next news Reel" --force
           for n in $(gh issue list --label reel-ready --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "A newer Reel is ready."
           done
           url=$(gh issue create --title "$title" --body-file output/ready.md --label reel-ready)
           echo "issue=${url##*/}" >> "$GITHUB_OUTPUT"
+          # When the owner asked for this topic in an issue, say there which Reel it became, and close it.
+          READY_ISSUE_URL="$url" python main.py --close-topic
           # Keep the fourteen newest ready-to-post videos: a week of them.
           gh release list --limit 100 --json tagName,createdAt \
             --jq '[.[] | select(.tagName | startswith("reel-"))] | sort_by(.createdAt) | reverse | .[14:] | .[].tagName' |
@@ -158,8 +201,8 @@ jobs:
           python main.py --record-prepared
   publish:
     # With auto_publish, post the Reel at POST_AT with the AI label. Cancel the run before then to stop it.
-    needs: [reel, ready]
-    if: ${{ needs.ready.result == 'success' && inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
+    needs: [reel, ready, music]
+    if: ${{ !cancelled() && needs.ready.result == 'success' && inputs.auto_publish == true && vars.ENABLE_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     permissions:
@@ -199,6 +242,9 @@ jobs:
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          # The trending song chosen before the issue was opened ("none" when there is none to add).
+          MUSIC_JSON: ${{ needs.music.outputs.music || '{"none":"music was not looked up for this run"}' }}
+          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '40' }}
         run: |
           git config user.name reels-bot
           git config user.email reels-bot@users.noreply.github.com
@@ -229,7 +275,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$OUTCOME" = success ]; then
-            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Posted to Instagram at $(TZ=Asia/Kolkata date +%H:%M) IST."
+            note=$(cat output/posted-note.txt 2>/dev/null || true)
+            gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Posted to Instagram at $(TZ=Asia/Kolkata date +%H:%M) IST${note:+, $note}."
             gh issue close "$ISSUE" -R "$GITHUB_REPOSITORY"
           else
             gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Not posted (the step ended as: ${OUTCOME:-not run}). Details: $RUN_URL"

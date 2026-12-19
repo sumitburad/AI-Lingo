@@ -11,7 +11,10 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageDraw, ImageFont, features
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
+
+from align import scene_cuts, word_times
+from sound import add_effects
 
 W, H, FPS = 720, 1280, 30
 INK, PAPER, MINT, ORANGE = '#18282b', '#fff1cf', '#a2e4b9', '#ff8c4b'
@@ -73,6 +76,12 @@ INTEROP_TITLES = [('Two agents.', 'Two formats.'), ('What if they', 'could conne
                   ('One cable.', 'Many devices.'), ('A shared', 'format.'), ('Just the', 'beginning.')]
 VISUALS = ('book', 'search', 'chip', 'network', 'signal', 'collection', 'compare')
 FONT_DIR = Path('/usr/share/fonts/truetype/dejavu')
+# Bundled with their SIL Open Font Licences: Anton for headlines, Montserrat ExtraBold for the word-by-word captions.
+OWN_FONTS = Path(__file__).with_name('assets') / 'fonts'
+# Where the captions sit: below the picture and above Instagram's name, caption and audio lines, which cover roughly
+# the bottom fifth of the screen, and clear of the like and share buttons on the right.
+CAPTION_Y, CAPTION_WIDTH, CAPTION_X = 902, 560, 340
+YELLOW, WHITE = '#ffe14d', '#ffffff'
 
 
 def clamp(x):
@@ -92,6 +101,10 @@ def ramp(t, start, end):
 def face(style, size):
     paths = {'bold': 'DejaVuSans-Bold.ttf', 'serif': 'DejaVuSerifCondensed-BoldItalic.ttf',
              'mono': 'DejaVuSansMono-Bold.ttf'}
+    own = {'headline': 'Anton-Regular.ttf', 'caption': 'Montserrat-ExtraBold.ttf'}
+    if style in own:
+        path = OWN_FONTS / own[style]
+        return ImageFont.truetype(str(path if path.exists() else FONT_DIR / 'DejaVuSans-Bold.ttf'), size)
     return ImageFont.truetype(str(FONT_DIR / paths[style]) if style in paths else style, size)
 
 
@@ -512,9 +525,11 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker=''):
     if layout=='card' and kicker: top+=16
     # Line spacing and the room each layout needs below its last line, so headings never run off the 404 px layer.
     gap,below={'sticker':(18,16),'card':(6,30)}.get(layout,(4,0))
-    size=78
-    while size>30:
-        f=face('serif',size)
+    # Tall condensed capitals read at a glance on a phone, like the hooks people stop scrolling for.
+    lines=tuple(x.upper() for x in lines) if isinstance(lines,tuple) else lines.upper()
+    size=98
+    while size>34:
+        f=face('headline',size)
         rows=lines if isinstance(lines,tuple) else wrap(lines,f,room)
         bottom=top+(len(rows)-1)*(size+gap)+size*1.2+below
         if max(f.getlength(line) for line in rows)<room+12 and len(rows)<=most and bottom<=398: break
@@ -603,6 +618,132 @@ def captions(text,fontpath):
     return ends,layers
 
 
+def ease_back(x):
+    # Overshoots a little before settling: the pop of a word that lands.
+    x = clamp(x) - 1
+    return 1 + 2.7 * x**3 + 1.7 * x**2
+
+
+def zoom(img, z, cx=W/2, cy=650):
+    # A camera push into the picture around (cx, cy), never showing past the frame's edge.
+    if z <= 1.001: return img
+    w, h = W / z, H / z
+    left, top = min(max(cx - w/2, 0), W - w), min(max(cy - h/2, 0), H - h)
+    return img.transform((W, H), Image.Transform.EXTENT, (left, top, left + w, top + h), Image.Resampling.BILINEAR)
+
+
+def caption_text(word):
+    # Captions in capitals, without commas, full stops or quotation marks; question and exclamation marks stay.
+    t = re.sub(r'["“”]', '', word.replace('‘', "'").replace('’', "'"))
+    return re.sub(r"^'+|[.,;:]+$|'+$", '', t).upper()
+
+
+def same_word(a, b):
+    a, b = re.sub(r'[^a-z0-9]', '', a.lower()), re.sub(r'[^a-z0-9]', '', b.lower())
+    return bool(a) and (a == b or a.rstrip('s') == b.rstrip('s') or (a.endswith("s") and a[:-1] == b))
+
+
+def punch_words(script, words):
+    """The key word or words of each scene, lit up in a box when spoken: the script's "punch", else the term."""
+    from lesson_art import short_name
+    term = short_name(script.get('term', '') or '')
+    marked = []
+    for i, scene in enumerate(script['scenes']):
+        idx = [k for k, w in enumerate(words) if w['scene'] == i]
+        for phrase in ([scene['punch']] if isinstance(scene.get('punch'), str) else []) + [term]:
+            target = [x for x in str(phrase or '').split() if re.search(r'\w', x)]
+            if not target or len(target) > 3: continue
+            hit = next((idx[a:a + len(target)] for a in range(len(idx) - len(target) + 1)
+                        if all(same_word(words[idx[a + b]]['text'], target[b]) for b in range(len(target)))), None)
+            if hit:
+                marked.append(hit); break
+    return marked
+
+
+class WordCaptions:
+    """Big captions, one to three words at a time, the spoken word lit up and the scene's key word boxed."""
+
+    def __init__(self, words, cuts, punch):
+        self.words, self.punch = words, {k for group in punch for k in group}
+        self.cache, self.chunks = {}, []
+        together = {k: n for n, group in enumerate(punch) for k in group}
+        for i in range(len(cuts) - 1):
+            # Break at punctuation, then into even groups of at most three words, never splitting a key phrase.
+            clauses, scene = [[]], []
+            for k, w in enumerate(words):
+                if w['scene'] != i or not caption_text(w['text']): continue
+                clauses[-1].append(k)
+                if re.search(r'[.,;:!?…—]["”’]?$', w['text']): clauses.append([])
+            for clause in filter(None, clauses):
+                parts = math.ceil(len(clause) / 3)
+                sizes = [len(clause) // parts + (j < len(clause) % parts) for j in range(parts)]
+                cut, bounds = 0, []
+                for size in sizes[:-1]:
+                    cut += size
+                    while 0 < cut < len(clause) and together.get(clause[cut - 1], -1) == together.get(clause[cut], -2):
+                        cut += 1
+                    bounds.append(cut)
+                for a, b in zip([0] + bounds, bounds + [len(clause)]):
+                    if b > a: scene.append(clause[a:b])
+            for n, ks in enumerate(scene):
+                start = cuts[i] if n == 0 else words[ks[0]]['start']
+                self.chunks.append({'words': ks, 'start': start, 'end': cuts[i + 1]})
+        for a, b in zip(self.chunks, self.chunks[1:]):
+            b['start'] = max(b['start'], a['start'] + .01)
+        self.starts = [c['start'] for c in self.chunks]
+
+    def layer(self, chunk, active):
+        key = (id(chunk), active)
+        if key in self.cache: return self.cache[key]
+        texts = [caption_text(self.words[k]['text']) for k in chunk['words']]
+        size = 66
+        while True:
+            f = face('caption', size); space = f.getlength(' ') + 6
+            pad = round(size * .22)
+            widths = [f.getlength(t) + (2 * pad if k in self.punch else 0) for t, k in zip(texts, chunk['words'])]
+            total = sum(widths) + space * (len(texts) - 1)
+            if total <= CAPTION_WIDTH or size <= 40: break
+            size -= 2
+        im = Image.new('RGBA', (W, 200)); shadow = Image.new('RGBA', (W, 200))
+        d, s = ImageDraw.Draw(im), ImageDraw.Draw(shadow)
+        stroke = max(4, size // 10)
+        base = 100 + round(size * .35)
+        x = CAPTION_X - total / 2
+        for t, k, width in zip(texts, chunk['words'], widths):
+            boxed = k in self.punch
+            lit = k == active
+            tx = x + (pad if boxed else 0)
+            s.text((tx, base + 6), t, font=f, anchor='ls', fill=(0, 0, 0, 170), stroke_width=stroke, stroke_fill=(0, 0, 0, 170))
+            if boxed and lit:
+                d.rounded_rectangle((x, base - size * .86, x + width, base + size * .2), radius=round(size * .2),
+                                    fill=ORANGE, outline=INK, width=4)
+                d.text((tx, base), t, font=f, anchor='ls', fill=INK)
+            else:
+                d.text((tx, base), t, font=f, anchor='ls', fill=YELLOW if lit else WHITE, stroke_width=stroke,
+                       stroke_fill='#111111')
+            x += width + space
+        out = shadow.filter(ImageFilter.GaussianBlur(5))
+        out.alpha_composite(im)
+        self.cache[key] = out
+        return out
+
+    def at(self, ts):
+        if not self.chunks: return None
+        n = max(0, bisect.bisect_right(self.starts, ts) - 1)
+        chunk = self.chunks[n]
+        ks = chunk['words']
+        # Light the word being said, a moment early so it never looks late.
+        active = next((k for k in reversed(ks) if self.words[k]['start'] <= ts + .04), ks[0])
+        im = self.layer(chunk, active)
+        age = ts - chunk['start']
+        # Each new group of words pops in, except the very first, which is already there in the opening frame.
+        if age < .1 and chunk['start'] > 0:
+            scale = .8 + .2 * ease_back(age / .1)
+            small = im.resize((max(1, round(W * scale)), max(1, round(200 * scale))), Image.Resampling.BILINEAR)
+            return small, (round(CAPTION_X - CAPTION_X * scale), round(CAPTION_Y - 100 * scale))
+        return im, (0, CAPTION_Y - 100)
+
+
 def scene_times(audio, seconds, scenes):
     # Favor pauses near word-weighted cuts without relying on a second speech API.
     detect=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',str(audio),'-vn','-af',
@@ -621,8 +762,14 @@ class Reel:
     """Every frame of one Reel, kept apart from the encoder so single frames and the cover can be checked."""
 
     def __init__(self,script,audio,seconds,demo=False,hindi=False,look=None):
-        scenes=self.scenes=script['scenes'];self.script=script;self.demo=demo
-        self.timeline=scene_times(audio,seconds,scenes) if audio else [seconds*k/len(scenes) for k in range(len(scenes)+1)]
+        scenes=self.scenes=script['scenes'];self.script=script;self.demo=demo;self.hindi=hindi;self.seconds=seconds
+        # When each word is said, for the word-by-word captions; scenes then cut in the pause between two scenes' words.
+        self.words,self.timing=word_times(audio,scenes,seconds)
+        cuts=scene_cuts(self.words,scenes,seconds) if self.timing=='aligned' else None
+        self.timeline=cuts or (scene_times(audio,seconds,scenes) if audio else [seconds*k/len(scenes) for k in range(len(scenes)+1)])
+        print('Caption timing:',self.timing)
+        self.punch=punch_words(script,self.words)
+        self.beats=[self.words[group[0]]['start'] for group in self.punch]
         caption_face='bold'
         if hindi:
             if not features.check('raqm'): raise RuntimeError('Hindi captions require complex text shaping')
@@ -650,7 +797,15 @@ class Reel:
         # Two-line headings leave a lesson's taller pictures clear.
         self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i])
                      for i,h in enumerate(self.headings)]
-        self.subs=[captions(s['subtitle_hi'] if hindi else s['narration'],caption_face) for s in scenes]
+        if hindi:
+            self.subs=[captions(s['subtitle_hi'],caption_face) for s in scenes]
+        else:
+            self.captions=WordCaptions(self.words,self.timeline,self.punch)
+            # A soft dark fade behind the captions and Instagram's own text at the bottom, for contrast on any look.
+            self.shade=Image.new('RGBA',(W,H-760))
+            sd=ImageDraw.Draw(self.shade)
+            for y in range(self.shade.height):
+                sd.line([(0,y),(W,y)],fill=(16,24,26,round(165*smooth(y/self.shade.height))))
 
     def scene_art(self,img,i,u):
         d=ImageDraw.Draw(img)
@@ -662,32 +817,53 @@ class Reel:
 
     def frame(self,ts):
         i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
-        u=clamp((ts-self.timeline[i])/(self.timeline[i+1]-self.timeline[i]))
+        start=self.timeline[i]
+        u=clamp((ts-start)/(self.timeline[i+1]-start))
         img=self.backs[i].copy()
-        self.scene_art(img,i,u)
-        if not self.demo:
-            # Move the camera with the action and leave captions fixed in the safe area. Some looks pull back instead.
-            travel=ramp(u,.06,.91)
-            if self.look.layout in ('centred','card'): travel=1-travel
-            inset=round((12 if i%2 else 34)*travel)
-            left=round(inset*(.5 if i==2 else 1.0))
-            top=round(inset*1.7)
-            if inset:
-                img=img.transform((W,H),Image.Transform.EXTENT,
-                                  (left,top,W-2*inset+left,H-2*inset*H/W+top),
-                                  Image.Resampling.BILINEAR)
+        # The opening picture is already drawn in the very first frame: people decide in the first second.
+        self.scene_art(img,i,u if i or self.demo else .3+.7*u)
+        # The camera keeps moving: a steady push into every scene, a punch-in on each cut and a nudge on each key word.
+        since=ts-start
+        z=1+.07*smooth(u)
+        if i: z+=.11*(1-smooth(since/.3))
+        for beat in self.beats:
+            if 0<=ts-beat<.16: z+=.035*(1-(ts-beat)/.16)
+        img=zoom(img,z)
         d=ImageDraw.Draw(img)
         title=self.titles[i]
         img.paste(title,(0,0),title)
+        if not self.hindi: img.paste(self.shade,(0,H-self.shade.height),self.shade)
         if i in self.notes and u>.05:
             note=self.notes[i]
-            img.paste(note,(0,880-note.height+round(30*(1-ramp(u,.05,.11)))),note)
-        ends,layers=self.subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]
-        # A full-bleed dark ink field gives English and Devanagari equal contrast.
-        d.polygon([(0,918),(W,890),(W,H),(0,H)],fill=INK)
-        d.line([(50,964),(95,964)],fill=ORANGE,width=5)
-        img.paste(cap,(0,971),cap)
+            bottom=880 if self.hindi else 846
+            img.paste(note,(0,bottom-note.height+round(30*(1-ramp(u,.05,.11)))),note)
+        if self.hindi:
+            ends,layers=self.subs[i];cap=layers[min(len(layers)-1,bisect.bisect_left(ends,u))]
+            # A full-bleed dark ink field gives English and Devanagari equal contrast.
+            d.polygon([(0,918),(W,890),(W,H),(0,H)],fill=INK)
+            d.line([(50,964),(95,964)],fill=ORANGE,width=5)
+            img.paste(cap,(0,971),cap)
+        else:
+            shown=self.captions.at(ts)
+            if shown:
+                cap,at=shown
+                img.paste(cap,at,cap)
+        if i and since<.12:
+            # A quick flash on each cut.
+            img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.42*(1-since/.12))
+            d=ImageDraw.Draw(img)
+        # How much is left: a thin bar along the top, so viewers can see it's short.
+        accent=self.look.palette(i)[3]
+        d.rectangle((0,0,W,7),fill=INK)
+        d.rectangle((0,0,round(W*clamp(ts/self.seconds)),7),fill=accent if not bright(self.look.palette(i)[0]) else ORANGE)
         return img
+
+    def effects(self):
+        # A whoosh into each cut and a pop on each scene's key word, unless it lands right on a cut.
+        events=[(max(0.,c-.17),'whoosh') for c in self.timeline[1:-1]]
+        for beat in self.beats:
+            if all(abs(beat-c)>.35 for c in self.timeline[1:-1]): events.append((max(0.,beat-.02),'pop'))
+        return sorted(events)
 
     def cover(self,path):
         # The profile grid shows the middle three quarters of the height, so the hook and the picture sit inside it.
@@ -705,16 +881,25 @@ class Reel:
 
 def animate(script,audio,video,seconds,demo=False,hindi=False,look=None):
     reel=Reel(script,audio,seconds,demo,hindi,look)
+    track=Path(audio)
+    mixed=track.with_name('voice-effects.wav')
+    try:
+        add_effects(track,mixed,reel.effects()); track=mixed
+    except Exception as e:
+        print('Sound effects skipped:',type(e).__name__)
     command=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
-             '-r',str(FPS),'-i','pipe:0','-i',str(audio),'-map','0:v','-map','1:a:0','-vf',
+             '-r',str(FPS),'-i','pipe:0','-i',str(track),'-map','0:v','-map','1:a:0','-vf',
              'scale=1080:1920:flags=lanczos,format=yuv420p','-c:v','libx264','-threads','2',
              '-preset','veryfast','-crf','21','-c:a','aac','-ar','48000','-b:a','128k',
              '-shortest','-movflags','+faststart',str(video)]
-    with subprocess.Popen(command,stdin=subprocess.PIPE) as encoder:
-        try:
-            for frame in range(math.ceil(seconds*FPS)):
-                encoder.stdin.write(reel.frame(frame/FPS).tobytes())
-        finally:
-            encoder.stdin.close()
-        if encoder.wait(): raise RuntimeError('Motion graphics encoder failed')
+    try:
+        with subprocess.Popen(command,stdin=subprocess.PIPE) as encoder:
+            try:
+                for frame in range(math.ceil(seconds*FPS)):
+                    encoder.stdin.write(reel.frame(frame/FPS).tobytes())
+            finally:
+                encoder.stdin.close()
+            if encoder.wait(): raise RuntimeError('Motion graphics encoder failed')
+    finally:
+        mixed.unlink(missing_ok=True)
     return reel

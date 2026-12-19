@@ -1,0 +1,33 @@
+name: Morning news topic
+description: Pick the topic of the next morning news Reel. Open it by 8 AM IST.
+title: "Topic: "
+labels: [news-topic]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The next news Reel uses this topic and the page you link, then closes this issue with a link to the Reel.
+        Without a topic issue, the news is picked from the feeds as usual. Only issues you open yourself count.
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: What the Reel should be about, in a few words.
+      placeholder: Google's new Gemini model
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: News link
+      description: One to three links to the news. Pages that open without signing in work best.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional. The key facts, in a few lines, used if the page can't be read. The Reel only states what the page or these notes say.
+    validations:
+      required: false
