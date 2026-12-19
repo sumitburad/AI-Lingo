@@ -601,23 +601,25 @@
       "term": "Training Data",
       "sources": [],
       "youtube_id": "e_l73Vx_LHc"
+    },
+    {
+      "video_sha256": "5e058e9534c2340f72e16c4a2c7c2befa5c7de47cad4e6867b4a9dfe45285cc0",
+      "date": "2026-12-19",
+      "kind": "news",
+      "topic": "Live video chat with AI",
+      "term": "Multimodal AI",
+      "sources": [
+        {
+          "source": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/",
+          "title": "OpenAI adds live video chat to ChatGPT",
+          "summary": "This means users can show ChatGPT what's around them through their phone camera to get answers based on what they're seeing.",
+          "date": "2026-12-18T16:00:00+00:00",
+          "id": 23
+        }
+      ],
+      "youtube_id": "UuRzvJMQ3s0"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "5e058e9534c2340f72e16c4a2c7c2befa5c7de47cad4e6867b4a9dfe45285cc0",
-    "date": "2026-12-19",
-    "kind": "news",
-    "topic": "Live video chat with AI",
-    "term": "Multimodal AI",
-    "sources": [
-      {
-        "source": "TechCrunch AI",
-        "url": "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/",
-        "title": "OpenAI adds live video chat to ChatGPT",
-        "summary": "This means users can show ChatGPT what's around them through their phone camera to get answers based on what they're seeing.",
-        "date": "2026-12-18T16:00:00+00:00",
-        "id": 23
-      }
-    ]
-  }
+  "youtube_pending": null
 }
