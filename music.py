@@ -157,7 +157,12 @@ def pick(graph, token, ig_user, published, query='', fetch=download):
             errors.append('unreadable answer'); continue
         if not isinstance(data, dict): continue
         tracks = data.get('audio') if isinstance(data.get('audio'), list) else data.get('data')
-        for track in tracks if isinstance(tracks, list) else []:
+        tracks = tracks if isinstance(tracks, list) else []
+        # The log shows what each search found, so the artist list can be tuned.
+        print(f"Search {clean(search, 40) or 'trending'}: {len(tracks)} songs, e.g. "
+              + '; '.join(clean(t.get('display_artist'), 30) + ' - ' + clean(t.get('title'), 30)
+                          for t in tracks[:4] if isinstance(t, dict)))
+        for track in tracks:
             if not isinstance(track, dict): continue
             audio_id = str(track.get('audio_id') or track.get('id') or '')
             if not re.fullmatch(r'\d{5,30}', audio_id) or audio_id in used: continue
