@@ -661,10 +661,11 @@ def setup(size, samples):
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = 'OPENIMAGEDENOISE'
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.adaptive_threshold = .05
     sc.cycles.max_bounces, sc.cycles.diffuse_bounces, sc.cycles.glossy_bounces = 2, 1, 1
     sc.cycles.denoising_quality = 'BALANCED'
     sc.cycles.denoising_prefilter = 'FAST'
+    sc.cycles.use_fast_gi = True  # Bounce light approximated: the same soft look, about a third quicker.
+    sc.cycles.adaptive_threshold = .1
     sc.cycles.transmission_bounces = sc.cycles.volume_bounces = 0
     sc.render.resolution_x, sc.render.resolution_y = size
     sc.render.use_persistent_data = True
@@ -726,7 +727,7 @@ def main(plan_path, out_dir):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     unit_sphere()
-    sc, co = setup(tuple(plan.get('size', (540, 960))), plan.get('samples', 6))
+    sc, co = setup(tuple(plan.get('size', (480, 854))), plan.get('samples', 3))
     sets, poses = Shop('set'), Shop('pose')
     started, current = time.time(), None
     frames = plan['frames']

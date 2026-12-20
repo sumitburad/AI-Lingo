@@ -941,7 +941,8 @@ class Reel:
 
     def render3d(self):
         # Every pose the Reel will show, drawn once onto a recorder and rendered in 3D by Blender.
-        from scene3d import SIZE, Recorder, render
+        from scene3d import SIZE, Recorder, render, renderer
+        if not renderer(): raise RuntimeError('no Blender Python (BLENDER_PYTHON) for 3D')
         scenes,frames,keys=[],[],{}
         for i in range(len(self.scenes)):
             if self.demo:
@@ -965,7 +966,7 @@ class Reel:
             i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
             add(i,self.moment(i,ts))
         add(0,.8)  # The cover.
-        plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','4')),'frames':frames,'scenes':scenes}
+        plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
         print(f'3D poses to render: {len(frames)}')
         folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','25'))*60)
         return folder,keys
