@@ -354,11 +354,8 @@
         "sign"
       ],
       "media_id": "17920219356664736"
-    }
-  ],
-  "pending": {
-    "container": "17937498912423983",
-    "record": {
+    },
+    {
       "video_sha256": "9a24c762ad5736ea5e203e972ba85a30f79142463f56a2837a8509e86d4a09e0",
       "date": "2026-12-20",
       "kind": "news",
@@ -385,11 +382,11 @@
         "audio_id": "1048590244933696",
         "title": "Jadde Aale Din",
         "artist": "SAURAV GURJAR"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-20-1797737409",
-    "cover_id": "tech-reels/2026-12-20-1797737409-cover"
-  },
+      },
+      "media_id": "18141888058649336"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
