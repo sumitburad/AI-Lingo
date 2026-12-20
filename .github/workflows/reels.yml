@@ -116,8 +116,8 @@ jobs:
     # Finds the trending Instagram song that Instagram adds under the narration when it posts the Reel, through Meta's
     # Instagram Audio API. Read-only: nothing is posted here. If no song can be found the Reel posts without one.
     # Set the repository variable IG_MUSIC to off to post without music, MUSIC_VOLUME to change the song's volume
-    # (30 by default; the narration stays at 100) and MUSIC_QUERY to search instead of taking what's trending.
-    # Only international hits whose clip starts strongly are used; ffmpeg checks the start of each song's preview.
+    # (30 by default; the narration stays at 100) and MUSIC_QUERY to search instead of the listed styles.
+    # Only international, non-regional songs whose clip starts strongly are used; ffmpeg checks each preview's start.
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.voice_demo != true && vars.IG_MUSIC != 'off' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
