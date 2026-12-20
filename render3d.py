@@ -648,6 +648,71 @@ BOOKS1, TAKEN, TAKEN_COLOUR = [], 0, TEAL
 
 # Camera and light.
 
+# Props: free CC0 models from Poly Haven (props3d.py chooses and downloads them), remade in clay and stood at the
+# sides of the set, so each Reel's studio looks different. Their own textures are left out: every surface is clay.
+
+PROP_CLAY = ('#f3e3c3', '#e98a63', '#8fc7a6', '#f2c14e', '#9ec5e8', '#c9a3d9', '#f2a7b8', '#b9895f')
+
+
+def load_props(props, seed):
+    """One clay mesh per prop, standing on its base at the origin, about the size of a toy on the table."""
+    import bmesh
+    rng = random.Random(seed)
+    meshes = []
+    for prop in props:
+        try:
+            before = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=prop['path'])
+            new = [o for o in bpy.data.objects if o not in before]
+            bm = bmesh.new()
+            colours = rng.sample(PROP_CLAY, 3)
+            part = 0
+            for o in new:
+                if o.type != 'MESH': continue
+                me = o.data.copy()
+                me.transform(o.matrix_world)
+                start = len(bm.faces)
+                bm.from_mesh(me)
+                bm.faces.ensure_lookup_table()
+                for f in bm.faces[start:]: f.material_index = part % 3
+                part += 1
+                bpy.data.meshes.remove(me)
+            for o in new:
+                data = o.data
+                bpy.data.objects.remove(o, do_unlink=True)
+                if isinstance(data, bpy.types.Mesh) and data.users == 0: bpy.data.meshes.remove(data)
+            if not bm.verts:
+                bm.free(); continue
+            xs, ys, zs = zip(*(v.co[:] for v in bm.verts))
+            w, d, h = max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs)
+            k = min(.8/max(h, 1e-3), .75/max(w, 1e-3), .75/max(d, 1e-3))
+            centre = Vector(((max(xs) + min(xs))/2, (max(ys) + min(ys))/2, min(zs)))
+            for v in bm.verts: v.co = (v.co - centre)*k
+            me = bpy.data.meshes.new('prop ' + prop.get('name', ''))
+            bm.to_mesh(me); bm.free()
+            for f in me.polygons: f.use_smooth = True
+            for c in colours: me.materials.append(clay(c, bump=.22))
+            me.use_fake_user = True
+            meshes.append(me)
+        except Exception as e:
+            print('Prop not used:', prop.get('name'), type(e).__name__, flush=True)
+    return meshes
+
+
+def dress(shop, s, meshes):
+    """Two props at the back corners of the table, half out of frame, behind the scene's picture."""
+    if not meshes: return
+    i = s.get('index', 0)
+    rng = random.Random(s.get('seed', 1))
+    for side, j in ((-1, i), (1, i + 1)):
+        me = meshes[j % len(meshes)]
+        if side == 1 and len(meshes) > 1 and me is meshes[i % len(meshes)]: me = meshes[(j + 1) % len(meshes)]
+        o = bpy.data.objects.new('prop', me)
+        o.location = (side*rng.uniform(1.18, 1.3), rng.uniform(.35, .6), 0.)
+        o.rotation_euler = (0, 0, -side*rng.uniform(.25, .6))
+        shop.link(o, None)
+
+
 def look_from(cam, eye, target):
     cam.location = eye
     cam.rotation_euler = (Vector(target) - Vector(eye)).to_track_quat('-Z', 'Y').to_euler()
@@ -729,6 +794,7 @@ def main(plan_path, out_dir):
     unit_sphere()
     sc, co = setup(tuple(plan.get('size', (480, 854))), plan.get('samples', 3))
     sets, poses = Shop('set'), Shop('pose')
+    props = load_props(plan.get('props') or [], plan.get('props_seed', 1))
     started, current = time.time(), None
     frames = plan['frames']
     for n, f in enumerate(frames):
@@ -746,6 +812,7 @@ def main(plan_path, out_dir):
                 tint_world('#c3b8d8', .45)
             else:
                 stage(sets, scene)
+                dress(sets, scene, props)
                 tint_world(scene['wall'], .4)
         built = time.time()
         poses.clear()

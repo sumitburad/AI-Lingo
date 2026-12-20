@@ -74,6 +74,8 @@ jobs:
       # 3D claymation by default, falling back to 2D clay if Blender can't be installed. A run's reel_style, or the
       # repository variable REEL_STYLE, can ask for clay (2D clay) or flat (the earlier look).
       REEL_STYLE: ${{ (inputs.reel_style && inputs.reel_style != 'default') && inputs.reel_style || vars.REEL_STYLE || '3d' }}
+      # Free CC0 props from Poly Haven at the sides of the 3D set; the variable REEL_3D_PROPS=off leaves them out.
+      REEL_3D_PROPS: ${{ vars.REEL_3D_PROPS || 'on' }}
     steps:
       - uses: actions/checkout@v4
       # Blender's Python module, which renders the 3D look, is built for Python 3.13; the rest runs on 3.12.
