@@ -486,10 +486,10 @@ def interop_art(draw,i,u):
 
 
 def reel_style():
-    # The flat look by default; a run's reel_style or the repository variable REEL_STYLE can ask for 3D claymation (3d)
-    # or 2D clay (clay) instead.
-    style=os.getenv('REEL_STYLE','flat').strip().lower()
-    return style if style in ('3d','clay','flat') else 'flat'
+    # 3D claymation by default; a run's reel_style or the repository variable REEL_STYLE can ask for 2D clay (clay) or
+    # the flat look (flat) instead. If Blender can't run, a 3D Reel is drawn in 2D clay.
+    style=os.getenv('REEL_STYLE','3d').strip().lower()
+    return style if style in ('3d','clay','flat') else '3d'
 
 
 def clay_style():
