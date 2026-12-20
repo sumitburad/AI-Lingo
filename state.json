@@ -384,26 +384,6 @@
         "artist": "SAURAV GURJAR"
       },
       "media_id": "18141888058649336"
-    },
-    {
-      "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
-      "date": "2026-12-20",
-      "kind": "lesson",
-      "topic": "Clustering",
-      "term": "Clustering",
-      "sources": [],
-      "visuals": [
-        "compare",
-        "lanes",
-        "road",
-        "map"
-      ],
-      "music": {
-        "audio_id": "1047593427625115",
-        "title": "Lorawa",
-        "artist": "Vinay Tiwari"
-      },
-      "media_id": "17973353673209742"
     }
   ],
   "pending": null,
@@ -746,5 +726,28 @@
       "youtube_id": "wfs0QOz4HIA"
     }
   ],
-  "youtube_pending": null
+  "youtube_pending": null,
+  "deleted": [
+    {
+      "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
+      "date": "2026-12-20",
+      "kind": "lesson",
+      "topic": "Clustering",
+      "term": "Clustering",
+      "sources": [],
+      "visuals": [
+        "compare",
+        "lanes",
+        "road",
+        "map"
+      ],
+      "music": {
+        "audio_id": "1047593427625115",
+        "title": "Lorawa",
+        "artist": "Vinay Tiwari"
+      },
+      "media_id": "17973353673209742",
+      "deleted_from_instagram": "2026-12-20, by the owner"
+    }
+  ]
 }
