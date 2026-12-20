@@ -344,7 +344,7 @@ def library_art(d, i, u):
     if i == 0:
         # The hook: a question, and no idea where the answer is.
         clay_robot(seat, u*2, -.6, True, 'chin')
-        question(o, u, 506, 512 - 6*ramp(u, 0, .3), 1.4)
+        question(o, .3 + .7*u, 506, 512 - 6*ramp(u, 0, .3), 1.4)  # Already there in frame one.
         sparks(o, ramp(u, .2, 1), 506, 512, 1.3, -.4)
         d.paste(*desk())
         sheet(o.at(352, 826, 1.25))
