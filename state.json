@@ -386,7 +386,30 @@
       "media_id": "18141888058649336"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17937627111423983",
+    "record": {
+      "video_sha256": "8bdeb353f16aad0dda965ba0d609d5c94d6aaa3749efffdcd497f4b995302f04",
+      "date": "2026-12-20",
+      "kind": "lesson",
+      "topic": "Clustering",
+      "term": "Clustering",
+      "sources": [],
+      "visuals": [
+        "lanes",
+        "road",
+        "search",
+        "sign"
+      ],
+      "music": {
+        "audio_id": "523966117385305",
+        "title": "Big Leagues (Instrumental)",
+        "artist": "Mike Floss"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-20-1797779433",
+    "cover_id": "tech-reels/2026-12-20-1797779433-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
