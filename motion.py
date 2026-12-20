@@ -968,6 +968,12 @@ class Reel:
             add(i,self.moment(i,ts))
         add(0,.8)  # The cover.
         plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
+        if not self.demo and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
+            # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
+            import tempfile
+            from props3d import fetch
+            plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')))
+            plan['props_seed']=dt.date.today().toordinal()
         print(f'3D poses to render: {len(frames)}')
         folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','25'))*60)
         return folder,keys
