@@ -384,11 +384,8 @@
         "artist": "SAURAV GURJAR"
       },
       "media_id": "18141888058649336"
-    }
-  ],
-  "pending": {
-    "container": "17937599781423983",
-    "record": {
+    },
+    {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
       "date": "2026-12-20",
       "kind": "lesson",
@@ -405,11 +402,11 @@
         "audio_id": "1047593427625115",
         "title": "Lorawa",
         "artist": "Vinay Tiwari"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-20-1797773405",
-    "cover_id": "tech-reels/2026-12-20-1797773405-cover"
-  },
+      },
+      "media_id": "17973353673209742"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
