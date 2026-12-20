@@ -27,7 +27,7 @@ on:
         options: ['19:00', '09:00']
         default: '19:00'
       reel_style:
-        description: 'Look for this run only: default (the flat look, or the REEL_STYLE variable), 3d claymation, clay (2D) or flat'
+        description: 'Look for this run only: default (3D claymation, or the REEL_STYLE variable), 3d, clay (2D) or flat'
         type: choice
         options: [default, 3d, clay, flat]
         default: default
@@ -71,9 +71,9 @@ jobs:
       # Hindi subtitles are off for all Reels, whatever a run asks for, unless the owner switches them back on.
       HINDI_SUBTITLES: ${{ vars.ENABLE_HINDI_SUBTITLES == 'true' && (inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true')) }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
-      # The flat look by default. A run's reel_style, or the repository variable REEL_STYLE, can ask for 3d (3D
-      # claymation) or clay (2D clay).
-      REEL_STYLE: ${{ (inputs.reel_style && inputs.reel_style != 'default') && inputs.reel_style || vars.REEL_STYLE || 'flat' }}
+      # 3D claymation by default, falling back to 2D clay if Blender can't be installed. A run's reel_style, or the
+      # repository variable REEL_STYLE, can ask for clay (2D clay) or flat (the earlier look).
+      REEL_STYLE: ${{ (inputs.reel_style && inputs.reel_style != 'default') && inputs.reel_style || vars.REEL_STYLE || '3d' }}
     steps:
       - uses: actions/checkout@v4
       # Blender's Python module, which renders the 3D look, is built for Python 3.13; the rest runs on 3.12.
