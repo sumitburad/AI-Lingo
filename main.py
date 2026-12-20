@@ -594,7 +594,14 @@ def finish_lesson(d):
 def lesson_script(history,hindi_subtitles=False):
     # Two tries each at the next two words, then at one picked by date, so that a few hard words in a row can't hold up
     # the lessons. A word not taught today stays next in line.
-    due=words_due(history); later=due[2:]
+    due=words_due(history)
+    # The owner can name the next word, for example to remake a lesson they deleted. Only a word on the list counts.
+    asked=os.getenv('LESSON_WORD','').strip()
+    if asked:
+        match=[w for w in word_list() if same_term(w['term'],asked)]
+        if match: due=match+[w for w in due if not same_term(w['term'],asked)]
+        else: print('The word asked for is not on the Ai Lingo list; teaching the next word instead.')
+    later=due[2:]
     if later: later=[later[dt.date.fromisoformat(TODAY).toordinal()%len(later)]]
     for entry in due[:2]+later:
         print('Word of the day:',one_line(entry['term'],60))
@@ -691,7 +698,7 @@ def tts(text,path,demo=False):
     tempo=min(1.2,172/pace) if pace<160 else 1.0
     if tempo>1.0: print(f'Narration sped up {tempo:.2f}x from {pace:.0f} words a minute.')
     normalized=path.with_name('voice-normalized.wav')
-    run(['ffmpeg','-loglevel','error','-y','-i',trimmed,'-af',(f'atempo={tempo:.3f},' if tempo>1.0 else '')+'highpass=f=65,loudnorm=I=-16:TP=-1.5:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',normalized])
+    run(['ffmpeg','-loglevel','error','-y','-i',trimmed,'-af',(f'atempo={tempo:.3f},' if tempo>1.0 else '')+'highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',normalized])
     trimmed.unlink()
     normalized.replace(path)
 
