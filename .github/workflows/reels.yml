@@ -26,6 +26,10 @@ on:
         type: choice
         options: ['19:00', '09:00']
         default: '19:00'
+      lesson_word:
+        description: Optional, for a lesson - teach this word from the Ai Lingo list next, for example to remake a deleted lesson
+        type: string
+        default: ''
       trial_reel:
         description: Post as a trial Reel (shown to non-followers first, then to followers if it does well)
         type: boolean
@@ -58,6 +62,7 @@ jobs:
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
       VOICE_DEMO: ${{ inputs.voice_demo }}
       REEL_TYPE: ${{ inputs.reel_type || 'news' }}
+      LESSON_WORD: ${{ inputs.lesson_word }}
       # Hindi subtitles are off for all Reels, whatever a run asks for, unless the owner switches them back on.
       HINDI_SUBTITLES: ${{ vars.ENABLE_HINDI_SUBTITLES == 'true' && (inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true')) }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
@@ -111,7 +116,8 @@ jobs:
     # Finds the trending Instagram song that Instagram adds under the narration when it posts the Reel, through Meta's
     # Instagram Audio API. Read-only: nothing is posted here. If no song can be found the Reel posts without one.
     # Set the repository variable IG_MUSIC to off to post without music, MUSIC_VOLUME to change the song's volume
-    # (40 by default; the narration stays at 100) and MUSIC_QUERY to search instead of taking what's trending.
+    # (30 by default; the narration stays at 100) and MUSIC_QUERY to search instead of the listed styles.
+    # Only international, non-regional songs whose clip starts strongly are used; ffmpeg checks each preview's start.
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.voice_demo != true && vars.IG_MUSIC != 'off' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -124,7 +130,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt imageio-ffmpeg
       - name: Pick a trending song
         id: pick
         env:
@@ -133,7 +139,7 @@ jobs:
           IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
           IG_MUSIC: ${{ vars.IG_MUSIC }}
           MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
-          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '40' }}
+          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '30' }}
         run: python main.py --pick-music
   ready:
     # Hand each Reel to the owner ready to post from the Instagram app: a public video link and the
@@ -170,7 +176,7 @@ jobs:
           READY_YOUTUBE: ${{ vars.ENABLE_YOUTUBE == 'true' }}
           READY_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           READY_MUSIC: ${{ needs.music.outputs.music }}
-          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '40' }}
+          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '30' }}
         run: |
           export READY_VIDEO_URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/reel.mp4"
           files=(output/reel.mp4 output/caption.txt)
@@ -244,7 +250,7 @@ jobs:
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
           # The trending song chosen before the issue was opened ("none" when there is none to add).
           MUSIC_JSON: ${{ needs.music.outputs.music || '{"none":"music was not looked up for this run"}' }}
-          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '40' }}
+          MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '30' }}
         run: |
           git config user.name reels-bot
           git config user.email reels-bot@users.noreply.github.com
