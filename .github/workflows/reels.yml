@@ -119,6 +119,46 @@ jobs:
           else
             echo "::warning::Blender could not be installed, so this Reel will be drawn in 2D clay."
           fi
+      - name: Install lip sync for the talking robot
+        # Rhubarb Lip Sync (free, MIT) gives the 3D robot's mouth shapes from the voice. Without it the robot just smiles.
+        if: ${{ env.REEL_STYLE == '3d' && inputs.voice_demo != true }}
+        timeout-minutes: 3
+        run: |
+          cd /tmp
+          if curl -fsSL --retry 3 -o rhubarb.zip https://github.com/DanielSWolf/rhubarb-lip-sync/releases/download/v1.14.0/Rhubarb-Lip-Sync-1.14.0-Linux.zip &&
+             echo "a9a9074862cff47b2d59b8bf399a678a3b0b74f9452ad6ad94cb292913dd8667  rhubarb.zip" | sha256sum -c - &&
+             unzip -q rhubarb.zip; then
+            echo "RHUBARB=/tmp/Rhubarb-Lip-Sync-1.14.0-Linux/rhubarb" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Lip sync could not be installed, so the robot won't talk this time."
+          fi
+      - name: Cache the backup voice
+        if: ${{ inputs.voice_demo != true }}
+        uses: actions/cache@v4
+        with:
+          path: models/kokoro
+          key: kokoro-v1.0-int8
+      - name: Install the backup voice
+        # Kokoro (free, Apache 2.0) reads the Reel only if both Gemini voices stay busy or fail, so it still posts on time.
+        if: ${{ inputs.voice_demo != true }}
+        timeout-minutes: 6
+        run: |
+          mkdir -p models/kokoro
+          if pip install --quiet 'kokoro-onnx==0.6.1' 'soundfile>=0.13,<1' && (
+               cd models/kokoro
+               base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+               for f in kokoro-v1.0.int8.onnx voices-v1.0.bin; do
+                 [ -s "$f" ] || curl -fsSL --retry 3 -o "$f" "$base/$f" || exit 1
+               done
+               printf '%s  %s\n' \
+                 6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb kokoro-v1.0.int8.onnx \
+                 bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d voices-v1.0.bin | sha256sum -c -
+             ); then
+            echo "KOKORO_DIR=$PWD/models/kokoro" >> "$GITHUB_ENV"
+          else
+            rm -rf models/kokoro
+            echo "::warning::The backup voice could not be installed; only the Gemini voice is available this time."
+          fi
       - name: Install the word aligner for the captions
         # PocketSphinx comes with its English model. If it can't be installed, caption timing is estimated instead.
         run: pip install pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
