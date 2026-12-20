@@ -721,6 +721,8 @@ def render(d,demo=False,hindi_subtitles=False):
         reel.cover(OUT / 'cover.jpg')
     except Exception as e:
         print('Cover not made:', type(e).__name__)
+    finally:
+        reel.close()
     audio.unlink()
     return video
 

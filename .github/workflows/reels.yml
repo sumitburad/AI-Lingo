@@ -26,6 +26,11 @@ on:
         type: choice
         options: ['19:00', '09:00']
         default: '19:00'
+      reel_style:
+        description: 'Look for this run only: default (the flat look, or the REEL_STYLE variable), 3d claymation, clay (2D) or flat'
+        type: choice
+        options: [default, 3d, clay, flat]
+        default: default
       lesson_word:
         description: Optional, for a lesson - teach this word from the Ai Lingo list next, for example to remake a deleted lesson
         type: string
@@ -66,8 +71,16 @@ jobs:
       # Hindi subtitles are off for all Reels, whatever a run asks for, unless the owner switches them back on.
       HINDI_SUBTITLES: ${{ vars.ENABLE_HINDI_SUBTITLES == 'true' && (inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true')) }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
+      # The flat look by default. A run's reel_style, or the repository variable REEL_STYLE, can ask for 3d (3D
+      # claymation) or clay (2D clay).
+      REEL_STYLE: ${{ (inputs.reel_style && inputs.reel_style != 'default') && inputs.reel_style || vars.REEL_STYLE || 'flat' }}
     steps:
       - uses: actions/checkout@v4
+      # Blender's Python module, which renders the 3D look, is built for Python 3.13; the rest runs on 3.12.
+      - uses: actions/setup-python@v5
+        id: blender-python
+        with:
+          python-version: '3.13'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -91,6 +104,19 @@ jobs:
           echo "::error::Could not install ffmpeg and fonts from three Ubuntu mirrors."
           exit 1
       - run: pip install -r requirements.txt
+      - name: Install Blender for the 3D look
+        # Free, and renders on the CPU. If it can't be installed, the Reel is drawn in 2D clay instead.
+        if: ${{ env.REEL_STYLE == '3d' }}
+        timeout-minutes: 10
+        run: |
+          sudo timeout 180 apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libxkbcommon0 libgl1 libegl1 >/dev/null 2>&1 || true
+          if "${{ steps.blender-python.outputs.python-path }}" -m venv /tmp/blender &&
+             /tmp/blender/bin/pip install --quiet -r requirements-3d.txt &&
+             /tmp/blender/bin/python -c "import bpy; print('Blender', bpy.app.version_string)"; then
+            echo "BLENDER_PYTHON=/tmp/blender/bin/python" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Blender could not be installed, so this Reel will be drawn in 2D clay."
+          fi
       - name: Install the word aligner for the captions
         # PocketSphinx comes with its English model. If it can't be installed, caption timing is estimated instead.
         run: pip install pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
@@ -292,3 +318,30 @@ jobs:
           elif [ "$YT_OUTCOME" = failure ]; then
             gh issue comment "$ISSUE" -R "$GITHUB_REPOSITORY" --body "Not posted to YouTube. Details: $RUN_URL"
           fi
+  share-preview:
+    # A test run from another branch puts its video and cover on a "Preview" prerelease, to watch from a link without
+    # unzipping an artifact. Nothing is posted anywhere. The six newest previews are kept.
+    needs: reel
+    if: ${{ !cancelled() && needs.reel.result == 'success' && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output
+      - name: Put the preview on a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: preview-${{ github.run_id }}-${{ github.run_attempt }}
+          KIND: ${{ inputs.voice_demo && 'voice demo' || inputs.reel_type || 'news' }}
+        run: |
+          files=(output/reel.mp4)
+          if [ -f output/cover.jpg ]; then files+=(output/cover.jpg); fi
+          gh release create "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+            --title "Preview ($KIND) from $GITHUB_REF_NAME" --notes "Test preview from the $GITHUB_REF_NAME branch. Not posted."
+          gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("preview-"))] | sort_by(.createdAt) | reverse | .[6:] | .[].tagName' |
+            while read -r old; do gh release delete "$old" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag; done
