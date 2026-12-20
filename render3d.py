@@ -583,8 +583,8 @@ def library_pose(shop, i, u):
     if i == 0:
         # The hook: a question, and no idea where the answer is.
         robot(shop, *DESK_ROBOT, t=u*2, glance=-.6, unsure=True, arms='chin')
-        question3d(shop, .3 + .7*u, (.68, -.45, 2.02), .75)
-        sparks3d(shop, ramp(u, .2, 1), (.9, -.45, 2.12), .9, -.4)
+        question3d(shop, .3 + .7*u, (.66, -.5, 1.92), .95)
+        sparks3d(shop, ramp(u, .2, 1), (.92, -.5, 2.04), 1.0, -.4)
         shop.box('paper', (.05, -.82, .91), (.56, .4, .02), '#fbf3df', .008, (0, 0, .15), bump=.08)
         return
     if i == 1:
@@ -593,7 +593,7 @@ def library_pose(shop, i, u):
         p, q = ramp(u, .02, .3), ramp(u, .55, .78)
         arms = blend(blend(rest, grab, p), up, q)
         k = .0088
-        hand = robot(shop, (.62, -.05, 88*k), k, t=u*2, glance=-1 + ramp(u, .6, .75), arms=arms)[0]
+        hand = robot(shop, (.5, -.05, 88*k), k, t=u*2, glance=-1 + ramp(u, .6, .75), arms=arms)[0]
         centre, size, colour, _ = BOOKS1[TAKEN]
         slide = ramp(u, .3, .55)
         pos = Vector(centre).lerp(hand + Vector((0, 0, size[2]*.3)), slide)
@@ -627,17 +627,18 @@ def library_pose(shop, i, u):
     if i == 3:
         # An old source can mislead: the robot is unsure, and a red cross marks the dated book.
         robot(shop, *DESK_ROBOT, t=u*2, unsure=True, arms='show')
-        shop.box('old book', (0, -.82, 1.0), (.66, .08, .42), '#9c8466', .03)
-        shop.box('old page', (0, -.87, 1.0), (.54, .03, .32), '#ddd0b6', .015)
-        shop.text('date', '2019', (0, -.9, .985), .15, '#7d2c43', .02)
+        z = 1.06
+        shop.box('old book', (0, -.82, z), (.62, .08, .38), '#9c8466', .03)
+        shop.box('old page', (0, -.87, z), (.5, .03, .28), '#ddd0b6', .015)
+        shop.text('date', '2019', (0, -.9, z - .02), .21, '#7d2c43', .02)
         p, q = ramp(u, .35, .55), ramp(u, .5, .7)
-        if p: shop.coil('cross', [(-.22, -.93, 1.12), (-.22 + .44*p, -.93, 1.12 - .26*p)], .026, '#d63a2f')
-        if q: shop.coil('cross', [(.22, -.93, 1.12), (.22 - .44*q, -.93, 1.12 - .26*q)], .026, '#d63a2f')
-        question3d(shop, ramp(u, .1, 1), (.68, -.45, 2.02), .7)
+        if p: shop.coil('cross', [(-.2, -.93, z + .11), (-.2 + .4*p, -.93, z + .11 - .22*p)], .024, '#d63a2f')
+        if q: shop.coil('cross', [(.2, -.93, z + .11), (.2 - .4*q, -.93, z + .11 - .22*q)], .024, '#d63a2f')
+        question3d(shop, ramp(u, .1, 1), (.66, -.5, 1.92), .85)
         return
     # Remember: an open book held up, a happy robot.
     robot(shop, *DESK_ROBOT, t=u*2, arms='show', glow=True)
-    open_book3d(shop, (0, -.86, 1.02 + .015*bob), .95, ramp(u, .05, .4), upright=True)
+    open_book3d(shop, (0, -.86, 1.08 + .015*bob), .9, ramp(u, .05, .4), upright=True)
     sparks3d(shop, ramp(u, .3, 1), (.78, -.45, 2.0), .9, -.5)
     sparks3d(shop, ramp(u, .4, 1), (-.78, -.45, 1.95), .8, -2.6)
 
@@ -694,7 +695,8 @@ def frame_camera(co, scene, u):
     cam = co.data
     if scene['set'] == 'library':
         i = scene['library']
-        target, eye, fov = ((-.2, -.2, 1.38), (.45, -5.6, 2.0), 50) if i == 1 else ((0, -.35, 1.5), (.22, -4.3, 2.12), 46)
+        # The robot's head sits between the heading and the captions; what it holds stays above the captions.
+        target, eye, fov = ((-.05, -.2, 1.2), (.5, -5.9, 1.85), 52) if i == 1 else ((0, -.35, 1.3), (.22, -4.6, 1.98), 52)
     else:
         target, eye, fov = (0, -.15, .78), (0, -7.0, 1.75), 41
     side = 1 if scene.get('index', 0) % 2 == 0 else -1
