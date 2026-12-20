@@ -737,5 +737,12 @@
       "youtube_id": "HNbOVNmFY30"
     }
   ],
-  "youtube_pending": null
+  "youtube_pending": {
+    "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
+    "date": "2026-12-20",
+    "kind": "lesson",
+    "topic": "Clustering",
+    "term": "Clustering",
+    "sources": []
+  }
 }
