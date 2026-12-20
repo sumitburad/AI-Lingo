@@ -61,10 +61,15 @@ jobs:
       # Hindi subtitles are off for all Reels, whatever a run asks for, unless the owner switches them back on.
       HINDI_SUBTITLES: ${{ vars.ENABLE_HINDI_SUBTITLES == 'true' && (inputs.hindi_subtitles || (github.event_name == 'schedule' && vars.HINDI_SUBTITLES == 'true')) }}
       BRAND_NAME: ${{ vars.BRAND_NAME || 'AI LINGO' }}
-      # Claymation by default. Set the repository variable REEL_STYLE to flat for the earlier flat look.
-      REEL_STYLE: ${{ vars.REEL_STYLE || 'clay' }}
+      # 3D claymation by default. The repository variable REEL_STYLE can be clay (2D clay) or flat (the earlier look).
+      REEL_STYLE: ${{ vars.REEL_STYLE || '3d' }}
     steps:
       - uses: actions/checkout@v4
+      # Blender's Python module, which renders the 3D look, is built for Python 3.13; the rest runs on 3.12.
+      - uses: actions/setup-python@v5
+        id: blender-python
+        with:
+          python-version: '3.13'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -88,6 +93,19 @@ jobs:
           echo "::error::Could not install ffmpeg and fonts from three Ubuntu mirrors."
           exit 1
       - run: pip install -r requirements.txt
+      - name: Install Blender for the 3D look
+        # Free, and renders on the CPU. If it can't be installed, the Reel is drawn in 2D clay instead.
+        if: ${{ env.REEL_STYLE == '3d' }}
+        timeout-minutes: 10
+        run: |
+          sudo timeout 180 apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libxkbcommon0 libgl1 libegl1 >/dev/null 2>&1 || true
+          if "${{ steps.blender-python.outputs.python-path }}" -m venv /tmp/blender &&
+             /tmp/blender/bin/pip install --quiet -r requirements-3d.txt &&
+             /tmp/blender/bin/python -c "import bpy; print('Blender', bpy.app.version_string)"; then
+            echo "BLENDER_PYTHON=/tmp/blender/bin/python" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Blender could not be installed, so this Reel will be drawn in 2D clay."
+          fi
       - name: Install the word aligner for the captions
         # PocketSphinx comes with its English model. If it can't be installed, caption timing is estimated instead.
         run: pip install pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
