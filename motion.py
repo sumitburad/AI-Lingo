@@ -17,6 +17,8 @@ from align import scene_cuts, word_times
 from sound import add_effects
 
 W, H, FPS = 720, 1280, 30
+ART_FPS = 15  # Clay poses a second: on twos, like stop motion.
+POSES_3D = 12  # 3D clay poses a second, like stop motion on twos at 24 frames.
 INK, PAPER, MINT, ORANGE = '#18282b', '#fff1cf', '#a2e4b9', '#ff8c4b'
 LILAC, SKY, RED, GOLD = '#c6bbf8', '#a2d8ff', '#ff785f', '#ffd46b'
 CORAL, PINK = '#ffb38a', '#f4a7c4'
@@ -119,35 +121,46 @@ def wrap(text, font, width):
     return lines
 
 
+def is_clay(draw):
+    return getattr(draw, 'clay', False)
+
+
 class Ink:
-    """Local illustration coordinates make an object movable as one piece."""
+    """Local illustration coordinates make an object movable as one piece. On a clay.Clay canvas every shape becomes a
+    clay piece, and the ink outlines of the flat style are left out: clay pieces stand apart by light and shadow."""
 
     def __init__(self, draw, x, y, scale=1):
         self.d, self.x, self.y, self.s = draw, x, y, scale
+        self.clay = is_clay(draw)
 
     def at(self, x, y, scale=1):
         # A smaller drawing that moves and scales with this one.
         return Ink(self.d, self.x + x*self.s, self.y + y*self.s, self.s*scale)
 
     def pts(self, points):
+        if self.clay: return [(self.x + x*self.s, self.y + y*self.s) for x,y in points]
         return [(round(self.x + x*self.s), round(self.y + y*self.s)) for x,y in points]
 
+    def width(self, w):
+        return max(1., w*self.s) if self.clay else max(1, round(w*self.s))
+
     def line(self, points, color=INK, w=4):
-        self.d.line(self.pts(points), fill=color, width=max(1, round(w*self.s)), joint='curve')
+        self.d.line(self.pts(points), fill=color, width=self.width(w), joint='curve')
 
     def poly(self, points, color, w=4, edge=INK):
         p = self.pts(points)
         self.d.polygon(p, fill=color)
-        if w:
+        if w and not self.clay:
             self.d.line(p+[p[0]], fill=edge, width=max(1,round(w*self.s)), joint='curve')
 
     def box(self, left, top, right, bottom, color, radius=6, w=4):
         self.d.rounded_rectangle(self.pts([(left,top),(right,bottom)]), radius=max(0,round(radius*self.s)),
-                                 fill=color, outline=INK if w else None, width=max(1,round(w*self.s)))
+                                 fill=color, outline=INK if w and not self.clay else None, width=self.width(w))
 
     def oval(self, x, y, rx, ry, color=None, edge=INK, w=4):
-        self.d.ellipse(self.pts([(x-rx,y-ry),(x+rx,y+ry)]), fill=color, outline=edge if w else None,
-                       width=max(1,round(w*self.s)))
+        ring = color is None or not self.clay
+        self.d.ellipse(self.pts([(x-rx,y-ry),(x+rx,y+ry)]), fill=color, outline=edge if w and ring else None,
+                       width=self.width(w))
 
     def text(self, x, y, value, size, color=INK, style='bold', anchor='mm'):
         self.d.text(self.pts([(x,y)])[0], value, font=face(style,max(7,round(size*self.s))),
@@ -175,7 +188,7 @@ def open_book(o, opening=1, turn=0, old=False, hours=True):
         def pt(x,y): return (side*x*w, y)
         return (curve((0,-58),pt(.25,-93),pt(.63,-100),pt(1,-81)) +
                 [pt(.96,78)] + curve(pt(.96,78),pt(.62,55),pt(.24,63),(0,96)))
-    for drop,color in [(13,INK),(7,MINT if not old else RED),(0,PAPER)]:
+    for drop,color in [(13,INK),(7,MINT if not old else RED),(0,PAPER)][o.clay:]:
         for side in (-1,1):
             o.poly([(x,y+drop) for x,y in page(side)],color,4)
     for side in (-1,1):
@@ -202,6 +215,10 @@ def open_book(o, opening=1, turn=0, old=False, hours=True):
 
 def robot(o, t, glance=0, unsure=False):
     if not STAGE['mascot']: return
+    if getattr(o.d, 'is3d', False): return o.d.robot(o.x, o.y, o.s, t, glance, unsure)
+    if o.clay:
+        from clay_art import clay_robot
+        return clay_robot(o, t, glance, unsure)
     bob=3*math.sin(2*math.pi*t)
     o.line([(-32,55),(-39,75),(-53,75)],INK,8)
     o.line([(23,55),(30,73),(46,73)],INK,8)
@@ -227,7 +244,7 @@ def lens(o):
 
 
 def bubble(o, text, width=162, fill=PAPER):
-    o.box(-width/2+4,-31+6,width/2+4,31+6,INK,15,0)
+    if not o.clay: o.box(-width/2+4,-31+6,width/2+4,31+6,INK,15,0)
     o.box(-width/2,-31,width/2,31,fill,15,4)
     o.poly([(-width*.25,29),(-width*.35,48),(-width*.06,29)],fill,3)
     o.line([(-width*.25+2,28),(-width*.06-1,28)],fill,5)
@@ -251,6 +268,7 @@ def route(o, points, progress, color):
 
 
 def ground(draw,x,y,width):
+    if is_clay(draw): return draw.shadow(x,y,width,15)
     Ink(draw,x,y).oval(0,0,width,15,'#142a2a',w=0)
 
 
@@ -467,8 +485,22 @@ def interop_art(draw,i,u):
         lens(Ink(draw,461+15*math.sin(phase),634,.63))
 
 
-def background(i,look=None):
+def reel_style():
+    # The flat look by default; a run's reel_style or the repository variable REEL_STYLE can ask for 3D claymation (3d)
+    # or 2D clay (clay) instead.
+    style=os.getenv('REEL_STYLE','flat').strip().lower()
+    return style if style in ('3d','clay','flat') else 'flat'
+
+
+def clay_style():
+    return reel_style()!='flat'
+
+
+def background(i,look=None,clay=False):
     look=look or STAGE['look']
+    if clay:
+        from clay_art import clay_set
+        return clay_set(look,i)
     base,ink,_,_=look.palette(i)
     im=Image.new('RGB',(W,H),base);d=ImageDraw.Draw(im)
     # An off-centre printed pattern connects the changing compositions.
@@ -500,8 +532,13 @@ def bright(color):
     return .299*r+.587*g+.114*b>140
 
 
-def title_layer(lines,i,brand,tag='',most=3,look=None,kicker=''):
+def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False):
     look=look or STAGE['look']
+    if clay and clay!='source':
+        # The same heading, made of clay letters with their own soft shadow.
+        from clay import clayify
+        return clayify(title_layer(lines,i,brand,tag,most,look,kicker,'source'),4.2,contact=(3,6,4.,.55))
+    source=clay=='source'  # Drawn to be made into clay: no printed outlines or hard shadows.
     base,_,fg,accent=look.palette(i)
     im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
     mark=Ink(d,69,95,.62)
@@ -545,8 +582,8 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker=''):
         # A paper card, slightly turned, with the second line marked as if by a highlighter.
         card=Image.new('RGBA',(W,404));c=ImageDraw.Draw(card)
         height=len(rows)*(size+6)+40
-        c.rounded_rectangle((50,top-14,W-42,top-14+height),radius=18,fill=INK)
-        c.rounded_rectangle((42,top-22,W-50,top-22+height),radius=18,fill=PAPER,outline=INK,width=4)
+        if not source: c.rounded_rectangle((50,top-14,W-42,top-14+height),radius=18,fill=INK)
+        c.rounded_rectangle((42,top-22,W-50,top-22+height),radius=18,fill=PAPER,outline=None if source else INK,width=4)
         for n,line in enumerate(rows):
             y=top-2+n*(size+6);width=f.getlength(line)
             if n: c.rectangle((W/2-width/2-6,y+size*.48,W/2+width/2+6,y+size*.92),fill=ORANGE if bright(base) else accent)
@@ -811,7 +848,16 @@ class Reel:
         self.interop=not lesson and script.get('term','').strip().lower()=='interoperability' and 'cable' in scenes[2]['narration'].lower()
         self.look=STAGE['look']=look or choose_look(script)
         self.brand=os.getenv('BRAND_NAME','AI LINGO')
-        self.backs=[background(i,self.look) for i in range(len(scenes))]
+        # 3D claymation unless REEL_STYLE says otherwise: clay models moved like stop motion. The 3D look keeps the
+        # clay headings, cards and captions, and falls back to 2D clay if Blender can't render it.
+        self.style=reel_style()
+        self.clay=self.style!='flat'
+        self.held=(None,None)
+        self.poses3d=None
+        if self.clay and demo:
+            # The RAG explainer plays in a clay library, after the storyboard.
+            from clay_art import library_look
+            self.look=STAGE['look']=library_look()
         self.headings=DEMO_TITLES if demo else (INTEROP_TITLES if self.interop else [s['heading'] for s in scenes])
         # Imported here because lesson_art draws with this module's tools.
         from lesson_art import lesson_scene, note_layer, picture, short_name
@@ -822,12 +868,24 @@ class Reel:
             hook_first=bool(scenes[0].get('visual'))
             self.tags=[name if hook_first else 'WORD OF THE DAY']+[name]*(len(scenes)-1)
             if hook_first: self.kickers[0]='WORD OF THE DAY'
-            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS'),4:note_layer(scenes[4]['body'],'REMEMBER THIS')}
+            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS',self.clay),4:note_layer(scenes[4]['body'],'REMEMBER THIS',self.clay)}
             self.art=lambda d,i,u:lesson_scene(d,script,i,u)
         else:
             self.art=lambda d,i,u:picture(d,scenes[i],u,news=True)
+        if self.style=='3d':
+            try:
+                self.poses3d=self.render3d()
+            except Exception as e:
+                print('3D rendering failed, so this Reel is drawn in 2D clay instead:',str(e)[:160] if isinstance(e,RuntimeError) else type(e).__name__)
+                self.style='clay'
+        if self.style!='3d':
+            if self.clay and demo:
+                from clay_art import library
+                self.backs=[library(i) for i in range(len(scenes))]
+            else:
+                self.backs=[background(i,self.look,self.clay) for i in range(len(scenes))]
         # Two-line headings leave a lesson's taller pictures clear.
-        self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i])
+        self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i],self.clay)
                      for i,h in enumerate(self.headings)]
         if hindi:
             self.subs=[captions(s['subtitle_hi'],caption_face) for s in scenes]
@@ -839,24 +897,102 @@ class Reel:
             for y in range(self.shade.height):
                 sd.line([(0,y),(W,y)],fill=(16,24,26,round(165*smooth(y/self.shade.height))))
 
-    def scene_art(self,img,i,u):
-        d=ImageDraw.Draw(img)
+    def draw(self,d,i,u):
+        # One scene's picture at moment u, on any canvas: flat, clay, or the recorder that hands it to 3D.
         STAGE['look']=self.look
         STAGE['mascot']=self.demo or self.interop or i in (0,len(self.scenes)-1)
-        if self.demo: demo_art(img,i,u)
+        if self.demo:
+            from clay_art import library_art
+            library_art(d,i,u)
         elif self.interop: interop_art(d,i,u)
         else: self.art(d,i,u)
+
+    def scene_art(self,img,i,u):
+        if self.demo and not self.clay: return demo_art(img,i,u)
+        if self.clay:
+            from clay import Clay
+            d=Clay(img)
+        else:
+            d=ImageDraw.Draw(img)
+        self.draw(d,i,u)
+        if self.clay: d.flush()
+
+    def moment(self,i,ts):
+        # Clay models move like stop motion, while the camera, the captions and the cuts stay smooth: fifteen poses
+        # a second in 2D clay, twelve in 3D.
+        start,end=self.timeline[i],self.timeline[i+1]
+        if self.clay:
+            rate=POSES_3D if self.style=='3d' else ART_FPS
+            ts=max(start,math.floor(ts*rate+1e-6)/rate)
+        u=clamp((ts-start)/(end-start))
+        # The opening picture is already drawn in the very first frame: people decide in the first second.
+        return u if i or self.demo else .3+.7*u
+
+    def pose(self,i,ts):
+        # The scene's set and models at this moment.
+        u=self.moment(i,ts)
+        if self.held[0]==(i,u): return self.held[1].copy()
+        if self.style=='3d':
+            img=self.pose3d(i,u)
+        else:
+            img=self.backs[i].copy()
+            self.scene_art(img,i,u)
+        if self.clay: self.held=((i,u),img.copy())
+        return img
+
+    def render3d(self):
+        # Every pose the Reel will show, drawn once onto a recorder and rendered in 3D by Blender.
+        from scene3d import SIZE, Recorder, render, renderer
+        if not renderer(): raise RuntimeError('no Blender Python (BLENDER_PYTHON) for 3D')
+        scenes,frames,keys=[],[],{}
+        for i in range(len(self.scenes)):
+            if self.demo:
+                scenes.append({'set':'library','library':i,'index':i})
+            else:
+                base,ink,_,_=self.look.palette(i)
+                scenes.append({'set':'stage','wall':base,'ink':ink,'pattern':self.look.pattern,'index':i,'seed':24+i,
+                               'centre':[(333,673),(250,655),(373,680),(385,665),(336,654)][i%5]})
+        def add(i,u):
+            if (i,u) in keys: return
+            ops=[]
+            if not self.demo:
+                rec=Recorder()
+                self.draw(rec,i,u)
+                rec.flush()
+                ops=rec.ops
+            keys[(i,u)]=f'p{len(frames):04d}'
+            frames.append({'key':keys[(i,u)],'scene':i,'u':u,'ops':ops})
+        for frame in range(math.ceil(self.seconds*FPS)):
+            ts=frame/FPS
+            i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
+            add(i,self.moment(i,ts))
+        add(0,.8)  # The cover.
+        plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
+        print(f'3D poses to render: {len(frames)}')
+        folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','25'))*60)
+        return folder,keys
+
+    def pose3d(self,i,u):
+        folder,keys=self.poses3d
+        with Image.open(folder/f'{keys[(i,u)]}.png') as im:
+            return im.convert('RGB').resize((W,H),Image.Resampling.LANCZOS)
+
+    def close(self):
+        # The rendered 3D poses are only needed until the video and cover are made.
+        if self.poses3d:
+            from scene3d import cleanup
+            cleanup(self.poses3d[0])
+            self.poses3d=None
 
     def frame(self,ts):
         i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
         start=self.timeline[i]
         u=clamp((ts-start)/(self.timeline[i+1]-start))
-        img=self.backs[i].copy()
-        # The opening picture is already drawn in the very first frame: people decide in the first second.
-        self.scene_art(img,i,u if i or self.demo else .3+.7*u)
+        img=self.pose(i,ts)
         # The camera keeps moving: a steady push into every scene, a punch-in on each cut and a nudge on each key word.
+        # In 3D the camera itself pushes in and drifts, so only the punches and nudges are added here.
         since=ts-start
-        z=1+.07*smooth(u)
+        z=1+(0 if self.style=='3d' else .07*smooth(u))
         if i: z+=.11*(1-smooth(since/.3))
         for beat in self.beats:
             if 0<=ts-beat<.16: z+=.035*(1-(ts-beat)/.16)
@@ -899,8 +1035,11 @@ class Reel:
 
     def cover(self,path):
         # The profile grid shows the middle three quarters of the height, so the hook and the picture sit inside it.
-        img=self.backs[0].copy()
-        self.scene_art(img,0,.8)
+        if self.style=='3d':
+            img=self.pose3d(0,.8)
+        else:
+            img=self.backs[0].copy()
+            self.scene_art(img,0,.8)
         title=self.titles[0]
         img.paste(title,(0,40),title)
         d=ImageDraw.Draw(img)

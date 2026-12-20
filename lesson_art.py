@@ -432,7 +432,7 @@ def word_card(o, u, term):
     # The opening frame is also the cover on the profile grid, so the word is complete from the start.
     robot(o.at(-104, -134 - 5*abs(math.sin(u*18)), .88), u*4, 1)
     c = o.at(0, 34, .96 + .04*ramp(u, 0, .06))
-    c.box(-206, -86, 214, 126, INK, 22, 0)
+    if not c.clay: c.box(-206, -86, 214, 126, INK, 22, 0)
     c.box(-212, -94, 208, 116, ORANGE, 22, 5)
     c.box(-212, -42, 208, 116, PAPER, 22, 5)
     c.text(-2, -67, 'WORD OF THE DAY', 25, style='mono')
@@ -594,18 +594,24 @@ def exam(o, u):
     c.oval(0, 0, 6, 6, INK, w=0)
 
 
-def note_layer(text, label):
+def note_layer(text, label, clay=False):
     # A card just above the captions: the plain meaning, and later the line to remember. Its right edge stays
-    # clear of Instagram's buttons.
+    # clear of Instagram's buttons. In clay it is a slab of cream clay with the words pressed into it.
     size, rows = fit(text, CARD_FONT, 524, 3, 33, 22)
     height = 64 + len(rows)*(size+9)
-    im = Image.new('RGBA', (W, height))
-    o = Ink(ImageDraw.Draw(im), 0, 0)
+    im = Image.new('RGBA', (W, height + (14 if clay else 0)))
+    if clay:
+        from clay import Clay
+        d = Clay(im, far=(4, 7, 5., .35))
+    else:
+        d = ImageDraw.Draw(im)
+    o = Ink(d, 0, 0)
     o.box(44, 20, 630, height-4, PAPER, 18)
     tab = face('mono', 18)
     o.box(64, 3, 92+tab.getlength(label), 37, ORANGE, 10, 3)
     o.text(78, 20, label, 18, style='mono', anchor='lm')
     for n, row in enumerate(rows): o.d.text((72, 48+n*(size+9)), row, font=face(CARD_FONT, size), fill=INK)
+    if clay: d.flush()
     return im
 
 

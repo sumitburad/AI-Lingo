@@ -2,7 +2,7 @@ List of common AI terminology used in computing, along with simple meanings and 
 
 # AI Lingo Reel automation
 
-This repository also makes two Instagram Reels a day for 18 to 24 year olds, with quick Gemini narration, word-by-word captions, original motion graphics and a trending Instagram song: AI news at 9 AM IST (on a topic of your choice if you open a [topic issue](AUTOMATION.md#7-your-own-morning-topic) by 8 AM), and at 7 PM IST a lesson on the next word from the list.
+This repository also makes two Instagram Reels a day for 18 to 24 year olds, with quick Gemini narration, word-by-word captions, original 3D claymation animation and a trending Instagram song: AI news at 9 AM IST (on a topic of your choice if you open a [topic issue](AUTOMATION.md#7-your-own-morning-topic) by 8 AM), and at 7 PM IST a lesson on the next word from the list.
 
 - [Original AI terminology and analogies](Ai%20Lingo)
 - [Automation setup and configuration](AUTOMATION.md)
