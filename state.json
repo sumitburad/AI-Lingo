@@ -790,7 +790,14 @@
       "youtube_id": "wfs0QOz4HIA"
     }
   ],
-  "youtube_pending": null,
+  "youtube_pending": {
+    "video_sha256": "c6a422de9977f8370737cdd608c4939786a246f2071db30a1ee9ce9841120d0d",
+    "date": "2026-12-21",
+    "kind": "lesson",
+    "topic": "Data Augmentation",
+    "term": "Data Augmentation",
+    "sources": []
+  },
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
