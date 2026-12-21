@@ -231,7 +231,7 @@ def blend(a, b, p):
 
 
 def robot(shop, origin, k, t=0., glance=0., unsure=False, arms='rest', happy=None, look_up=None, glow=False,
-          legs=True, write_hand=False):
+          legs=True, write_hand=False, mouth=None):
     """The robot with its neck at world point `origin` and its back on the plane y = origin.y; `k` world units per
     robot unit. Robot units follow the flat robot: the head is 116 wide, the feet are 80 below the neck. Returns
     the world position of each hand."""
@@ -278,6 +278,16 @@ def robot(shop, origin, k, t=0., glance=0., unsure=False, arms='rest', happy=Non
     if unsure:
         shop.coil('brow', [P(-35, hy - 25, 42), P(-24, hy - 28, 43), P(-13, hy - 30, 42)], 2.6*k, PINK_DEEP)
         shop.coil('brow', [P(13, hy - 30, 42), P(24, hy - 28, 43), P(35, hy - 25, 42)], 2.6*k, PINK_DEEP)
+    if mouth in MOUTHS:
+        # Talking: the mouth takes the shape of the sound being said (lipsync.py).
+        w, h = MOUTHS[mouth]
+        if h <= 1:
+            shop.coil('mouth', [P(-w/2, hy + 25, 42), P(0, hy + 26, 43), P(w/2, hy + 25, 42)], 2.6*k, MOUTH)
+        else:
+            shop.ball('mouth', P(0, hy + 25, 43), (w/2*k, 4*k, h/2*k), MOUTH, rough=.5)
+            if h >= 12: shop.ball('tongue', P(0, hy + 25 + h*.22, 45.5), (w*.3*k, 2*k, h*.16*k), BLUSH)
+            if mouth == 'G': shop.box('teeth', P(0, hy + 25 - h*.3, 46.5), (w*.7*k, 1.5*k, 3*k), EYE, 1*k)
+    elif unsure:
         shop.ball('mouth', P(3, hy + 29, 42), (6*k, 3*k, 7*k), MOUTH)
     elif happy:
         shop.coil('smile', [P(-15, hy + 23, 42), P(-8, hy + 31, 43), P(8, hy + 31, 43), P(15, hy + 23, 42)], 2.6*k, MOUTH)
@@ -295,6 +305,12 @@ def robot(shop, origin, k, t=0., glance=0., unsure=False, arms='rest', happy=Non
         shop.ball('shoulder', pts[0], (7.5*k, 7.5*k, 7.5*k), PINK)
         hands.append(Vector(pts[-1]))
     return hands
+
+
+# Mouth sizes (width, height in robot units) for each lip-sync shape: A closed, B slightly open, C open,
+# D wide open, E rounded, F puckered, G teeth on the lip, H tongue up.
+MOUTHS = {'A': (26, 1), 'B': (26, 9), 'C': (32, 14), 'D': (36, 20), 'E': (22, 17), 'F': (14, 13), 'G': (26, 9),
+          'H': (30, 13)}
 
 
 def layout_robot(shop, x, y, s, depth, **pose):
@@ -385,7 +401,7 @@ class Relief:
             x, y, s = op['x'], op['y'], op['s']
             back, front = self.seat((x - 82*s, y - 120*s, x + 82*s, y + 90*s), 92*s/S)
             layout_robot(self.shop, x, y, s, -back, t=op.get('t', 0), glance=op.get('glance', 0),
-                         unsure=op.get('unsure', False), arms=op.get('arms', 'rest'))
+                         unsure=op.get('unsure', False), arms=op.get('arms', 'rest'), mouth=op.get('mouth'))
 
 
 def fix_normals(o):

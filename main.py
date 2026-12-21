@@ -681,13 +681,22 @@ def tts(text,path,demo=False):
     def speak(m,waits):
         body={'model':m,'input':[{'type':'user_input','content':[{'type':'text','text':text,'annotations':[{'type':'speech_metadata','style':style}]}]}], 'response_format':{'type':'audio'}, 'generation_config':{'speech_config':[{'voice':voice}]}}
         return gemini_post('https://generativelanguage.googleapis.com/v1beta/interactions',body,waits)
-    result=with_backup('voice',model,backup,speak)
-    if result.get('status')!='completed': raise RuntimeError('Voice generation did not complete; no post.')
-    audio=[part for step in result.get('steps',[]) if step.get('type')=='model_output' for part in step.get('content',[]) if part.get('type')=='audio' and part.get('data')]
-    if len(audio)!=1: raise RuntimeError('Expected one complete voice track; no post.')
-    raw=base64.b64decode(audio[0]['data'],validate=True)
-    if not raw.startswith(b'RIFF'): raise RuntimeError('Expected complete WAV audio; no post.')
-    path.write_bytes(raw)
+    def gemini_voice():
+        result=with_backup('voice',model,backup,speak)
+        if result.get('status')!='completed': raise RuntimeError('Voice generation did not complete; no post.')
+        audio=[part for step in result.get('steps',[]) if step.get('type')=='model_output' for part in step.get('content',[]) if part.get('type')=='audio' and part.get('data')]
+        if len(audio)!=1: raise RuntimeError('Expected one complete voice track; no post.')
+        raw=base64.b64decode(audio[0]['data'],validate=True)
+        if not raw.startswith(b'RIFF'): raise RuntimeError('Expected complete WAV audio; no post.')
+        path.write_bytes(raw)
+    try:
+        gemini_voice()
+    except RuntimeError as e:
+        # The backup voice keeps the Reel on time when both Gemini voices stay busy or fail. The voice demo never
+        # uses it, because it exists to test the Gemini voice.
+        if demo or not kokoro_dir(): raise
+        print(f'The Gemini voice failed ({one_line(e,120)}), so the backup voice reads this Reel.')
+        kokoro_voice(text,path)
     # Start speaking in the very first frame, and keep pauses short: long silences are where people swipe away.
     trimmed=path.with_name('voice-trimmed.wav')
     run(['ffmpeg','-loglevel','error','-y','-i',path,'-af',
@@ -706,6 +715,32 @@ def tts(text,path,demo=False):
     run(['ffmpeg','-loglevel','error','-y','-i',trimmed,'-af',(f'atempo={tempo:.3f},' if tempo>1.0 else '')+'highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',normalized])
     trimmed.unlink()
     normalized.replace(path)
+
+KOKORO_FILES=('kokoro-v1.0.int8.onnx','voices-v1.0.bin')
+
+def kokoro_dir():
+    # The backup voice: Kokoro, free and offline (Apache 2.0), when the workflow installed it.
+    folder=Path(os.getenv('KOKORO_DIR','models/kokoro'))
+    if not all((folder/f).exists() for f in KOKORO_FILES): return None
+    try:
+        import kokoro_onnx,soundfile  # noqa: F401
+    except ImportError:
+        return None
+    return folder
+
+def kokoro_voice(text,path):
+    import numpy as np,soundfile
+    from kokoro_onnx import Kokoro
+    folder=kokoro_dir()
+    model=Kokoro(str(folder/KOKORO_FILES[0]),str(folder/KOKORO_FILES[1]))
+    name=os.getenv('KOKORO_VOICE','af_heart')
+    if not re.fullmatch(r'[a-z]{2}_[a-z]+',name): raise RuntimeError('Invalid KOKORO_VOICE')
+    speed=float(os.getenv('KOKORO_SPEED') or 1.02)
+    parts,rate=[],24000
+    for line in [x for x in text.split('\n\n') if x.strip()]:
+        samples,rate=model.create(line.strip(),voice=name,speed=speed,lang='en-gb' if name.startswith('b') else 'en-us')
+        parts+=[samples,np.zeros(int(rate*.12),dtype=samples.dtype)]
+    soundfile.write(str(path),np.concatenate(parts),rate,subtype='PCM_16')
 
 def duration(path):
     return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',str(path)],text=True).strip())
@@ -818,7 +853,11 @@ def kind_of(d):
     return 'lesson' if d.get('kind')=='lesson' else 'news'
 
 def record_of(d,video):
-    return {'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'kind':kind_of(d),'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[]),'visuals':scene_pictures(d)}
+    # The hook and length go with each record, so the weekly watch-time report can say how much of each Reel was watched.
+    hook=next((line.strip() for line in str(d.get('caption','')).splitlines() if line.strip()),'')[:110]
+    try: seconds=round(duration(video),1)
+    except Exception: seconds=None
+    return {'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'kind':kind_of(d),'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[]),'visuals':scene_pictures(d),'hook':hook,'seconds':seconds}
 
 def history_of(state):
     # Every Reel handed over or posted, oldest first. One that was both counts once.
@@ -995,6 +1034,13 @@ def main():
         return
     if '--record-prepared' in sys.argv:
         record_prepared(state)
+        return
+    if '--watch-report' in sys.argv:
+        # Read-only: Instagram's stats for the last two weeks of Reels, as a GitHub issue body.
+        import insights
+        title,body=insights.report(graph,require('IG_ACCESS_TOKEN'),state['published'],TODAY)
+        (OUT/'watch-title.txt').write_text(title); (OUT/'watch-report.md').write_text(body)
+        print(title)
         return
     if '--pick-music' in sys.argv:
         # Read-only: finds the trending song Instagram will add when the Reel is posted.

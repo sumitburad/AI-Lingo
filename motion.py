@@ -215,7 +215,7 @@ def open_book(o, opening=1, turn=0, old=False, hours=True):
 
 def robot(o, t, glance=0, unsure=False):
     if not STAGE['mascot']: return
-    if getattr(o.d, 'is3d', False): return o.d.robot(o.x, o.y, o.s, t, glance, unsure)
+    if getattr(o.d, 'is3d', False): return o.d.robot(o.x, o.y, o.s, t, glance, unsure, STAGE.get('mouth'))
     if o.clay:
         from clay_art import clay_robot
         return clay_robot(o, t, glance, unsure)
@@ -831,7 +831,7 @@ class Reel:
     """Every frame of one Reel, kept apart from the encoder so single frames and the cover can be checked."""
 
     def __init__(self,script,audio,seconds,demo=False,hindi=False,look=None):
-        scenes=self.scenes=script['scenes'];self.script=script;self.demo=demo;self.hindi=hindi;self.seconds=seconds
+        scenes=self.scenes=script['scenes'];self.script=script;self.demo=demo;self.hindi=hindi;self.seconds=seconds;self.audio=audio
         # When each word is said, for the word-by-word captions; scenes then cut in the pause between two scenes' words.
         self.words,self.timing=word_times(audio,scenes,seconds)
         cuts=scene_cuts(self.words,scenes,seconds) if self.timing=='aligned' else None
@@ -952,12 +952,19 @@ class Reel:
                 base,ink,_,_=self.look.palette(i)
                 scenes.append({'set':'stage','wall':base,'ink':ink,'pattern':self.look.pattern,'index':i,'seed':24+i,
                                'centre':[(333,673),(250,655),(373,680),(385,665),(336,654)][i%5]})
-        def add(i,u):
+        # The robot talks: its mouth follows the voice, shape by shape (lipsync.py).
+        from lipsync import cues,shape_at
+        mouths=[] if self.demo else cues(self.audio,' '.join(sc['narration'] for sc in self.scenes))
+        def add(i,u,ts=None):
             if (i,u) in keys: return
             ops=[]
             if not self.demo:
                 rec=Recorder()
-                self.draw(rec,i,u)
+                STAGE['mouth']=shape_at(mouths,ts) if ts is not None else None
+                try:
+                    self.draw(rec,i,u)
+                finally:
+                    STAGE['mouth']=None
                 rec.flush()
                 ops=rec.ops
             keys[(i,u)]=f'p{len(frames):04d}'
@@ -965,7 +972,7 @@ class Reel:
         for frame in range(math.ceil(self.seconds*FPS)):
             ts=frame/FPS
             i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
-            add(i,self.moment(i,ts))
+            add(i,self.moment(i,ts),ts)
         add(0,.8)  # The cover.
         plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
         if not self.demo and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
