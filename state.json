@@ -406,7 +406,30 @@
       "media_id": "18127797623580365"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17937795165423983",
+    "record": {
+      "video_sha256": "c6a422de9977f8370737cdd608c4939786a246f2071db30a1ee9ce9841120d0d",
+      "date": "2026-12-21",
+      "kind": "lesson",
+      "topic": "Data Augmentation",
+      "term": "Data Augmentation",
+      "sources": [],
+      "visuals": [
+        "chop",
+        "spice",
+        "shelf",
+        "tree"
+      ],
+      "music": {
+        "audio_id": "1283788913238327",
+        "title": "Inceptum (Instrumental)",
+        "artist": "Tony Dark Eyes"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-21-1797859806",
+    "cover_id": "tech-reels/2026-12-21-1797859806-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
