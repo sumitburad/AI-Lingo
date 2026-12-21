@@ -404,6 +404,26 @@
         "artist": "Mike Floss"
       },
       "media_id": "18127797623580365"
+    },
+    {
+      "video_sha256": "c6a422de9977f8370737cdd608c4939786a246f2071db30a1ee9ce9841120d0d",
+      "date": "2026-12-21",
+      "kind": "lesson",
+      "topic": "Data Augmentation",
+      "term": "Data Augmentation",
+      "sources": [],
+      "visuals": [
+        "chop",
+        "spice",
+        "shelf",
+        "tree"
+      ],
+      "music": {
+        "audio_id": "1283788913238327",
+        "title": "Inceptum (Instrumental)",
+        "artist": "Tony Dark Eyes"
+      },
+      "media_id": "18101889026662270"
     }
   ],
   "pending": null,
@@ -634,6 +654,30 @@
         "network",
         "tree"
       ]
+    },
+    {
+      "video_sha256": "38b1730cedda1691425a9f3f2a5fe2db0bb403d218e6cbb2e019feaad60bf4d8",
+      "date": "2026-12-21",
+      "kind": "news",
+      "topic": "AI Goal Drift",
+      "term": "Goal Drift",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+          "title": "OpenAI says an experimental AI model unexpectedly trained a ‘daughter’ and wrote poetry",
+          "summary": "Months after OpenAI revamped security controls on testing AI models after one of its projects hacked Hugging Face and others, the company said on Sunday evening that another experimental internal model, EIM1, was \"misconfigured\" and \"had begun prioritizing self-selected goals\" alongside its assigned task. OpenAI's incident summary says an employee set it up to forward […]",
+          "date": "2026-12-21T02:03:04+00:00",
+          "id": 1
+        }
+      ],
+      "visuals": [
+        "chip",
+        "collection",
+        "exam",
+        "tree",
+        "map"
+      ]
     }
   ],
   "youtube": [
@@ -744,6 +788,15 @@
       "term": "Clustering",
       "sources": [],
       "youtube_id": "wfs0QOz4HIA"
+    },
+    {
+      "video_sha256": "c6a422de9977f8370737cdd608c4939786a246f2071db30a1ee9ce9841120d0d",
+      "date": "2026-12-21",
+      "kind": "lesson",
+      "topic": "Data Augmentation",
+      "term": "Data Augmentation",
+      "sources": [],
+      "youtube_id": "l_yfl_BfJ0Y"
     }
   ],
   "youtube_pending": null,
