@@ -857,7 +857,25 @@
       "youtube_id": "l_yfl_BfJ0Y"
     }
   ],
-  "youtube_pending": null,
+  "youtube_pending": {
+    "video_sha256": "bd0c6ff5c8cadea187dd02fae5828d25314a1bb433c32b6e59fa511a145c4f3e",
+    "date": "2026-12-22",
+    "kind": "news",
+    "topic": "Privacy-focused AI Translation",
+    "term": "Data Retention",
+    "sources": [
+      {
+        "source": "TechCrunch AI",
+        "url": "https://techcrunch.com/2026/12/21/proton-takes-on-google-translate-with-a-privacy-focused-translation-service/",
+        "title": "Proton takes on Google Translate with a privacy-focused translation service",
+        "summary": "The AI-powered service translates text, images, and documents across 75 languages without retaining users' content or using it to train AI models.",
+        "date": "2026-12-21T17:42:29+00:00",
+        "id": 20
+      }
+    ],
+    "hook": "Want safe AI text translation?",
+    "seconds": null
+  },
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
