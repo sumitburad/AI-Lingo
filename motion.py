@@ -979,7 +979,7 @@ class Reel:
         elif self.interop: interop_art(d,i,u)
         else: self.art(d,i,u)
         if self.learner and i==0:
-            learner(Ink(d,112,728,1.42),u*4)
+            learner(Ink(d,132,728,1.42),u*4)
 
     def scene_art(self,img,i,u):
         if self.demo and not self.clay: return demo_art(img,i,u)
