@@ -55,8 +55,14 @@ def report(graph, token, published, today, days=14):
         for p in reels:
             stats = {name: metric(graph, token, p['media_id'], name) for name in METRICS}
             rows.append((p, stats, hook_of(graph, token, p['media_id'], p)))
-    except PermissionError:
-        return title, PERMISSION_HELP
+    except PermissionError as e:
+        code = re.search(r'code (\w+)', str(e))
+        code = code.group(1) if code else '?'
+        reason = ('the token itself was refused (Meta code 190): it may be pasted incompletely, expired, or made for '
+                  'another account' if code == '190' else f'Meta refused the stats request (code {code}), which means '
+                  'the token does not carry the insights permission')
+        print('Instagram refused the stats: Meta code', code)
+        return title, f'Why: {reason}.\n\n' + PERMISSION_HELP
     def seconds(stats):
         ms = stats['ig_reels_avg_watch_time']
         return ms/1000 if isinstance(ms, (int, float)) else None
