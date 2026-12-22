@@ -252,25 +252,30 @@ def headline_layer(text, key, accent):
     keys={k for k in (norm_word(x) for x in str(key or '').split()) if k}
     if not keys and words: keys={norm_word(max(words,key=len))}
     room=640
+    def length(row):
+        # The highlighted word's block needs room on both sides.
+        return f.getlength(' '.join(row))+sum(36 for w in row if norm_word(w) in keys)
     for size in range(138,60,-4):
         f=face('headline',size); space=f.getlength(' ')
         rows,row=[],[]
         for w in words:
-            if row and f.getlength(' '.join(row+[w]))>room: rows.append(row); row=[]
+            if row and length(row+[w])>room: rows.append(row); row=[]
             row.append(w)
         if row: rows.append(row)
-        if len(rows)<=3 and all(f.getlength(' '.join(r))<=room for r in rows): break
+        if len(rows)<=3 and all(length(r)<=room for r in rows): break
     im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im)
     gap=size*.16; total=len(rows)*size+(len(rows)-1)*gap
     top=470-total/2
     for n,row in enumerate(rows):
-        width=f.getlength(' '.join(row)); x=W/2-width/2; y=top+n*(size+gap)
+        width=length(row); x=W/2-width/2; y=top+n*(size+gap)
         for w in row:
             wl=f.getlength(w)
             if norm_word(w) in keys:
+                x+=18
                 d.rounded_rectangle((x-12,y-8,x+wl+12,y+size*1.06),radius=14,fill=INK)
                 d.rounded_rectangle((x-16,y-12,x+wl+8,y+size*1.02),radius=14,fill=accent)
                 d.text((x-4,y-2),w,font=f,fill=INK)
+                x+=18
             else:
                 d.text((x,y),w,font=f,fill=PAPER,stroke_width=max(5,size//16),stroke_fill=INK)
             x+=wl+space
@@ -966,7 +971,8 @@ class Reel:
     def draw(self,d,i,u):
         # One scene's picture at moment u, on any canvas: flat, clay, or the recorder that hands it to 3D.
         STAGE['look']=self.look
-        STAGE['mascot']=self.demo or self.interop or i in (0,len(self.scenes)-1)
+        # With the learner, the opening belongs to the learner's question and the robot answers at the end.
+        STAGE['mascot']=self.demo or self.interop or i==len(self.scenes)-1 or (i==0 and not self.learner)
         if self.demo:
             from clay_art import library_art
             library_art(d,i,u)

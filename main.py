@@ -608,6 +608,7 @@ def finish_lesson(d,history=()):
     if extras.hinglish(): to_hinglish(d)
     for s in d['scenes']: print('  ',one_line(s['narration'],260))
     d['caption']=lesson_caption(d)
+    if extras.chosen() or extras.hinglish(): print('Caption:\n'+d['caption'])
     return d
 
 def comment_question(d):
