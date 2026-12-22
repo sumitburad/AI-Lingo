@@ -82,6 +82,9 @@ class Recorder:
     def robot(self, x, y, s, t=0., glance=0., unsure=False, mouth=None):
         self.add({'op': 'robot', 'x': x, 'y': y, 's': s, 't': t, 'glance': glance, 'unsure': unsure, 'mouth': mouth})
 
+    def learner(self, x, y, s, t=0., asking=True, mouth=None):
+        self.add({'op': 'learner', 'x': x, 'y': y, 's': s, 't': t, 'asking': asking, 'mouth': mouth})
+
     def shadow(self, *a, **k):
         pass  # Real shadows fall in 3D.
 

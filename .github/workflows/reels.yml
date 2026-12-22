@@ -39,6 +39,15 @@ on:
         description: Post as a trial Reel (shown to non-followers first, then to followers if it does well)
         type: boolean
         default: false
+      extras:
+        description: 'Optional, for a lesson - try any of headline, pictures, learner, comment, or all (the REEL_EXTRAS variable sets a default)'
+        type: string
+        default: ''
+      voice_language:
+        description: 'Narration language for a lesson: default (English, or the REEL_VOICE_LANGUAGE variable), english or hinglish'
+        type: choice
+        options: [default, english, hinglish]
+        default: default
 permissions:
   contents: read
 env:
@@ -78,6 +87,10 @@ jobs:
       REEL_STYLE: ${{ (inputs.reel_style && inputs.reel_style != 'default') && inputs.reel_style || vars.REEL_STYLE || '3d' }}
       # Free CC0 props from Poly Haven at the sides of the 3D set; the variable REEL_3D_PROPS=off leaves them out.
       REEL_3D_PROPS: ${{ vars.REEL_3D_PROPS || 'on' }}
+      # Changes tried from the 22 Dec reference Reels (extras.py); all off unless a run or a variable asks for them.
+      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || '' }}
+      REEL_VOICE_LANGUAGE: ${{ (inputs.voice_language && inputs.voice_language != 'default') && inputs.voice_language || vars.REEL_VOICE_LANGUAGE || 'english' }}
+      LEARNER_VOICE: ${{ vars.LEARNER_VOICE || 'Puck' }}
     steps:
       - uses: actions/checkout@v4
       # Blender's Python module, which renders the 3D look, is built for Python 3.13; the rest runs on 3.12.

@@ -313,6 +313,57 @@ MOUTHS = {'A': (26, 1), 'B': (26, 9), 'C': (32, 14), 'D': (36, 20), 'E': (22, 17
           'H': (30, 13)}
 
 
+# The learner (extras.py): a small clay student in a mustard tee who asks the opening question.
+SKIN, HAIR, TEE, JEANS, SHOE = '#d6a07a', '#2b201c', '#f0b43c', '#3d5a80', '#f4f0e6'
+
+
+def learner(shop, origin, k, t=0., asking=True, mouth=None):
+    """The learner with its neck at world point `origin`; `k` world units per learner unit. About 145 units tall."""
+    ox, oy, oz = origin
+    oy -= 33*k  # The learner is 66 units deep.
+    def P(lx, ly, ld=0.): return (ox + lx*k, oy - ld*k, oz - ly*k)
+    bob = 2*math.sin(2*math.pi*t)
+    for side in (-1, 1):
+        shop.coil('leg', [P(side*10, 44), P(side*11, 74)], 7*k, JEANS)
+        shop.ball('shoe', P(side*12, 80, 6), (11*k, 8*k, 7*k), SHOE)
+    shop.box('tee', P(0, 22), (54*k, 40*k, 50*k), TEE, 16*k)
+    hy = -24 - bob
+    shop.ball('neck', P(0, 0, 2), (8*k, 8*k, 6*k), SKIN)
+    shop.ball('head', P(0, hy), (31*k, 30*k, 33*k), SKIN)
+    shop.ball('hair', P(0, hy - 9, -6), (34*k, 31*k, 30*k), HAIR)
+    shop.ball('hair top', P(2, hy - 26, 4), (26*k, 12*k, 24*k), HAIR)
+    shop.coil('fringe', [P(-25, hy - 12, 20), P(-8, hy - 21, 25), P(10, hy - 19, 25), P(26, hy - 10, 19)], 6*k, HAIR)
+    for side in (-1, 1):
+        shop.ball('ear', P(side*31, hy + 2), (5*k, 5*k, 7*k), SKIN)
+        ex, ey = side*11, hy + 1
+        shop.ball('eye', P(ex, ey, 28), (6.5*k, 3*k, 7.5*k), EYE, rough=.45)
+        shop.ball('pupil', P(ex + 1.5, ey + 1, 31), (3.4*k, 2*k, 3.8*k), PUPIL, rough=.25, gloss=.6)
+        shop.ball('shine', P(ex + .4, ey, 33), (1.2*k, .8*k, 1.2*k), '#ffffff', rough=.2)
+        # Curious brows, raised while asking.
+        lift = 4 if asking else 0
+        shop.coil('brow', [P(side*5, hy - 9 - lift, 30), P(side*11, hy - 11 - lift, 30.5), P(side*17, hy - 9 - lift, 29)],
+                  1.8*k, HAIR)
+        shop.ball('blush', P(side*19, hy + 9, 27), (5*k, 2*k, 3.5*k), BLUSH)
+    if mouth in MOUTHS:
+        w, h = (v*.55 for v in MOUTHS[mouth])
+        if h <= 1:
+            shop.coil('mouth', [P(-w/2, hy + 14, 30), P(0, hy + 15, 30.5), P(w/2, hy + 14, 30)], 1.6*k, MOUTH)
+        else:
+            shop.ball('mouth', P(0, hy + 14, 30), (w/2*k, 2.5*k, h/2*k), MOUTH, rough=.5)
+    else:
+        shop.coil('smile', [P(-8, hy + 12, 30), P(-4, hy + 16, 30.5), P(4, hy + 16, 30.5), P(8, hy + 12, 30)], 1.6*k, MOUTH)
+    # One hand up while asking; both down, with a thumbs-up wave, at the end.
+    arms = ([(-26, 8), (-34, 26), (-32, 42)], [(26, 8), (40, -8), (44, -32 - 2*math.sin(4*math.pi*t))]) if asking else \
+           ([(-26, 8), (-34, 26), (-32, 42)], [(26, 8), (38, 20), (40, 2)])
+    for side, path in enumerate(arms):
+        reach = (0, 6, 12) if side == 0 else (0, 14, 22)
+        pts = [P(px, py, d) for (px, py), d in zip(path, reach)]
+        shop.coil('sleeve', pts[:2], 7*k, TEE, caps=False)
+        shop.coil('arm', pts[1:], 5.5*k, SKIN, caps=False)
+        shop.ball('shoulder', pts[0], (7*k, 7*k, 7*k), TEE)
+        shop.ball('hand', pts[-1], (7.5*k, 7.5*k, 7.5*k), SKIN)
+
+
 def layout_robot(shop, x, y, s, depth, **pose):
     """The robot where the flat layout drew it: neck at pixel (x, y), `s` pixels per robot unit."""
     return robot(shop, world(x, y, depth), s/S, **pose)
@@ -402,6 +453,11 @@ class Relief:
             back, front = self.seat((x - 82*s, y - 120*s, x + 82*s, y + 90*s), 92*s/S)
             layout_robot(self.shop, x, y, s, -back, t=op.get('t', 0), glance=op.get('glance', 0),
                          unsure=op.get('unsure', False), arms=op.get('arms', 'rest'), mouth=op.get('mouth'))
+        elif kind == 'learner':
+            x, y, s = op['x'], op['y'], op['s']
+            back, front = self.seat((x - 50*s, y - 70*s, x + 50*s, y + 86*s), 66*s/S)
+            learner(self.shop, world(x, y, -back), s/S, t=op.get('t', 0), asking=op.get('asking', True),
+                    mouth=op.get('mouth'))
 
 
 def fix_normals(o):

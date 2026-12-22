@@ -237,6 +237,56 @@ def robot(o, t, glance=0, unsure=False):
     for x in (15,24,33): o.oval(x,40,2,2,INK,w=0)
 
 
+def learner(o, t, asking=True):
+    # A small clay learner beside the robot (extras.py): asks the opening question, then nods along at the end.
+    if getattr(o.d, 'is3d', False):
+        return o.d.learner(o.x, o.y, o.s, t, asking, STAGE.get('learner_mouth'))
+    from lesson_art import person
+    person(o.at(0, -26), t/4, seed=3, glance=1)
+
+
+def headline_layer(text, key, accent):
+    # The hook in huge letters over the first two seconds, with its key word on a coloured block, like the hooks
+    # people stop scrolling for. White letters with a thick dark edge read on any set.
+    words=text.upper().split()
+    keys={k for k in (norm_word(x) for x in str(key or '').split()) if k}
+    if not keys and words: keys={norm_word(max(words,key=len))}
+    room=640
+    for size in range(138,60,-4):
+        f=face('headline',size); space=f.getlength(' ')
+        rows,row=[],[]
+        for w in words:
+            if row and f.getlength(' '.join(row+[w]))>room: rows.append(row); row=[]
+            row.append(w)
+        if row: rows.append(row)
+        if len(rows)<=3 and all(f.getlength(' '.join(r))<=room for r in rows): break
+    im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im)
+    gap=size*.16; total=len(rows)*size+(len(rows)-1)*gap
+    top=470-total/2
+    for n,row in enumerate(rows):
+        width=f.getlength(' '.join(row)); x=W/2-width/2; y=top+n*(size+gap)
+        for w in row:
+            wl=f.getlength(w)
+            if norm_word(w) in keys:
+                d.rounded_rectangle((x-12,y-8,x+wl+12,y+size*1.06),radius=14,fill=INK)
+                d.rounded_rectangle((x-16,y-12,x+wl+8,y+size*1.02),radius=14,fill=accent)
+                d.text((x-4,y-2),w,font=f,fill=INK)
+            else:
+                d.text((x,y),w,font=f,fill=PAPER,stroke_width=max(5,size//16),stroke_fill=INK)
+            x+=wl+space
+    return im
+
+
+def norm_word(w):
+    return re.sub(r'[^a-z0-9]','',str(w).lower())
+
+
+def faded(layer, alpha):
+    if alpha>=1: return layer
+    out=layer.copy(); out.putalpha(layer.getchannel('A').point(lambda a:round(a*max(0.,alpha))))
+    return out
+
+
 def lens(o):
     o.line([(34,37),(78,85)],INK,23); o.line([(36,39),(75,80)],ORANGE,13)
     o.oval(0,0,60,60,None,INK,12);o.oval(0,0,53,53,None,'#fff7db',5)
@@ -827,6 +877,9 @@ def scene_times(audio, seconds, scenes):
     return timeline+[seconds]
 
 
+HEADLINE_END=2.3  # Seconds the big hook headline stays up.
+
+
 class Reel:
     """Every frame of one Reel, kept apart from the encoder so single frames and the cover can be checked."""
 
@@ -845,6 +898,16 @@ class Reel:
             family,caption_face=subprocess.check_output(['fc-match','-f','%{family}\n%{file}','Noto Sans Devanagari'],text=True).splitlines()
             if 'Noto Sans Devanagari' not in family: raise RuntimeError('Install Noto Sans Devanagari for Hindi captions')
         self.lesson=lesson=script.get('kind')=='lesson'
+        import extras
+        self.headline=None
+        self.learner=lesson and extras.on('learner')
+        self.hinglish=extras.hinglish()
+        # Scenes that change picture halfway (lesson_art.lesson_scene), and when.
+        self.swaps=[]
+        if lesson and extras.on('pictures'):
+            from lesson_art import second_picture
+            self.swaps=[self.timeline[i]+.5*(self.timeline[i+1]-self.timeline[i])
+                        for i in range(1,len(scenes)-1) if second_picture(script,i)]
         self.interop=not lesson and script.get('term','').strip().lower()=='interoperability' and 'cable' in scenes[2]['narration'].lower()
         self.look=STAGE['look']=look or choose_look(script)
         self.brand=os.getenv('BRAND_NAME','AI LINGO')
@@ -884,6 +947,9 @@ class Reel:
                 self.backs=[library(i) for i in range(len(scenes))]
             else:
                 self.backs=[background(i,self.look,self.clay) for i in range(len(scenes))]
+        if lesson and extras.on('headline'):
+            first=scenes[0]
+            self.headline=headline_layer(first['heading'],first.get('punch'),'#ffd23f')
         # Two-line headings leave a lesson's taller pictures clear.
         self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i],self.clay)
                      for i,h in enumerate(self.headings)]
@@ -906,6 +972,8 @@ class Reel:
             library_art(d,i,u)
         elif self.interop: interop_art(d,i,u)
         else: self.art(d,i,u)
+        if self.learner and i==0:
+            learner(Ink(d,112,728,1.42),u*4)
 
     def scene_art(self,img,i,u):
         if self.demo and not self.clay: return demo_art(img,i,u)
@@ -954,17 +1022,22 @@ class Reel:
                                'centre':[(333,673),(250,655),(373,680),(385,665),(336,654)][i%5]})
         # The robot talks: its mouth follows the voice, shape by shape (lipsync.py).
         from lipsync import cues,shape_at
-        mouths=[] if self.demo else cues(self.audio,' '.join(sc['narration'] for sc in self.scenes))
+        # Hinglish isn't English, so Rhubarb listens without the text then.
+        mouths=[] if self.demo else cues(self.audio,None if self.hinglish else ' '.join(sc['narration'] for sc in self.scenes))
         def add(i,u,ts=None):
             if (i,u) in keys: return
             ops=[]
             if not self.demo:
                 rec=Recorder()
-                STAGE['mouth']=shape_at(mouths,ts) if ts is not None else None
+                shape=shape_at(mouths,ts) if ts is not None else None
+                # The learner asks the opening question; the robot says the rest.
+                asking=self.learner and i==0
+                STAGE['mouth']=None if asking else shape
+                STAGE['learner_mouth']=shape if asking else None
                 try:
                     self.draw(rec,i,u)
                 finally:
-                    STAGE['mouth']=None
+                    STAGE['mouth']=STAGE['learner_mouth']=None
                 rec.flush()
                 ops=rec.ops
             keys[(i,u)]=f'p{len(frames):04d}'
@@ -1009,10 +1082,22 @@ class Reel:
         if i: z+=.11*(1-smooth(since/.3))
         for beat in self.beats:
             if 0<=ts-beat<.16: z+=.035*(1-(ts-beat)/.16)
+        for swap in self.swaps:
+            if 0<=ts-swap<.3: z+=.08*(1-smooth((ts-swap)/.3))
         img=zoom(img,z)
         d=ImageDraw.Draw(img)
         title=self.titles[i]
-        img.paste(title,(0,0),title)
+        if self.headline is not None and i==0 and ts<HEADLINE_END:
+            # The big hook over the first two seconds, then the usual heading fades in.
+            out=ramp(ts,HEADLINE_END-.35,HEADLINE_END)
+            big=self.headline
+            if ts<.18:
+                big=zoom(big,1.06-.06*smooth(ts/.18),W/2,470)
+            if out>0: img.paste(faded(title,out),(0,0),faded(title,out))
+            big=faded(big,1-out)
+            img.paste(big,(0,0),big)
+        else:
+            img.paste(title,(0,0),title)
         if not self.hindi: img.paste(self.shade,(0,H-self.shade.height),self.shade)
         if i in self.notes and u>.05:
             note=self.notes[i]
@@ -1033,6 +1118,10 @@ class Reel:
             # A quick flash on each cut.
             img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.42*(1-since/.12))
             d=ImageDraw.Draw(img)
+        for swap in self.swaps:
+            if 0<=ts-swap<.1:
+                img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.3*(1-(ts-swap)/.1))
+                d=ImageDraw.Draw(img)
         # How much is left: a thin bar along the top, so viewers can see it's short.
         accent=self.look.palette(i)[3]
         d.rectangle((0,0,W,7),fill=INK)
@@ -1041,7 +1130,7 @@ class Reel:
 
     def effects(self):
         # A whoosh into each cut and a pop on each scene's key word, unless it lands right on a cut.
-        events=[(max(0.,c-.17),'whoosh') for c in self.timeline[1:-1]]
+        events=[(max(0.,c-.17),'whoosh') for c in self.timeline[1:-1]]+[(max(0.,c-.12),'whoosh') for c in self.swaps]
         for beat in self.beats:
             if all(abs(beat-c)>.35 for c in self.timeline[1:-1]): events.append((max(0.,beat-.02),'pop'))
         return sorted(events)
@@ -1053,8 +1142,8 @@ class Reel:
         else:
             img=self.backs[0].copy()
             self.scene_art(img,0,.8)
-        title=self.titles[0]
-        img.paste(title,(0,40),title)
+        title=self.titles[0] if self.headline is None else self.headline
+        img.paste(title,(0,40 if self.headline is None else 0),title)
         d=ImageDraw.Draw(img)
         label=('WORD OF THE DAY' if self.lesson else 'TODAY IN AI')
         f=face('mono',24);width=f.getlength(label)
