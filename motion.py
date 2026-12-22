@@ -250,7 +250,8 @@ def headline_layer(text, key, accent):
     # people stop scrolling for. White letters with a thick dark edge read on any set.
     words=text.upper().split()
     keys={k for k in (norm_word(x) for x in str(key or '').split()) if k}
-    if not keys and words: keys={norm_word(max(words,key=len))}
+    # The scene's key word when the headline has it, otherwise its longest word.
+    if words and not keys&{norm_word(w) for w in words}: keys={norm_word(max(words,key=len))}
     room=640
     def length(row):
         # The highlighted word's block needs room on both sides.
