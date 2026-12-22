@@ -89,7 +89,7 @@ PERMISSION_HELP = '''Instagram didn't share the stats, because the access token 
 
 To switch them on, in the Meta app that posts the Reels:
 1. Open **Instagram API → API setup with Unified login** and edit the publishing configuration.
-2. Add the permissions **instagram_manage_insights** and **pages_read_engagement** next to the ones already there.
+2. Use its edit option to add the optional permission **instagram_manage_insights** next to the ones already there. (pages_read_engagement is not offered there and is not needed.)
 3. Under **Generate access tokens**, press **Generate token** beside @aintechsimplified and accept the new permissions.
 4. In GitHub, replace the secret **IG_ACCESS_TOKEN** with the new token.
 5. Run **Weekly watch-time report** from the Actions tab to check it works.
