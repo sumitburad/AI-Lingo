@@ -456,11 +456,8 @@
         "artist": "Adam Griffith"
       },
       "media_id": "17918435700564843"
-    }
-  ],
-  "pending": {
-    "container": "17938057491423983",
-    "record": {
+    },
+    {
       "video_sha256": "cdc8b46f8253fe40c44c9e630a5e2265e5b341d8b0fd4d981802a138590bad56",
       "date": "2026-12-23",
       "kind": "news",
@@ -489,11 +486,11 @@
         "audio_id": "723032787546972",
         "title": "Don't Let Me Go (Instrumental)",
         "artist": "half.cool"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-23-1797996606",
-    "cover_id": "tech-reels/2026-12-23-1797996606-cover"
-  },
+      },
+      "media_id": "17916325170581318"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
