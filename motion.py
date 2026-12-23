@@ -614,7 +614,7 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False):
         d.text((656,94),tag,font=f,anchor='rm',fill=fg)
     layout=look.layout
     centred=layout in ('centred','card')
-    if layout not in ('sticker','card') and bright(base):
+    if layout not in ('sticker','card') and bright(base) and STAGE.get('labels'):
         # On a light wall, plain letters wash out (Antitrust, Data Retention and Clustering in Dec): each line gets its
         # own dark label instead.
         layout,centred='sticker',False
@@ -918,6 +918,8 @@ class Reel:
         self.learner=lesson and extras.on('learner')
         self.hinglish=extras.hinglish()
         self.soft=lesson and extras.on('teach')
+        # Dark labels for headings on light walls come with the lesson changes; news headings stay as they were.
+        STAGE['labels']=lesson and bool(extras.chosen())
         # Scenes that change picture halfway (lesson_art.lesson_scene), and when.
         self.swaps=[]
         if lesson and extras.on('pictures'):

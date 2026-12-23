@@ -87,8 +87,9 @@ jobs:
       REEL_STYLE: ${{ (inputs.reel_style && inputs.reel_style != 'default') && inputs.reel_style || vars.REEL_STYLE || '3d' }}
       # Free CC0 props from Poly Haven at the sides of the 3D set; the variable REEL_3D_PROPS=off leaves them out.
       REEL_3D_PROPS: ${{ vars.REEL_3D_PROPS || 'on' }}
-      # Changes tried from the 22 Dec reference Reels (extras.py); all off unless a run or a variable asks for them.
-      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || '' }}
+      # Changes from the 22 Dec reference Reels and Sumit's 23 Dec notes (extras.py).
+      # Sumit said yes on 23 Dec: lessons use all of them (English). News Reels stay as they were.
+      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || (inputs.reel_type == 'lesson' && 'all' || '') }}
       REEL_VOICE_LANGUAGE: ${{ (inputs.voice_language && inputs.voice_language != 'default') && inputs.voice_language || vars.REEL_VOICE_LANGUAGE || 'english' }}
       LEARNER_VOICE: ${{ vars.LEARNER_VOICE || 'Puck' }}
     steps:
