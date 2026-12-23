@@ -892,6 +892,7 @@ def scene_times(audio, seconds, scenes):
 
 
 HEADLINE_END=2.3  # Seconds the big hook headline stays up.
+FADE=.45  # Seconds of each soft fade between pictures.
 
 
 class Reel:
@@ -916,6 +917,7 @@ class Reel:
         self.headline=None
         self.learner=lesson and extras.on('learner')
         self.hinglish=extras.hinglish()
+        self.soft=lesson and extras.on('teach')
         # Scenes that change picture halfway (lesson_art.lesson_scene), and when.
         self.swaps=[]
         if lesson and extras.on('pictures'):
@@ -1092,18 +1094,38 @@ class Reel:
         start=self.timeline[i]
         u=clamp((ts-start)/(self.timeline[i+1]-start))
         img=self.pose(i,ts)
-        # The camera keeps moving: a steady push into every scene, a punch-in on each cut and a nudge on each key word.
-        # In 3D the camera itself pushes in and drifts, so only the punches and nudges are added here.
         since=ts-start
+        fade=None
+        if self.soft:
+            # Soft fades (Sumit's 23 Dec note: the cuts weren't smooth): the last picture dissolves into the next one,
+            # at each new scene and at each halfway picture change.
+            for at,before in [(start,i-1)]*(i>0)+[(w,i) for w in self.swaps if self.timeline[i]<w<self.timeline[i+1]]:
+                if 0<=ts-at<FADE:
+                    fade=smooth((ts-at)/FADE)
+                    try:
+                        last=(math.ceil(at*FPS)-1)/FPS
+                        img=Image.blend(self.pose(before,last),self.pose(i,ts),fade)
+                    except KeyError:
+                        fade=None
+                    break
+        # The camera keeps moving: a steady push into every scene, a punch-in on each cut and a nudge on each key word.
+        # In 3D the camera itself pushes in and drifts, so only the punches and nudges are added here. Soft fades
+        # leave out the punches and nudges.
         z=1+(0 if self.style=='3d' else .07*smooth(u))
-        if i: z+=.11*(1-smooth(since/.3))
-        for beat in self.beats:
-            if 0<=ts-beat<.16: z+=.035*(1-(ts-beat)/.16)
-        for swap in self.swaps:
-            if 0<=ts-swap<.3: z+=.08*(1-smooth((ts-swap)/.3))
+        if not self.soft:
+            if i: z+=.11*(1-smooth(since/.3))
+            for beat in self.beats:
+                if 0<=ts-beat<.16: z+=.035*(1-(ts-beat)/.16)
+            for swap in self.swaps:
+                if 0<=ts-swap<.3: z+=.08*(1-smooth((ts-swap)/.3))
         img=zoom(img,z)
         d=ImageDraw.Draw(img)
         title=self.titles[i]
+        if self.soft and i and since<FADE:
+            # The old heading fades out as the new one fades in.
+            # Old heading out over the first half, new one in over the second, so the two never overlap.
+            old=faded(self.titles[i-1],1-ramp(since,0,FADE/2)); img.paste(old,(0,0),old)
+            title=faded(title,ramp(since,FADE/2,FADE))
         if self.headline is not None and i==0 and ts<HEADLINE_END:
             # The big hook over the first two seconds, then the usual heading fades in.
             out=ramp(ts,HEADLINE_END-.35,HEADLINE_END)
@@ -1131,11 +1153,11 @@ class Reel:
             if shown:
                 cap,at=shown
                 img.paste(cap,at,cap)
-        if i and since<.12:
+        if i and since<.12 and not self.soft:
             # A quick flash on each cut.
             img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.42*(1-since/.12))
             d=ImageDraw.Draw(img)
-        for swap in self.swaps:
+        for swap in self.swaps*(not self.soft):
             if 0<=ts-swap<.1:
                 img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.3*(1-(ts-swap)/.1))
                 d=ImageDraw.Draw(img)
@@ -1147,6 +1169,7 @@ class Reel:
 
     def effects(self):
         # A whoosh into each cut and a pop on each scene's key word, unless it lands right on a cut.
+        if self.soft: return []  # Soft fades come without the whooshes and pops.
         events=[(max(0.,c-.17),'whoosh') for c in self.timeline[1:-1]]+[(max(0.,c-.12),'whoosh') for c in self.swaps]
         for beat in self.beats:
             if all(abs(beat-c)>.35 for c in self.timeline[1:-1]): events.append((max(0.,beat-.02),'pop'))

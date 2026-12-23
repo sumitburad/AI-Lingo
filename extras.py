@@ -5,12 +5,14 @@ Each one is off unless REEL_EXTRAS names it, so the daily Reels stay as they are
   pictures  scenes 2 to 4 change picture halfway, so something new shows every two or three seconds
   learner   a small clay learner asks the opening question in their own voice, and the robot answers
   comment   the caption ends with the lesson's number in the series and one question to answer in the comments
-REEL_EXTRAS=all turns on all four. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
+  teach     Sumit's 23 Dec notes: lessons open on "What is <word>?", run about 30 to 40 seconds at a calmer pace,
+            fade softly between pictures instead of cutting with a flash, and end on a save or comment prompt
+REEL_EXTRAS=all turns on all five. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
 with the on-screen headings and cards still in English."""
 
 import os
 
-NAMES = ('headline', 'pictures', 'learner', 'comment')
+NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach')
 
 
 def chosen():
@@ -21,6 +23,11 @@ def chosen():
 
 def on(name):
     return name in chosen()
+
+
+def teaching(d=None):
+    # The teach extra applies to lessons only.
+    return on('teach') and (d is None or d.get('kind') == 'lesson')
 
 
 def hinglish():
