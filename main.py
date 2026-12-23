@@ -650,6 +650,10 @@ def finish_lesson(d,history=()):
     if extras.on('comment'):
         d['series_number']=sum(1 for p in history if kind_of(p)=='lesson')+1
         d['comment_question']=comment_question(d)
+    if extras.teaching(d):
+        # The closing invitation Sumit asked for, said in the voice, when the script left it out.
+        last=d['scenes'][-1]
+        if not re.search(r'\b(save|comment)',last['narration'],re.I): last['narration']=last['narration'].rstrip()+' Save this for later.'
     if extras.hinglish(): to_hinglish(d)
     for s in d['scenes']: print('  ',one_line(s['narration'],260))
     d['caption']=lesson_caption(d)
@@ -834,10 +838,18 @@ def tts(text,path,demo=False,voice=None,style=None,short=False):
         raise RuntimeError('Unexpected speech length or pace; no post.')
     # A slow read is sped up a little, at most a fifth, to a brisk 172 words a minute without changing the pitch.
     pace=words*60/seconds
-    tempo=(min(1.2,150/pace) if pace<135 else 1.0) if calm else (min(1.2,172/pace) if pace<160 else 1.0)
+    if calm:
+        # A teach lesson aims for about 155 words a minute: a slow read is sped up a little, a rushed one slowed down.
+        tempo=min(1.2,150/pace) if pace<135 else max(.85,158/pace) if pace>165 else 1.0
+    elif short:
+        # The learner's question keeps its own natural pace unless it drags.
+        tempo=min(1.2,140/pace) if pace<115 else 1.0
+    else:
+        tempo=min(1.2,172/pace) if pace<160 else 1.0
     if tempo>1.0: print(f'Narration sped up {tempo:.2f}x from {pace:.0f} words a minute.')
+    if tempo<1.0: print(f'Narration slowed to {tempo:.2f}x from {pace:.0f} words a minute.')
     normalized=path.with_name('voice-normalized.wav')
-    run(['ffmpeg','-loglevel','error','-y','-i',trimmed,'-af',(f'atempo={tempo:.3f},' if tempo>1.0 else '')+'highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',normalized])
+    run(['ffmpeg','-loglevel','error','-y','-i',trimmed,'-af',(f'atempo={tempo:.3f},' if tempo!=1.0 else '')+'highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',normalized])
     trimmed.unlink()
     normalized.replace(path)
 
