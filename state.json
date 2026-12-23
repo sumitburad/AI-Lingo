@@ -975,18 +975,20 @@
       "hook": "Will you still be able to use your favourite AI assistant on WhatsApp? An Indian nonprofit just asked the comp",
       "seconds": null,
       "youtube_id": "lepVgMoG_n8"
+    },
+    {
+      "video_sha256": "5764a6beeb8d5e3ccc308ec50f386b1921acd8d97c9f78edc03fedd53e6ec88e",
+      "date": "2026-12-23",
+      "kind": "lesson",
+      "topic": "Tokenization",
+      "term": "Tokenization",
+      "sources": [],
+      "hook": "Why does ChatGPT count your words in chunks? AI tokenization",
+      "seconds": null,
+      "youtube_id": "kD_LCQjg77A"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "5764a6beeb8d5e3ccc308ec50f386b1921acd8d97c9f78edc03fedd53e6ec88e",
-    "date": "2026-12-23",
-    "kind": "lesson",
-    "topic": "Tokenization",
-    "term": "Tokenization",
-    "sources": [],
-    "hook": "Why does ChatGPT count your words in chunks? AI tokenization",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
