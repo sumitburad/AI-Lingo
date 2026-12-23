@@ -488,11 +488,8 @@
         "artist": "half.cool"
       },
       "media_id": "17916325170581318"
-    }
-  ],
-  "pending": {
-    "container": "17938106598423983",
-    "record": {
+    },
+    {
       "video_sha256": "5764a6beeb8d5e3ccc308ec50f386b1921acd8d97c9f78edc03fedd53e6ec88e",
       "date": "2026-12-23",
       "kind": "lesson",
@@ -511,11 +508,11 @@
         "audio_id": "1018682932882496",
         "title": "Made It Out (Instrumental)",
         "artist": "Robin-Huws"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-23-1798032610",
-    "cover_id": "tech-reels/2026-12-23-1798032610-cover"
-  },
+      },
+      "media_id": "17884126617633452"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
