@@ -935,7 +935,25 @@
       "youtube_id": "YrDkU-nlcMQ"
     }
   ],
-  "youtube_pending": null,
+  "youtube_pending": {
+    "video_sha256": "cdc8b46f8253fe40c44c9e630a5e2265e5b341d8b0fd4d981802a138590bad56",
+    "date": "2026-12-23",
+    "kind": "news",
+    "topic": "Antitrust Lawsuit",
+    "term": "Antitrust",
+    "sources": [
+      {
+        "source": "TechCrunch AI",
+        "url": "https://techcrunch.com/2026/12/22/indian-nonprofit-asks-competition-regulator-to-block-muse-on-whatsapp-unless-rival-ai-assistants-are-allowed/",
+        "title": "Indian nonprofit asks competition regulator to block Muse on WhatsApp unless rival AI assistants are allowed",
+        "summary": "Meta’s Muse faces an antitrust challenge in India just days after its debut.",
+        "date": "2026-12-22T13:33:18+00:00",
+        "id": 24
+      }
+    ],
+    "hook": "Will you still be able to use your favourite AI assistant on WhatsApp? An Indian nonprofit just asked the comp",
+    "seconds": null
+  },
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
