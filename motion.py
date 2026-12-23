@@ -610,6 +610,10 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False):
         d.text((656,94),tag,font=f,anchor='rm',fill=fg)
     layout=look.layout
     centred=layout in ('centred','card')
+    if layout not in ('sticker','card') and bright(base):
+        # On a light wall, plain letters wash out (Antitrust, Data Retention and Clustering in Dec): each line gets its
+        # own dark label instead.
+        layout,centred='sticker',False
     top=156
     if kicker:
         # A small label above the heading, such as WORD OF THE DAY over a lesson's hook.
@@ -974,13 +978,15 @@ class Reel:
         STAGE['look']=self.look
         # With the learner, the opening belongs to the learner's question and the robot answers at the end.
         STAGE['mascot']=self.demo or self.interop or i==len(self.scenes)-1 or (i==0 and not self.learner)
+        # The learner takes the place of any chef in the opening picture.
+        STAGE['hide_people']=self.learner and i==0
         if self.demo:
             from clay_art import library_art
             library_art(d,i,u)
         elif self.interop: interop_art(d,i,u)
         else: self.art(d,i,u)
         if self.learner and i==0:
-            learner(Ink(d,132,728,1.42),u*4)
+            learner(Ink(d,168,724,1.36),u*4)
 
     def scene_art(self,img,i,u):
         if self.demo and not self.clay: return demo_art(img,i,u)

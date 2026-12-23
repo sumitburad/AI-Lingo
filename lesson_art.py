@@ -90,6 +90,7 @@ def person(o, u, seed=0, hat=None, arms='down', glance=0):
 
 
 def chef(o, u, glance=0):
+    if STAGE.get('hide_people'): return
     if not STAGE['mascot']:
         person(o.at(0, -4, 1.04), u, 1, 'chef', 'front', glance)
         return
