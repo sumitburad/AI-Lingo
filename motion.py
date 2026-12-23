@@ -266,16 +266,20 @@ def headline_layer(text, key, accent):
         if len(rows)<=3 and all(length(r)<=room for r in rows): break
     im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im)
     gap=size*.16; total=len(rows)*size+(len(rows)-1)*gap
-    top=470-total/2
+    # Centre the letters themselves, which sit about a third of the size below the top of each line.
+    top=470-total/2-size*.3
     for n,row in enumerate(rows):
         width=length(row); x=W/2-width/2; y=top+n*(size+gap)
         for w in row:
             wl=f.getlength(w)
             if norm_word(w) in keys:
                 x+=18
-                d.rounded_rectangle((x-12,y-8,x+wl+12,y+size*1.06),radius=14,fill=INK)
-                d.rounded_rectangle((x-16,y-12,x+wl+8,y+size*1.02),radius=14,fill=accent)
-                d.text((x-4,y-2),w,font=f,fill=INK)
+                # The block hugs the letters themselves: Anton's capitals start well below the top of the line.
+                x0,y0,x1,y1=d.textbbox((x,y),w,font=f)
+                pad=max(8,size*.09)
+                d.rounded_rectangle((x0-pad+4,y0-pad+4,x1+pad+4,y1+pad+4),radius=14,fill=INK)
+                d.rounded_rectangle((x0-pad,y0-pad,x1+pad,y1+pad),radius=14,fill=accent)
+                d.text((x,y),w,font=f,fill=INK)
                 x+=18
             else:
                 d.text((x,y),w,font=f,fill=PAPER,stroke_width=max(5,size//16),stroke_fill=INK)
