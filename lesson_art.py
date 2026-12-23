@@ -90,6 +90,7 @@ def person(o, u, seed=0, hat=None, arms='down', glance=0):
 
 
 def chef(o, u, glance=0):
+    if STAGE.get('hide_people'): return
     if not STAGE['mascot']:
         person(o.at(0, -4, 1.04), u, 1, 'chef', 'front', glance)
         return
@@ -661,8 +662,20 @@ def scene_pictures(script):
     # The pictures a Reel shows before its ending, recorded so the next lessons can choose others.
     scenes = [s for s in script.get('scenes') or [] if isinstance(s, dict)]
     if script.get('kind') == 'lesson':
-        return [lesson_visual(s) for k, s in enumerate(scenes[:-1]) if k or s.get('visual')]
+        return [lesson_visual(s) for k, s in enumerate(scenes[:-1]) if k or s.get('visual')] + \
+               [v for k in range(len(scenes)) if (v := second_picture(script, k))]
     return [news_visual(s) for s in scenes]
+
+
+def second_picture(script, i):
+    # With the pictures extra (extras.py), scenes 2 to 4 change picture halfway to the one the script names in
+    # "visual2", so something new shows every two or three seconds. None when the scene keeps one picture.
+    import extras
+    scenes = script.get('scenes') or []
+    if not extras.on('pictures') or script.get('kind') != 'lesson' or not 0 < i < len(scenes) - 1: return None
+    second = scenes[i].get('visual2')
+    if second in LESSON_VISUALS and second != lesson_visual(scenes[i]): return second
+    return None
 
 
 def lesson_scene(draw, script, i, u):
@@ -670,6 +683,9 @@ def lesson_scene(draw, script, i, u):
     # Scenes 3 and 5 leave room for their cards.
     scene, last = script['scenes'][i], len(script['scenes']) - 1
     x, y, zoom = (341, 527, .72) if i == 2 else (341, 549, .75) if i == last else (341, 659, 1)
+    second = second_picture(script, i)
     if i == 0 and not scene.get('visual'): word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
     elif i == last: ending(Ink(draw, x, y, 1.21*zoom), u, script['term'])
+    elif second and u >= .5: picture(draw, {**scene, 'visual': second}, (u - .5)*2, x, y, zoom)
+    elif second: picture(draw, scene, u*2, x, y, zoom)
     else: picture(draw, scene, u, x, y, zoom)

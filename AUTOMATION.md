@@ -102,3 +102,14 @@ Instagram adds an international song under the narration when it posts the Reel,
 
 - In the 3D look the clay robot talks: Rhubarb Lip Sync (free, MIT licence) listens to the narration, helped by its text, and gives a mouth shape for each moment, and the robot's mouth takes that shape in each pose. If Rhubarb can't be installed or fails, the robot keeps its usual smile.
 - **Weekly watch-time report** runs on Sundays (and from the Actions tab) and opens an issue with Instagram's own stats for the last two weeks of Reels, best held first: average watch time, how much of each Reel that is, the estimated skip rate, reach, saves and shares, with each Reel's hook. It needs the access token to carry the permission `instagram_manage_insights` (an optional addition in the Unified login configuration); until it does, the issue lists the steps to add them. It never posts anything.
+
+## 10. Lesson look from 23 Dec (extras.py)
+
+From the 23 Dec 7 PM lesson, every lesson uses the changes Sumit chose after studying two reference Reels and
+reviewing the samples: a big "What is <word>?" headline for the first two seconds, asked by a small clay learner in
+their own voice; about 30 to 40 seconds at a calmer pace (about 155 words a minute); soft fades instead of cuts and
+flashes; a new picture halfway through scenes 2 to 4; dark labels behind headings on light walls; a spoken "Save this
+for later" and a caption that ends with a comment question and the lesson's number. News Reels are unchanged. The
+workflow's `extras` input (or the REEL_EXTRAS variable, e.g. `none`) overrides this for one run or for good, and
+`voice_language: hinglish` tries Hinglish narration. Saving the state now takes in a newer change and retries, so a
+push that clashes (as on 22 Dec) no longer stops a post.

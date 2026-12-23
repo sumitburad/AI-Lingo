@@ -1,0 +1,34 @@
+"""Optional Reel changes tried after studying two well-performing reference Reels (22 Dec 2026).
+
+Each one is off unless REEL_EXTRAS names it, so the daily Reels stay as they are until the owner picks:
+  headline  a big hook headline over the first two seconds, its key word highlighted
+  pictures  scenes 2 to 4 change picture halfway, so something new shows every two or three seconds
+  learner   a small clay learner asks the opening question in their own voice, and the robot answers
+  comment   the caption ends with the lesson's number in the series and one question to answer in the comments
+  teach     Sumit's 23 Dec notes: lessons open on "What is <word>?", run about 30 to 40 seconds at a calmer pace,
+            fade softly between pictures instead of cutting with a flash, and end on a save or comment prompt
+REEL_EXTRAS=all turns on all five. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
+with the on-screen headings and cards still in English."""
+
+import os
+
+NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach')
+
+
+def chosen():
+    raw = os.getenv('REEL_EXTRAS', '').strip().lower()
+    if raw in ('all', 'on', 'yes'): return set(NAMES)
+    return {x.strip() for x in raw.replace(' ', ',').split(',') if x.strip() in NAMES}
+
+
+def on(name):
+    return name in chosen()
+
+
+def teaching(d=None):
+    # The teach extra applies to lessons only.
+    return on('teach') and (d is None or d.get('kind') == 'lesson')
+
+
+def hinglish():
+    return os.getenv('REEL_VOICE_LANGUAGE', 'english').strip().lower() == 'hinglish'
