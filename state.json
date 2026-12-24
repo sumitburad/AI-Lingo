@@ -542,11 +542,8 @@
         "artist": "Afro Sound Machine"
       },
       "media_id": "18137335867819043"
-    }
-  ],
-  "pending": {
-    "container": "17938248633423983",
-    "record": {
+    },
+    {
       "video_sha256": "32f5400e550ebbccfe36fcbbb3f94de88a59358340b2b0773789bafda8bd2c41",
       "date": "2026-12-24",
       "kind": "lesson",
@@ -565,11 +562,11 @@
         "audio_id": "5996085227156818",
         "title": "In A Pickle (Instrumental)",
         "artist": "Neko Fuzz"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-24-1798119006",
-    "cover_id": "tech-reels/2026-12-24-1798119006-cover"
-  },
+      },
+      "media_id": "17973232140234642"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
