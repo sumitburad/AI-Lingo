@@ -816,6 +816,32 @@
       ],
       "hook": "Will you still be able to use your favourite AI assistant on WhatsApp? An Indian nonprofit just asked the comp",
       "seconds": null
+    },
+    {
+      "video_sha256": "3a858cc68c09d889e08c64ee5cda6c17bd2b2c8d0e32ef4c963b20436ddd25ca",
+      "date": "2026-12-24",
+      "kind": "news",
+      "topic": "Model Throttling",
+      "term": "Pretraining",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
+          "title": "Claude is refusing to do a ton of math now",
+          "summary": "On Monday, Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6, two of the most intelligent and capable AI models it has ever made publicly available. So capable, apparently, that the company felt compelled to throttle them. Anthropic has blocked Claude from helping pretrain new AI models and implemented what it describes as \"conservative\" safeguards […]",
+          "date": "2026-12-23T15:13:22+00:00",
+          "id": 21
+        }
+      ],
+      "visuals": [
+        "phone",
+        "chip",
+        "book",
+        "exam",
+        "score"
+      ],
+      "hook": "Why is your favorite AI model suddenly refusing math?",
+      "seconds": null
     }
   ],
   "youtube": [
