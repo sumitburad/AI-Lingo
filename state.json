@@ -544,7 +544,32 @@
       "media_id": "18137335867819043"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938248633423983",
+    "record": {
+      "video_sha256": "32f5400e550ebbccfe36fcbbb3f94de88a59358340b2b0773789bafda8bd2c41",
+      "date": "2026-12-24",
+      "kind": "lesson",
+      "topic": "Feature Engineering",
+      "term": "Feature Engineering",
+      "sources": [],
+      "visuals": [
+        "pot",
+        "recipe",
+        "chart",
+        "chai"
+      ],
+      "hook": "Why do AI developers act like chefs preparing ingredients? Feature engineering",
+      "seconds": null,
+      "music": {
+        "audio_id": "5996085227156818",
+        "title": "In A Pickle (Instrumental)",
+        "artist": "Neko Fuzz"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-24-1798119006",
+    "cover_id": "tech-reels/2026-12-24-1798119006-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
