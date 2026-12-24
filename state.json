@@ -510,11 +510,8 @@
         "artist": "Robin-Huws"
       },
       "media_id": "17884126617633452"
-    }
-  ],
-  "pending": {
-    "container": "17938193658423983",
-    "record": {
+    },
+    {
       "video_sha256": "3a858cc68c09d889e08c64ee5cda6c17bd2b2c8d0e32ef4c963b20436ddd25ca",
       "date": "2026-12-24",
       "kind": "news",
@@ -543,11 +540,11 @@
         "audio_id": "1592278071424531",
         "title": "My Life (Instrumental)",
         "artist": "Afro Sound Machine"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-24-1798083006",
-    "cover_id": "tech-reels/2026-12-24-1798083006-cover"
-  },
+      },
+      "media_id": "18137335867819043"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
