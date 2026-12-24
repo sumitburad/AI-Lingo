@@ -1046,7 +1046,25 @@
       "youtube_id": "kD_LCQjg77A"
     }
   ],
-  "youtube_pending": null,
+  "youtube_pending": {
+    "video_sha256": "3a858cc68c09d889e08c64ee5cda6c17bd2b2c8d0e32ef4c963b20436ddd25ca",
+    "date": "2026-12-24",
+    "kind": "news",
+    "topic": "Model Throttling",
+    "term": "Pretraining",
+    "sources": [
+      {
+        "source": "The Verge",
+        "url": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
+        "title": "Claude is refusing to do a ton of math now",
+        "summary": "On Monday, Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6, two of the most intelligent and capable AI models it has ever made publicly available. So capable, apparently, that the company felt compelled to throttle them. Anthropic has blocked Claude from helping pretrain new AI models and implemented what it describes as \"conservative\" safeguards […]",
+        "date": "2026-12-23T15:13:22+00:00",
+        "id": 21
+      }
+    ],
+    "hook": "Why is your favorite AI model suddenly refusing math?",
+    "seconds": null
+  },
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
