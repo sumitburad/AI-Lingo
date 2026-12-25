@@ -1197,18 +1197,20 @@
       "hook": "Could smart glasses recording you get them banned?",
       "seconds": null,
       "youtube_id": "kXN9Aq-hDrw"
+    },
+    {
+      "video_sha256": "4240f1a39458ef3fa04a1974a0a29db70dc3a00c3528688c978c8a9a0da0c96e",
+      "date": "2026-12-25",
+      "kind": "lesson",
+      "topic": "Dimensionality Reduction",
+      "term": "Dimensionality Reduction",
+      "sources": [],
+      "hook": "Why does your map app skip tiny streets? Dimensionality reduction",
+      "seconds": null,
+      "youtube_id": "1WItWqwKzbA"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "4240f1a39458ef3fa04a1974a0a29db70dc3a00c3528688c978c8a9a0da0c96e",
-    "date": "2026-12-25",
-    "kind": "lesson",
-    "topic": "Dimensionality Reduction",
-    "term": "Dimensionality Reduction",
-    "sources": [],
-    "hook": "Why does your map app skip tiny streets? Dimensionality reduction",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
