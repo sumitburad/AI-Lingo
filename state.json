@@ -564,11 +564,8 @@
         "artist": "Neko Fuzz"
       },
       "media_id": "17973232140234642"
-    }
-  ],
-  "pending": {
-    "container": "17938342215423983",
-    "record": {
+    },
+    {
       "video_sha256": "973f9f454acdf1d36aab0032a529b5029ec7899114f4fea7532e28d1b60bbcfd",
       "date": "2026-12-25",
       "kind": "news",
@@ -597,11 +594,11 @@
         "audio_id": "404759782189086",
         "title": "Heartbeat",
         "artist": "Giulio Cercato"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-25-1798169410",
-    "cover_id": "tech-reels/2026-12-25-1798169410-cover"
-  },
+      },
+      "media_id": "18069711668549309"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
