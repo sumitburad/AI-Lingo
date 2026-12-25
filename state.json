@@ -566,7 +566,42 @@
       "media_id": "17973232140234642"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938342215423983",
+    "record": {
+      "video_sha256": "973f9f454acdf1d36aab0032a529b5029ec7899114f4fea7532e28d1b60bbcfd",
+      "date": "2026-12-25",
+      "kind": "news",
+      "topic": "Smart Glasses Sales Ban",
+      "term": "GDPR",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands",
+          "title": "Meta ordered to stop selling smart glasses in the Netherlands",
+          "summary": "A Dutch court today ordered Meta to halt sales of its smart glasses across the country. The judge found that Meta failed to implement safeguards that would protect the privacy of other people, and that it violates Europe's GDPR regulations while processing footage from the cameras. In addition to immediately stopping sales of the glasses […]",
+          "date": "2026-12-24T12:34:55+00:00",
+          "id": 11
+        }
+      ],
+      "visuals": [
+        "camera",
+        "phone",
+        "book",
+        "compare",
+        "road"
+      ],
+      "hook": "Could smart glasses recording you get them banned?",
+      "seconds": null,
+      "music": {
+        "audio_id": "404759782189086",
+        "title": "Heartbeat",
+        "artist": "Giulio Cercato"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-25-1798169410",
+    "cover_id": "tech-reels/2026-12-25-1798169410-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
