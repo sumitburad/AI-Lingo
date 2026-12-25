@@ -1155,27 +1155,29 @@
       "hook": "Why do AI developers act like chefs preparing ingredients? Feature engineering",
       "seconds": null,
       "youtube_id": "B0361qFTKFU"
+    },
+    {
+      "video_sha256": "973f9f454acdf1d36aab0032a529b5029ec7899114f4fea7532e28d1b60bbcfd",
+      "date": "2026-12-25",
+      "kind": "news",
+      "topic": "Smart Glasses Sales Ban",
+      "term": "GDPR",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands",
+          "title": "Meta ordered to stop selling smart glasses in the Netherlands",
+          "summary": "A Dutch court today ordered Meta to halt sales of its smart glasses across the country. The judge found that Meta failed to implement safeguards that would protect the privacy of other people, and that it violates Europe's GDPR regulations while processing footage from the cameras. In addition to immediately stopping sales of the glasses […]",
+          "date": "2026-12-24T12:34:55+00:00",
+          "id": 11
+        }
+      ],
+      "hook": "Could smart glasses recording you get them banned?",
+      "seconds": null,
+      "youtube_id": "kXN9Aq-hDrw"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "973f9f454acdf1d36aab0032a529b5029ec7899114f4fea7532e28d1b60bbcfd",
-    "date": "2026-12-25",
-    "kind": "news",
-    "topic": "Smart Glasses Sales Ban",
-    "term": "GDPR",
-    "sources": [
-      {
-        "source": "The Verge",
-        "url": "https://www.theverge.com/tech/1062676/meta-glasses-ban-sales-court-netherlands",
-        "title": "Meta ordered to stop selling smart glasses in the Netherlands",
-        "summary": "A Dutch court today ordered Meta to halt sales of its smart glasses across the country. The judge found that Meta failed to implement safeguards that would protect the privacy of other people, and that it violates Europe's GDPR regulations while processing footage from the cameras. In addition to immediately stopping sales of the glasses […]",
-        "date": "2026-12-24T12:34:55+00:00",
-        "id": 11
-      }
-    ],
-    "hook": "Could smart glasses recording you get them banned?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
