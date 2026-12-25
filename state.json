@@ -596,11 +596,8 @@
         "artist": "Giulio Cercato"
       },
       "media_id": "18069711668549309"
-    }
-  ],
-  "pending": {
-    "container": "17938411011423983",
-    "record": {
+    },
+    {
       "video_sha256": "4240f1a39458ef3fa04a1974a0a29db70dc3a00c3528688c978c8a9a0da0c96e",
       "date": "2026-12-25",
       "kind": "lesson",
@@ -619,11 +616,11 @@
         "audio_id": "1648815539871528",
         "title": "Fashion Icon (feat. Autumn Paige) (Instrumental)",
         "artist": "ill Think in ink"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-25-1798205410",
-    "cover_id": "tech-reels/2026-12-25-1798205410-cover"
-  },
+      },
+      "media_id": "18227459881358634"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
