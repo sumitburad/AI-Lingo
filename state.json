@@ -598,7 +598,32 @@
       "media_id": "18069711668549309"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938411011423983",
+    "record": {
+      "video_sha256": "4240f1a39458ef3fa04a1974a0a29db70dc3a00c3528688c978c8a9a0da0c96e",
+      "date": "2026-12-25",
+      "kind": "lesson",
+      "topic": "Dimensionality Reduction",
+      "term": "Dimensionality Reduction",
+      "sources": [],
+      "visuals": [
+        "map",
+        "sign",
+        "network",
+        "chip"
+      ],
+      "hook": "Why does your map app skip tiny streets? Dimensionality reduction",
+      "seconds": null,
+      "music": {
+        "audio_id": "1648815539871528",
+        "title": "Fashion Icon (feat. Autumn Paige) (Instrumental)",
+        "artist": "ill Think in ink"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-25-1798205410",
+    "cover_id": "tech-reels/2026-12-25-1798205410-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
