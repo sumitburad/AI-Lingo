@@ -416,8 +416,11 @@ def freshen(pictures, history, opening=True):
         if why:
             new = None
             if board:
-                new = swap(p, used | (opened if n == 0 and opening else set()), last_used)
-                while new and name_of(new) in seen: new = swap(new, used | {new['show']}, last_used)
+                avoid = used | (opened if n == 0 and opening else set())
+                new = swap(p, avoid, last_used)
+                while new and name_of(new) in seen:
+                    avoid = avoid | {new['show']}  # Each layout is tried once, so this always ends.
+                    new = swap(p, avoid, last_used)
             notes.append(f"{name_of(p) if board else p}: {why}" + (f", now {name_of(new)}" if new else ', left out'))
             p = new
         if p: used.add(p['show'] if isinstance(p, dict) else p)

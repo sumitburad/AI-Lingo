@@ -1015,7 +1015,8 @@ class Reel:
         # a second in 2D clay, twelve in 3D.
         start,end=self.timeline[i],self.timeline[i+1]
         if self.clay:
-            rate=POSES_3D if self.style=='3d' else ART_FPS
+            # A longer Reel takes a few poses fewer each second, so rendering stays within the time before posting.
+            rate=(POSES_3D if self.seconds<=42 else 10) if self.style=='3d' else ART_FPS
             ts=max(start,math.floor(ts*rate+1e-6)/rate)
         u=clamp((ts-start)/(end-start))
         # The opening picture is already drawn in the very first frame: people decide in the first second.
@@ -1082,7 +1083,7 @@ class Reel:
             plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None)
             plan['props_seed']=self.look.n if extras.on('deep') else dt.date.today().toordinal()
         print(f'3D poses to render: {len(frames)}')
-        folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','25'))*60)
+        folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','32'))*60)
         return folder,keys
 
     def pose3d(self,i,u):

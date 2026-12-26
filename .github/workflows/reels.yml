@@ -96,7 +96,7 @@ jobs:
   reel:
     if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.voice_samples) || (github.event_name == 'schedule' && vars.ENABLE_DAILY_PREVIEWS == 'true') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     permissions:
       contents: read
       # To read the owner's topic issues for the news Reel.
