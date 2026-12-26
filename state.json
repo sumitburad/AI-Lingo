@@ -620,7 +620,42 @@
       "media_id": "18227459881358634"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938500108423983",
+    "record": {
+      "video_sha256": "a8a5968fbc322bc8b59e54b9fb9b9e263fae0d48c48f8057f4a294273c33d164",
+      "date": "2026-12-26",
+      "kind": "news",
+      "topic": "Task Management AI",
+      "term": "App Integration",
+      "sources": [
+        {
+          "source": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+          "title": "Popular to-do app Things now works with ChatGPT and Claude",
+          "summary": "Users can now ask their preferred AI assistant to create to-dos, organize projects, and manage their schedules in Things.",
+          "date": "2026-12-24T15:00:00+00:00",
+          "id": 12
+        }
+      ],
+      "visuals": [
+        "phone",
+        "recipe",
+        "network",
+        "exam",
+        "shelf"
+      ],
+      "hook": "Can AI manage your schedule?",
+      "seconds": null,
+      "music": {
+        "audio_id": "968911718634388",
+        "title": "We Are Free (Instrumental)",
+        "artist": "Tony Dark Eyes"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-26-1798255808",
+    "cover_id": "tech-reels/2026-12-26-1798255808-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
