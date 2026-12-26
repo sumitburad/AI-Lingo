@@ -149,7 +149,7 @@ def numbers(o, u, it, la):
 
 def bars(o, u, it, la):
     # How likely, or how much: the first item gets the tallest bar.
-    n = min(4, len(it)); heights = (152, 84, 50, 28)
+    n = min(4, len(it)); heights = (128, 74, 46, 28)
     o.box(-196, 74, 196, 88, WOOD, 5)
     for k in range(n):
         x = (k - (n - 1)/2)*(102 if n > 3 else 128)
