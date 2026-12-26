@@ -50,7 +50,7 @@ class Look:
     def __init__(self, n):
         # n is the day times two, plus one for a lesson. Each kind steps through every theme, layout, pattern and
         # ending on consecutive days, and the news and the lesson on the same day never share one.
-        self.n = n
+        self.n, self.scenes = n, 5
         day, lesson = divmod(n, 2)
         self.theme = THEMES[(day + 3*lesson) % len(THEMES)]
         self.layout = LAYOUTS[(day + 2*lesson) % len(LAYOUTS)]
@@ -58,6 +58,8 @@ class Look:
         self.ending = (day + lesson) % 3
 
     def palette(self, i):
+        # A sixth scene goes before the last one, on the middle scene's dark wall, so light and dark still take turns.
+        if self.scenes == 6: i = (0, 1, 2, 3, 2, 4)[i % 6]
         return self.theme[i % len(self.theme)]
 
 
@@ -922,12 +924,13 @@ class Reel:
         STAGE['labels']=lesson and bool(extras.chosen())
         # Scenes that change picture halfway (lesson_art.lesson_scene), and when.
         self.swaps=[]
-        if lesson and extras.on('pictures'):
+        if lesson and extras.on('pictures') or not demo and extras.on('deep'):
             from lesson_art import second_picture
             self.swaps=[self.timeline[i]+.5*(self.timeline[i+1]-self.timeline[i])
                         for i in range(1,len(scenes)-1) if second_picture(script,i)]
         self.interop=not lesson and script.get('term','').strip().lower()=='interoperability' and 'cable' in scenes[2]['narration'].lower()
         self.look=STAGE['look']=look or choose_look(script)
+        self.look.scenes=len(scenes)
         self.brand=os.getenv('BRAND_NAME','AI LINGO')
         # 3D claymation unless REEL_STYLE says otherwise: clay models moved like stop motion. The 3D look keeps the
         # clay headings, cards and captions, and falls back to 2D clay if Blender can't render it.
@@ -949,10 +952,11 @@ class Reel:
             hook_first=bool(scenes[0].get('visual'))
             self.tags=[name if hook_first else 'WORD OF THE DAY']+[name]*(len(scenes)-1)
             if hook_first: self.kickers[0]='WORD OF THE DAY'
-            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS',self.clay),4:note_layer(scenes[4]['body'],'REMEMBER THIS',self.clay)}
+            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS',self.clay),len(scenes)-1:note_layer(scenes[-1]['body'],'REMEMBER THIS',self.clay)}
             self.art=lambda d,i,u:lesson_scene(d,script,i,u)
         else:
-            self.art=lambda d,i,u:picture(d,scenes[i],u,news=True)
+            from lesson_art import news_scene
+            self.art=(lambda d,i,u:news_scene(d,script,i,u)) if extras.on('deep') else (lambda d,i,u:picture(d,scenes[i],u,news=True))
         if self.style=='3d':
             try:
                 self.poses3d=self.render3d()
@@ -1073,8 +1077,10 @@ class Reel:
             # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
             import tempfile
             from props3d import fetch
-            plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')))
-            plan['props_seed']=dt.date.today().toordinal()
+            import extras
+            # The morning and evening Reels used to share the day's props; now each takes the next ones in line.
+            plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None)
+            plan['props_seed']=self.look.n if extras.on('deep') else dt.date.today().toordinal()
         print(f'3D poses to render: {len(frames)}')
         folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','25'))*60)
         return folder,keys

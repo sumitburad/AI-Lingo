@@ -81,14 +81,19 @@ def download(session, slug, folder):
     return path
 
 
-def choose(models, day, count=PROPS):
+def choose(models, day, count=PROPS, turn=None):
     slugs = sorted(s for s, info in models.items() if isinstance(info, dict) and fits(info))
+    if turn is not None and slugs:
+        # Every Reel takes the next few from one long shuffled line, so a prop returns only after all the others.
+        random.Random('ai-lingo-props').shuffle(slugs)
+        start = turn*count % len(slugs)
+        return (slugs[start:] + slugs[:start])[:count * 3]
     rng = random.Random(f'ai-lingo-props-{day}')
     rng.shuffle(slugs)
     return slugs[:count * 3]  # Spares, in case some can't be used.
 
 
-def fetch(folder, day=None, count=PROPS):
+def fetch(folder, day=None, count=PROPS, turn=None):
     """[{'path', 'name'}] for this Reel's props; empty if none could be had."""
     import requests
     day = day or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat()
@@ -97,7 +102,7 @@ def fetch(folder, day=None, count=PROPS):
     try:
         with requests.Session() as session:
             models = session.get(f'{API}/assets', params={'type': 'models'}, headers=HEADERS, timeout=30).json()
-            for slug in choose(models, day, count):
+            for slug in choose(models, day, count, turn):
                 if len(props) == count: break
                 if not re.fullmatch(r'[a-z0-9_]+', slug): continue
                 try:

@@ -7,12 +7,15 @@ Each one is off unless REEL_EXTRAS names it, so the daily Reels stay as they are
   comment   the caption ends with the lesson's number in the series and one question to answer in the comments
   teach     Sumit's 23 Dec notes: lessons open on "What is <word>?", run about 30 to 40 seconds at a calmer pace,
             fade softly between pictures instead of cutting with a flash, and end on a save or comment prompt
-REEL_EXTRAS=all turns on all five. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
+  deep      Sumit's 26 Dec notes, for lessons and news: a senior teacher's voice, more depth on fewer points (lessons get
+            a sixth scene that looks closer), facts from notes.json, and pictures built on the teacher's board that
+            don't repeat from Reel to Reel (board.py)
+REEL_EXTRAS=all turns on all six. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
 with the on-screen headings and cards still in English."""
 
 import os
 
-NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach')
+NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach', 'deep')
 
 
 def chosen():
@@ -28,6 +31,11 @@ def on(name):
 def teaching(d=None):
     # The teach extra applies to lessons only.
     return on('teach') and (d is None or d.get('kind') == 'lesson')
+
+
+def scenes(d=None):
+    # How many scenes a script has: a deep lesson takes one more, to look closer at how the thing works.
+    return 6 if on('deep') and (d or {}).get('kind') == 'lesson' else 5
 
 
 def hinglish():

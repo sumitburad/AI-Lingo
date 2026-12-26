@@ -6,6 +6,7 @@ import re
 
 from PIL import Image, ImageDraw
 
+import board
 from motion import (FONT_DIR, INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, STAGE, VISUALS, W, Ink, choose_visual, clamp,
                     curve, face, ramp, robot, star, topic_art, wrap)
 
@@ -637,6 +638,7 @@ def text_of(scene):
 
 def lesson_visual(scene):
     choice = scene.get('visual')
+    if built := board.clean(choice): return built
     if choice in LESSON_VISUALS: return choice
     text = text_of(scene)
     for motif, pattern in MOTIFS:
@@ -647,6 +649,7 @@ def lesson_visual(scene):
 def news_visual(scene):
     # News may name any picture. An unknown name falls back to the news ideas, as before, not to the lesson worlds.
     choice = scene.get('visual')
+    if built := board.clean(choice): return built
     if isinstance(choice, str) and (choice in LESSON_ART or choice in VISUALS): return choice
     return choose_visual(scene)
 
@@ -654,17 +657,22 @@ def news_visual(scene):
 def picture(draw, scene, u, x=341, y=659, zoom=1, news=False):
     # One scene's picture, from the lesson worlds or the news ideas, wherever the script asks for it.
     motif = news_visual(scene) if news else lesson_visual(scene)
+    if isinstance(motif, dict): return board.draw(Ink(draw, x, y, 1.21*zoom), motif, u)
     if motif in LESSON_ART: LESSON_ART[motif](Ink(draw, x, y, 1.21*zoom), u)
     else: topic_art(draw, {**scene, 'visual': motif}, u, x, y, zoom)
 
 
 def scene_pictures(script):
     # The pictures a Reel shows before its ending, recorded so the next lessons can choose others.
+    return [board.name_of(v) if isinstance(v, dict) else v for v in shown(script)]
+
+
+def shown(script):
     scenes = [s for s in script.get('scenes') or [] if isinstance(s, dict)]
     if script.get('kind') == 'lesson':
         return [lesson_visual(s) for k, s in enumerate(scenes[:-1]) if k or s.get('visual')] + \
                [v for k in range(len(scenes)) if (v := second_picture(script, k))]
-    return [news_visual(s) for s in scenes]
+    return [news_visual(s) for s in scenes] + [v for k in range(len(scenes)) if (v := second_picture(script, k))]
 
 
 def second_picture(script, i):
@@ -672,10 +680,28 @@ def second_picture(script, i):
     # "visual2", so something new shows every two or three seconds. None when the scene keeps one picture.
     import extras
     scenes = script.get('scenes') or []
-    if not extras.on('pictures') or script.get('kind') != 'lesson' or not 0 < i < len(scenes) - 1: return None
+    lesson = script.get('kind') == 'lesson'
+    if not (extras.on('pictures') and lesson or extras.on('deep')) or not 0 < i < len(scenes) - 1: return None
     second = scenes[i].get('visual2')
-    if second in LESSON_VISUALS and second != lesson_visual(scenes[i]): return second
+    first = lesson_visual(scenes[i]) if lesson else news_visual(scenes[i])
+    if built := board.clean(second): return built if built != first else None
+    if isinstance(second, str) and second in LESSON_VISUALS and second != first: return second
     return None
+
+
+def news_scene(draw, script, i, u):
+    # News with the board: the robot presents from the left in the first and last scenes, and the middle scenes change
+    # picture halfway, as in lessons.
+    scene, second = script['scenes'][i], second_picture(script, i)
+    STAGE['scene'] = 2*i + (second is not None and u >= .5)
+    if STAGE['mascot'] and isinstance(news_visual(scene), dict):
+        picture(draw, scene, u, 448, 640, .76, news=True)
+        robot(Ink(draw, 142, 730, 1.04), u*4, 1)
+    else:
+        late = second and u >= .5
+        shows = {**scene, 'visual': second} if late else scene
+        y, zoom = (628, .95) if isinstance(news_visual(shows), dict) else (659, 1)
+        picture(draw, shows, (u - .5)*2 if late else u*2 if second else u, 341, y, zoom, news=True)
 
 
 def lesson_scene(draw, script, i, u):
@@ -684,6 +710,13 @@ def lesson_scene(draw, script, i, u):
     scene, last = script['scenes'][i], len(script['scenes']) - 1
     x, y, zoom = (341, 527, .72) if i == 2 else (341, 549, .75) if i == last else (341, 659, 1)
     second = second_picture(script, i)
+    STAGE['scene'] = 2*i + (second is not None and u >= .5)
+    if i == 0 and isinstance(lesson_visual(scene) if scene.get('visual') else None, dict):
+        # The learner asks from the left; the board stands to the right.
+        x, y, zoom = 436, 640, .8
+    elif isinstance(second if second and u >= .5 else lesson_visual(scene), dict):
+        # Boards carry labels at the bottom, so they sit a little higher, clear of the card and the captions.
+        y, zoom = (492, .8) if i == 2 else (y, zoom) if i == last else (628, .95)
     if i == 0 and not scene.get('visual'): word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
     elif i == last: ending(Ink(draw, x, y, 1.21*zoom), u, script['term'])
     elif second and u >= .5: picture(draw, {**scene, 'visual': second}, (u - .5)*2, x, y, zoom)

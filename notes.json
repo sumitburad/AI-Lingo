@@ -1,0 +1,224 @@
+[
+ {
+  "term": "Exploratory Data Analysis (EDA)",
+  "facts": [
+   "It means looking at a data set first, to summarise its main characteristics, often with charts, before building any model.",
+   "Usual tools are the histogram, the box plot and the scatter plot.",
+   "The statistician John Tukey promoted it from about 1970 and wrote the book Exploratory Data Analysis in 1977.",
+   "Anscombe's quartet is the classic warning: four data sets with nearly the same summary numbers look completely different once they are drawn."
+  ],
+  "mistake": "Trusting the average alone. Very different data can share the same average, so draw it before you model it.",
+  "sources": [
+   [
+    "Wikipedia: Exploratory data analysis",
+    "https://en.wikipedia.org/wiki/Exploratory_data_analysis"
+   ]
+  ]
+ },
+ {
+  "term": "Embedding",
+  "facts": [
+   "An embedding represents a word, picture or song as a list of numbers, which works like a point on a map.",
+   "The distance between two points is read as how alike the two things are; words used in similar contexts end up close together.",
+   "Real word embeddings often use 256, 512 or 1,024 numbers, not two or three.",
+   "Nobody writes the numbers by hand. The model learns them in training, following the idea that a word is known by the company it keeps (J. R. Firth, 1957).",
+   "Opposites often occur in similar contexts, so words like hot and cold can sit close together.",
+   "Older, static embeddings give a word with several meanings one single point, and embeddings can carry the biases of the text they learned from."
+  ],
+  "mistake": "Reading near as 'means the same'. Near means used in a similar way, which can be true of opposites too.",
+  "sources": [
+   [
+    "Google Machine Learning Crash Course: Embeddings",
+    "https://developers.google.com/machine-learning/crash-course/embeddings/embedding-space"
+   ],
+   [
+    "Wikipedia: Word embedding",
+    "https://en.wikipedia.org/wiki/Word_embedding"
+   ],
+   [
+    "Nguyen et al., 2016",
+    "https://arxiv.org/abs/1605.07766"
+   ]
+  ]
+ },
+ {
+  "term": "Feature",
+  "facts": [
+   "A feature is one measurable property of the data, an input the model gets, such as a flat's size or floor.",
+   "An example is one row, made of one or more features; the label is the answer to be predicted.",
+   "Good features are informative, tell cases apart and don't just repeat each other.",
+   "Features can be numbers on a scale (size) or categories (city). A spam filter may use whether certain email headers are present."
+  ],
+  "mistake": "Thinking more features always help. A feature that repeats another or has nothing to do with the answer adds noise.",
+  "sources": [
+   [
+    "Wikipedia: Feature (machine learning)",
+    "https://en.wikipedia.org/wiki/Feature_(machine_learning)"
+   ],
+   [
+    "Google Machine Learning Glossary",
+    "https://developers.google.com/machine-learning/glossary"
+   ]
+  ]
+ },
+ {
+  "term": "Token",
+  "facts": [
+   "Language models read and write in tokens: pieces of text that can be a single character, part of a word or a whole word.",
+   "As a rule of thumb for Gemini models, one token is about 4 characters, and 100 tokens are about 60 to 80 English words.",
+   "Pictures are counted in tokens too: a small image counts as 258 tokens for Gemini.",
+   "Limits on how much a chatbot can take in, and prices for developers, are counted in tokens, not words."
+  ],
+  "mistake": "Assuming a token is a word. A long or rare word is usually split into several tokens.",
+  "sources": [
+   [
+    "Google Gemini API: Tokens",
+    "https://ai.google.dev/gemini-api/docs/tokens"
+   ]
+  ]
+ },
+ {
+  "term": "Supervised Learning",
+  "facts": [
+   "The model learns from examples that come with the right answer, called labels, as pairs of input and output.",
+   "The goal is a good answer for new, unseen cases, not a perfect memory of the examples.",
+   "Spam detection, speech recognition and reading printed text are typical uses.",
+   "If many labels are wrong, fitting the examples too exactly makes the model worse (overfitting)."
+  ],
+  "mistake": "Judging the model on the examples it practised on. Keep unseen examples aside for the test, like a fresh question paper.",
+  "sources": [
+   [
+    "Wikipedia: Supervised learning",
+    "https://en.wikipedia.org/wiki/Supervised_learning"
+   ]
+  ]
+ },
+ {
+  "term": "Unsupervised Learning",
+  "facts": [
+   "The model gets data with no answers attached and learns the patterns in it by itself.",
+   "Clustering, such as k-means, groups similar items; dimensionality reduction, such as PCA, squeezes many columns into a few.",
+   "Unlabelled data can be gathered cheaply, for example from the web, while hand-labelled sets are built manually and cost much more."
+  ],
+  "mistake": "Expecting it to name the groups. It can find that three groups exist; what each group means is for people to decide.",
+  "sources": [
+   [
+    "Wikipedia: Unsupervised learning",
+    "https://en.wikipedia.org/wiki/Unsupervised_learning"
+   ]
+  ]
+ },
+ {
+  "term": "Semi-Supervised Learning",
+  "facts": [
+   "Only a small part of the training data has labels; the rest has none, and the model uses both.",
+   "It exists because labelling needs people and time, so labelling everything can be too expensive.",
+   "It leans on an assumption: points close together, or in the same cluster, probably share a label.",
+   "The usual comparison: labelled examples are the sample problems a teacher solves in class, the rest are unsolved ones."
+  ],
+  "mistake": "Believing unlabelled data always helps. If similar items don't really share a label, it can mislead the model.",
+  "sources": [
+   [
+    "Wikipedia: Weak supervision",
+    "https://en.wikipedia.org/wiki/Weak_supervision"
+   ]
+  ]
+ },
+ {
+  "term": "Reinforcement Learning (RL)",
+  "facts": [
+   "An agent acts in an environment and learns from a reward signal which actions pay off over time.",
+   "It has to think about long-term results, even when the immediate reward is negative.",
+   "It must balance exploring new moves with exploiting the ones that already work: the exploration-exploitation dilemma.",
+   "It has been used for robot control and for the board game Go (AlphaGo), and often needs a very large number of tries."
+  ],
+  "mistake": "Rewarding the wrong thing. A poorly designed reward leads to behaviour nobody intended.",
+  "sources": [
+   [
+    "Wikipedia: Reinforcement learning",
+    "https://en.wikipedia.org/wiki/Reinforcement_learning"
+   ]
+  ]
+ },
+ {
+  "term": "Self-Supervised Learning",
+  "facts": [
+   "The model makes its own questions and answers out of raw data, so nobody has to label it.",
+   "For text, one common exercise is to hide a word, or the next word, and predict it; the hidden word itself is the answer.",
+   "It needs no labels, like unsupervised learning, but it trains on a clear right-or-wrong task made from the data.",
+   "Large language models such as GPT-3 and BERT were first trained this way."
+  ],
+  "mistake": "Thinking the model checks its facts this way. It learns what usually comes next, which is not the same as what is true.",
+  "sources": [
+   [
+    "Wikipedia: Self-supervised learning",
+    "https://en.wikipedia.org/wiki/Self-supervised_learning"
+   ]
+  ]
+ },
+ {
+  "term": "Zero-Shot Learning",
+  "facts": [
+   "At test time the model meets classes it never saw in training and still has to recognise them.",
+   "It works because of extra information that links the known to the new. Someone who knows horses and is told that zebras look like striped horses can spot a zebra.",
+   "The name first appeared in a 2009 paper, after the older one-shot learning."
+  ],
+  "mistake": "Thinking it knows nothing beforehand. It has zero examples of this class, but plenty of related knowledge.",
+  "sources": [
+   [
+    "Wikipedia: Zero-shot learning",
+    "https://en.wikipedia.org/wiki/Zero-shot_learning"
+   ]
+  ]
+ },
+ {
+  "term": "Few-Shot Learning",
+  "facts": [
+   "The model learns a task from only a small number of labelled examples per class.",
+   "One-shot means exactly one example per class; zero-shot means none.",
+   "With language models, the examples can simply go in the prompt: given 'maison is house, chat is cat, chien is', the model is expected to continue with 'dog'. What it picks up there is temporary."
+  ],
+  "mistake": "Thinking a few examples built the whole skill. They steer a model that has already learned a great deal.",
+  "sources": [
+   [
+    "Wikipedia: Few-shot learning",
+    "https://en.wikipedia.org/wiki/Few-shot_learning"
+   ],
+   [
+    "Wikipedia: Prompt engineering",
+    "https://en.wikipedia.org/wiki/Prompt_engineering"
+   ]
+  ]
+ },
+ {
+  "term": "Online Learning",
+  "facts": [
+   "The data arrives in order and the model is updated at each step, instead of learning from the whole set at once (batch learning).",
+   "It is used when the data is too large to train on all at once, or when patterns keep changing, as market prices do.",
+   "Its known weakness is catastrophic interference: learning the new can overwrite the old."
+  ],
+  "mistake": "Mixing it up with online classes. Here, online means the model keeps learning as data comes in.",
+  "sources": [
+   [
+    "Wikipedia: Online machine learning",
+    "https://en.wikipedia.org/wiki/Online_machine_learning"
+   ]
+  ]
+ },
+ {
+  "term": "Transfer Learning",
+  "facts": [
+   "Knowledge learned on one task is used again on a related task.",
+   "What a model learned while recognising cars can help it recognise trucks.",
+   "It can make learning much more efficient, because the model doesn't start from nothing.",
+   "It is used in medical imaging, text classification and spam filtering. Transfer can also be negative: when the tasks don't match, the old knowledge gets in the way."
+  ],
+  "mistake": "Assuming any earlier training helps. The two tasks need something in common.",
+  "sources": [
+   [
+    "Wikipedia: Transfer learning",
+    "https://en.wikipedia.org/wiki/Transfer_learning"
+   ]
+  ]
+ }
+]

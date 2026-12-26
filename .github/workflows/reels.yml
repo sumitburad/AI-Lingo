@@ -40,7 +40,7 @@ on:
         type: boolean
         default: false
       extras:
-        description: 'Optional, for a lesson - try any of headline, pictures, learner, comment, or all (the REEL_EXTRAS variable sets a default)'
+        description: 'Optional - try any of headline, pictures, learner, comment, teach, deep, all or none (the REEL_EXTRAS variable sets a default)'
         type: string
         default: ''
       voice_language:
@@ -110,7 +110,9 @@ jobs:
       GEMINI_MODEL: ${{ inputs.reel_type == 'lesson' && (vars.LESSON_MODEL || 'gemini-3.6-flash') || vars.GEMINI_MODEL || 'gemini-3.6-flash' }}
       GEMINI_BACKUP_MODEL: ${{ vars.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite' }}
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
-      TTS_VOICE: ${{ vars.TTS_VOICE || 'Sulafat' }}
+      TTS_VOICE: ${{ vars.TTS_VOICE || 'Sadaltager' }}
+      # If both Gemini voices fail: a mature British voice instead of Kokoro's young American one.
+      KOKORO_VOICE: ${{ vars.KOKORO_VOICE || 'bm_george' }}
       VOICE_DEMO: ${{ inputs.voice_demo }}
       REEL_TYPE: ${{ inputs.reel_type || 'news' }}
       LESSON_WORD: ${{ inputs.lesson_word }}
@@ -123,8 +125,9 @@ jobs:
       # Free CC0 props from Poly Haven at the sides of the 3D set; the variable REEL_3D_PROPS=off leaves them out.
       REEL_3D_PROPS: ${{ vars.REEL_3D_PROPS || 'on' }}
       # Changes from the 22 Dec reference Reels and Sumit's 23 Dec notes (extras.py).
-      # Sumit said yes on 23 Dec: lessons use all of them (English). News Reels stay as they were.
-      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || (inputs.reel_type == 'lesson' && 'all' || '') }}
+      # Sumit said yes on 23 Dec: lessons use all of them (English).
+      # From his 26 Dec note, news uses the deep one: a senior teacher's voice, more depth and pictures that don't repeat.
+      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || (inputs.reel_type == 'lesson' && 'all' || 'deep') }}
       REEL_VOICE_LANGUAGE: ${{ (inputs.voice_language && inputs.voice_language != 'default') && inputs.voice_language || vars.REEL_VOICE_LANGUAGE || 'english' }}
       LEARNER_VOICE: ${{ vars.LEARNER_VOICE || 'Puck' }}
     steps:
@@ -213,6 +216,15 @@ jobs:
       - name: Install the word aligner for the captions
         # PocketSphinx comes with its English model. If it can't be installed, caption timing is estimated instead.
         run: pip install pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
+      - name: Install the recogniser that listens to the voice
+        # Whisper tiny.en through sherpa-onnx (free, offline): a reading that skips, doubles or cuts a line is read again.
+        if: ${{ inputs.voice_demo != true }}
+        timeout-minutes: 5
+        run: |
+          pip install -q sherpa-onnx==2.0.4 && mkdir -p /tmp/listen && cd /tmp/listen &&
+            curl -sSfL --retry 3 --max-time 180 -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-tiny.en.tar.bz2 &&
+            echo '2bd6cf965c8bb3e068ef9fa2191387ee63a9dfa2a4e37582a8109641c20005dd  m.tar.bz2' | sha256sum -c --quiet && tar xjf m.tar.bz2 && rm m.tar.bz2 ||
+            echo "::warning::The speech recogniser was not installed; the voice is checked by lining it up with the script."
       - run: |
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo

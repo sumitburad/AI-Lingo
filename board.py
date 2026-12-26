@@ -1,0 +1,441 @@
+"""The teacher's board: pictures built for the line being said, and the memory that keeps them from repeating.
+
+The older pictures (a phone, a shelf of jars, a book) were about two dozen fixed drawings, so they came round every few
+days whatever the lesson. Here a script asks for a layout and the things in it, such as
+{"show": "space", "items": ["chai", "coffee", "bat"], "labels": ["chai", "coffee", "bat"]}, and the picture is put
+together from the models in things.py. Twenty layouts and about ninety things make far more pictures than the channel
+will ever need, and each one shows what its line says.
+
+freshen() then makes sure of it: no layout twice in one Reel, no opening like a recent one, no picture that was on
+screen in the last weeks, and an old fixed drawing only after a long rest. A picture that would repeat is swapped for
+another layout that says the same kind of thing with the same items, so nothing has to be asked of a model again."""
+
+import math
+import re
+
+from motion import INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, STAGE, clamp, curve, face, lens, ramp, star
+from things import CREAM, GOLD, GREY, LEAF, STEEL, WOOD, arc, known, thing
+
+FELT = ('#2c4060', '#3a2942', '#22392b', '#47242f', '#203b38', '#5b3a2a')
+SHADES = (SKY, MINT, LILAC, '#ffbc64', '#f4a7c4', '#a9d18e')
+
+
+def shade(k):
+    return SHADES[(k + STAGE['look'].n) % len(SHADES)]
+
+
+def felt():
+    # The dark panel behind a diagram: another colour from the scene's wall, changing with the Reel.
+    return FELT[(STAGE['look'].n*5 + STAGE.get('scene', 0)) % len(FELT)]
+
+
+def side():
+    # Half of the Reels are laid out the other way round.
+    return -1 if (STAGE['look'].n + STAGE.get('scene', 0)) % 2 else 1
+
+
+def tag(o, x, y, text, color=PAPER, size=25, most=190):
+    if not text: return
+    text = str(text)
+    f = face('bold', 100)
+    size = min(size, most/max(1, f.getlength(text)/100))
+    w = f.getlength(text)*size/200 + 12
+    o.box(x - w, y - size*.78, x + w, y + size*.78, color, 9, 3)
+    o.text(x, y, text, size)
+
+
+def arrow(o, a, b, color=PAPER, w=8, p=1.):
+    if p <= .02: return
+    x, y = a[0] + (b[0] - a[0])*p, a[1] + (b[1] - a[1])*p
+    o.line([a, (x, y)], color, w)
+    t = math.atan2(b[1] - a[1], b[0] - a[0])
+    o.poly([(x + 13*math.cos(t), y + 13*math.sin(t))] +
+           [(x + 15*math.cos(t + s*2.3), y + 15*math.sin(t + s*2.3)) for s in (-1, 1)], color, 0)
+
+
+def pick(seq, k, other=''):
+    return seq[k] if k < len(seq) else other
+
+
+# The layouts. Each draws in a box of about 420 by 300 around (0, 0); u runs from 0 to 1 over the picture's time, and
+# the picture is already readable at u = 0.
+
+def close(o, u, it, la):
+    # A map of meaning: every item but the last ends up close together, the last one far away.
+    s = side()
+    o.box(-206, -150, 206, 150, felt(), 20, 0)
+    for k in range(1, 4): o.line([(-196, -150 + 75*k), (196, -150 + 75*k)], '#8fa3a8', 2)
+    for k in range(1, 5): o.line([(-206 + 82*k, -140), (-206 + 82*k, 140)], '#8fa3a8', 2)
+    group, far = it[:-1][:3], it[-1]
+    p = ramp(u, .08, .55)
+    spots = [(-130, -62), (-52, -78), (-92, 34)][:len(group)]
+    start = [(-150, 90), (20, -100), (130, 20)]
+    if p > .9: o.oval(s*-92, -34, 104, 104, None, GOLD, 6)
+    for k, name in enumerate(group):
+        x, y = (start[k][j]*(1 - p) + spots[k][j]*p for j in (0, 1))
+        thing(o, name, s*x, y, .68, u); tag(o, s*x, y + 48, pick(la, k), size=20, most=78)
+    x, y = 120, 60 - 100*(1 - p)
+    thing(o, far, s*x, y, .74, u); tag(o, s*x, y + 52, pick(la, len(it) - 1), shade(3), 21, 110)
+
+
+def sort(o, u, it, la):
+    # Things drop into two boxes: the first half of the items on the left, the rest on the right.
+    half = max(1, (len(it) + 1)//2)
+    for k, name in enumerate(it[:6]):
+        left = k < half
+        slot, room = (k, half) if left else (k - half, max(1, len(it[:6]) - half))
+        p = ramp(u, .06 + .12*k, .28 + .12*k)
+        x0, x1 = -170 + 68*k, (-104 if left else 104) + (slot - (room - 1)/2)*58
+        thing(o, name, x0 + (x1 - x0)*p, -108 + 138*p - 30*math.sin(math.pi*p), .56, u)
+    for s, k in ((-1, 0), (1, 1)):
+        o.box(s*104 - 92, 52, s*104 + 92, 146, shade(k), 14)
+        tag(o, s*104, 100, pick(la, k), size=27, most=160)
+
+
+def steps(o, u, it, la):
+    # One thing leads to the next.
+    n = min(3, len(it)); gap = 142 if n == 3 else 200
+    xs = [(k - (n - 1)/2)*gap for k in range(n)]
+    lift = [26, -8, -42] if side() > 0 else [-6, -6, -6]
+    for k in range(n - 1): arrow(o, (xs[k] + 58, lift[k] - 6), (xs[k + 1] - 66, lift[k + 1] - 6), GOLD, 9, ramp(u, .1 + .3*k, .35 + .3*k))
+    for k in range(n):
+        on = 1 if k == 0 else .55 + .45*ramp(u, .3*k, .15 + .3*k)
+        o.box(xs[k] - 58, lift[k] - 64, xs[k] + 58, lift[k] + 60, shade(k), 18)
+        thing(o, it[k], xs[k], lift[k] - 4, .88*on, u)
+        tag(o, xs[k], lift[k] + 92, pick(la, k), size=23, most=122)
+
+
+def versus(o, u, it, la):
+    # Two things side by side, to compare.
+    for s, k in ((-1, 0), (1, 1)):
+        y = 6*math.sin(u*9 + 2*k)
+        o.box(s*106 - 92, -128, s*106 + 92, 96, shade(k), 22)
+        thing(o, pick(it, k, it[0]), s*106, -20 + y, 1.34, u)
+        tag(o, s*106, 124, pick(la, k), size=27, most=172)
+    o.oval(0, -20, 30, 30, INK if not o.clay else GREY, w=0); o.text(0, -20, 'vs', 25, PAPER)
+
+
+def funnel(o, u, it, la):
+    # Many things go in, one comes out.
+    out, into = it[-1], it[:-1] or it
+    o.poly([(-150, -44), (150, -44), (34, 50), (34, 82), (-34, 82), (-34, 50)], shade(1))
+    o.box(-160, -58, 160, -38, STEEL, 8)
+    for k in range(5):
+        fall = (u*1.5 + k*.2) % 1
+        if fall < .8: thing(o, into[k % len(into)], -116 + 58*k + (116 - 58*k)*fall*.45, -128 + 74*fall, .5*(1 - .35*fall), u)
+    p = ramp(u, .25, .6)
+    thing(o, out, side()*96*p, 112 + 2*math.sin(u*12), .4 + .42*p, u)
+    tag(o, side()*-112, 116, pick(la, 0), size=24, most=158)
+
+
+def numbers(o, u, it, la):
+    # A thing becomes a row of numbers; two alike get rows that look alike.
+    rows = min(2, len(it))
+    seed = STAGE['look'].n + STAGE.get('scene', 0)
+    for r in range(rows):
+        y = 0 if rows == 1 else -72 + 144*r
+        thing(o, it[r], -160, y - 8, .92 if rows == 1 else .8, u)
+        tag(o, -160, y + 54, pick(la, r), size=21, most=92)
+        arrow(o, (-108, y), (-88, y), GOLD, 8)
+        for c in range(4):
+            base = ((seed*7 + c*37) % 17 - 8)/10
+            near = base + (.1 if (c + r) % 2 else 0)*(r > 0)
+            p = ramp(u, .04 + .09*c + .12*r, .16 + .09*c + .12*r)
+            settle = near if p >= 1 else ((c*31 + int(u*40)*13 + r*7) % 19 - 9)/10
+            x = -34 + 66*c
+            o.box(x - 30, y - 32, x + 30, y + 32, shade(c), 9)
+            o.text(x, y, f'{settle or 0:.1f}'.replace('-0.0', '0.0'), 22)
+
+
+def bars(o, u, it, la):
+    # How likely, or how much: the first item gets the tallest bar.
+    n = min(4, len(it)); heights = (176, 92, 54, 30)
+    o.box(-196, 74, 196, 88, WOOD, 5)
+    for k in range(n):
+        x = (k - (n - 1)/2)*(102 if n > 3 else 128)
+        h = heights[k]*(.25 + .75*ramp(u, .05 + .08*k, .4 + .08*k))
+        o.box(x - 32, 74 - h, x + 32, 74, ORANGE if k == 0 else shade(k), 8)
+        thing(o, it[k], x, 34 - h, .6, u)
+        tag(o, x, 112, pick(la, k), size=21, most=96)
+
+
+def loop(o, u, it, la):
+    # Round and round: each step feeds the next, and the ball keeps moving.
+    n = min(4, max(2, len(it))); r = 98
+    o.oval(0, -6, r, r, None, shade(1), 12)
+    spin = -math.pi/2 + side()*u*math.tau*1.5
+    o.oval(r*math.cos(spin), -6 + r*math.sin(spin), 15, 15, ORANGE)
+    for k in range(n):
+        a = -math.pi/2 + side()*k*math.tau/n
+        x, y = 1.28*r*math.cos(a), -6 + r*math.sin(a)
+        o.oval(x, y, 46, 46, shade(k + 2)); thing(o, pick(it, k, it[0]), x, y, .62, u)
+        tag(o, x + (58 if x > 20 else -58 if x < -20 else 0), y + (50 if abs(x) > 20 else -58 if y < 0 else 58), pick(la, k), size=20, most=118)
+
+
+def grid(o, u, it, la):
+    # A tray of the same thing with a few odd ones, which get found.
+    odd = {2, 9} if side() > 0 else {5, 11}
+    o.box(-196, -142, 196, 104, felt(), 18, 0)
+    for k in range(12):
+        x, y = -141 + 94*(k % 4), -98 + 79*(k//4)
+        thing(o, pick(it, 1, it[0]) if k in odd else it[0], x, y, .58, u)
+        if k in odd and u > .4: o.oval(x, y, 40*(1.5 - .5*ramp(u, .4, .55)), 38*(1.5 - .5*ramp(u, .4, .55)), None, ORANGE, 7)
+    tag(o, 0, 128, pick(la, 0), size=25, most=300)
+
+
+def layers(o, u, it, la):
+    # Layer on layer: something simple goes in at the bottom, something finished comes out on top.
+    p = clamp(u*1.15)
+    for k in range(3):
+        y = 60 - 62*k; lit = abs(p*3.4 - .5 - k) < .6
+        o.poly([(-150 + 18*k, y + 22), (150 - 18*k, y + 22), (128 - 18*k, y - 22), (-128 + 18*k, y - 22)], GOLD if lit else shade(k))
+        o.text(0, y, pick(la, k) or '', 23)
+    y = 132 - 250*p
+    thing(o, it[0] if p < .82 else it[-1], side()*(172 - 172*ramp(p, .82, .95)), y if p < .82 else -118, .58 + .22*ramp(p, .82, 1), u)
+
+
+def target(o, u, it, la):
+    # Each try lands nearer the middle.
+    for r, c in ((132, RED), (98, PAPER), (64, RED), (30, GOLD)): o.oval(-side()*44, -10, r, r, c, w=3)
+    for k, (dx, dy) in enumerate(((-112, -62), (70, -74), (-52, 40), (26, 14), (0, 0))):
+        if u < .02 + .19*k and k: break
+        x, y = -side()*44 + dx, -10 + dy
+        thing(o, it[0], x, y, .42 if k < 4 else .6, u)
+    tag(o, side()*142, -92, pick(la, 0), size=22, most=122); tag(o, side()*142, 74, pick(la, 1), shade(1), 22, 122)
+
+
+def hill(o, u, it, la):
+    # Rolling downhill to the lowest point: the error shrinks step by step.
+    s = side()
+    def ground(x): return 86 - 176*((x - 60)/250)**2*1.1 + 16*math.sin(x/34)
+    pts = [(x, ground(x)) for x in range(-200, 201, 10)]
+    o.poly([(s*x, y) for x, y in pts] + [(s*200, 132), (-s*200, 132)], shade(1))
+    p = 1 - (1 - clamp(u*1.2))**2
+    x = -184 + 246*p; y = ground(x) - 34
+    thing(o, it[0], s*x, y, .66, u)
+    o.line([(s*62, 92), (s*62, 34)], STEEL, 5); o.poly([(s*62, 34), (s*62, 60), (s*96, 47)], ORANGE, 2)
+    tag(o, -s*104, -122 if u < .5 else 112, pick(la, 0), size=22, most=170); tag(o, s*110, 112, pick(la, 1), GOLD, 22, 150)
+
+
+def lens_view(o, u, it, la):
+    # One thing under the magnifier, and what stands out about it.
+    s = side()
+    thing(o, it[0], -s*86, 0, 2.05, u)
+    a = u*5
+    lens(o.at(-s*86 + 44*math.cos(a), -10 + 40*math.sin(a), .8))
+    for k in range(min(3, len(la))):
+        p = ramp(u, .06 + .24*k, .2 + .24*k)
+        y = -92 + 86*k
+        if p > .05 or k == 0:
+            o.line([(-s*20, y*.6), (s*48, y)], GOLD, 6); tag(o, s*122, y, la[k], shade(k), 25*max(p, .6), 150)
+
+
+def line(o, u, it, la):
+    # From less to more, or from then to now.
+    n = min(4, len(it)); s = 1  # Always read from left to right.
+    o.line([(-190, 58), (190, 58)], PAPER, 11)
+    for k in range(n):
+        x = s*(-150 + 300*k/max(1, n - 1)); on = u >= k/n - .02
+        o.oval(x, 58, 14, 14, ORANGE if on else STEEL)
+        thing(o, it[k], x, -28 - 14*(k if s > 0 else 0)*.6, .62 + .16*k, u)
+        tag(o, x, 100, pick(la, k), size=21, most=370/n)
+    x = s*(-150 + 300*clamp(u*1.05)); o.poly([(x - 14, 34), (x + 14, 34), (x, 52)], RED, 2)
+
+
+def scale(o, u, it, la):
+    # A balance: the first item weighs more, and the beam tips.
+    a = -.26*ramp(u, .1, .5) + .04*math.sin(u*16)*(1 - u)
+    o.poly([(-34, 132), (0, -70), (34, 132)], shade(2))
+    ends = [(k*150*math.cos(a), -76 + k*150*math.sin(a)) for k in (-1, 1)]
+    o.line(ends, WOOD, 14); o.oval(0, -76, 13, 13, GOLD)
+    for k, (x, y) in enumerate(ends):
+        o.line([(x - 50, y + 96), (x, y), (x + 50, y + 96)], PAPER, 4)
+        thing(o, pick(it, k, it[0]), x, y + 58, .82, u)
+        o.box(x - 58, y + 92, x + 58, y + 108, STEEL, 8); tag(o, x, y + 134, pick(la, k), size=22, most=128)
+
+
+def bridge(o, u, it, la):
+    # What is known on one side is carried across to the other, from left to right.
+    s = 1
+    for k in (-1, 1): o.box(k*150 - 62, 48, k*150 + 62, 140, shade(k + 1), 12)
+    top = curve((-108, 50), (-60, -26), (60, -26), (108, 50))
+    o.line(top, WOOD, 15)
+    for x, y in top[3::4]: o.line([(x, y), (x, 58)], WOOD, 5)
+    thing(o, it[0], -s*150, -2, .98, u); thing(o, it[-1], s*150, -2, .98, u)
+    x, y = top[round(clamp(u*1.1)*(len(top) - 1))]
+    star(o, s*x, y - 28, 24, GOLD, u*5)
+    tag(o, -s*150, 96, pick(la, 0), size=23, most=112); tag(o, s*150, 96, pick(la, 1), size=23, most=112)
+
+
+def heap(o, u, it, la):
+    # A handful against a heap.
+    s = side(); name, other = it[0], it[-1]
+    for k in range(3): thing(o, name, -s*(168 - 48*k), 36, .5, u)
+    n = 1 + int(9*ramp(u, .05, .7)); spots = [(-1.5, 0), (-.5, 0), (.5, 0), (1.5, 0), (-1, 1), (0, 1), (1, 1), (-.5, 2), (.5, 2), (0, 3)]
+    for x, y in spots[:max(4, n)]: thing(o, other, s*104 + 47*x, 36 - 46*y, .52, u)
+    o.box(-204, 62, 204, 78, WOOD, 6)
+    tag(o, -s*122, 108, pick(la, 0), size=24, most=150); tag(o, s*104, 108, pick(la, 1), GOLD, 24, 190)
+
+
+def blank(o, u, it, la):
+    # A sentence with one word covered, which is then worked out. The labels are the words; the last is the hidden one.
+    words = [str(x) for x in la][:5] or ['?']; f = face('bold', 100); size = 33
+    rows = [words] if sum(len(w) for w in words) < 15 else [words[:-2], words[-2:]] if len(words) > 3 else [words[:-1], words[-1:]]
+    for r, row in enumerate(rows):
+        widths = [f.getlength(w)*size/100 + 28 for w in row]; x = -(sum(widths) + 10*(len(row) - 1))/2
+        y = 40 + (r - (len(rows) - 1)/2)*70
+        for w, width in zip(row, widths):
+            hidden = w is words[-1] and u < .5
+            o.box(x, y - 30, x + width, y + 30, ORANGE if w is words[-1] else PAPER, 10)
+            o.text(x + width/2, y, '?' if hidden else w, size); x += width + 10
+    n = min(3, len(it))
+    for k in range(n): thing(o, it[k], (k - (n - 1)/2)*120, -88 + 5*math.sin(u*8 + k), .92, u)
+
+
+def gate(o, u, it, la):
+    # Checked at the gate: the first gets through, the second is stopped.
+    s = side()
+    for k in (-1, 1): o.box(k*62 - 13, -120, k*62 + 13, 96, shade(0), 6)
+    o.box(-92, -146, 92, -104, ORANGE, 10); o.text(0, -125, pick(la, 0) or 'CHECK', 24)
+    first = u < .5; v = u*2 if first else u*2 - 1
+    lift = ramp(v, .3, .5) if first else 0
+    o.line([(-52, 40 - 110*lift), (52, 40 - 110*lift)], RED, 12)
+    name = it[0] if first else pick(it, 1, it[0])
+    x = -178 + 356*v if first else -178 + 104*ramp(v, 0, .45)
+    thing(o, name, s*x, 38, .92, u)
+    if first and v > .5: thing(o, 'tick', s*150, -76, .62, u)
+    if not first and v > .4: thing(o, 'cross', -s*128, -76, .62, u)
+    o.box(-204, 92, 204, 108, WOOD, 6)
+    tag(o, 0, 132, pick(la, 1 if first else 2), size=23, most=230)
+
+
+def spotlight(o, u, it, la):
+    # Of everything in the row, attention lands on the one that matters: the last item named.
+    n = min(4, len(it)); names = it[:n]; labels = [pick(la, k) for k in range(n)]
+    gap = 400/n; now = min(n - 1, int(u*n*1.35))
+    x = (now - (n - 1)/2)*gap
+    o.poly([(x - 16, -146), (x + 16, -146), (x + 62, 62), (x - 62, 62)], '#fff3b0', 0)
+    o.box(-204, 60, 204, 76, WOOD, 6); o.box(x - 26, -156, x + 26, -134, GREY, 8, 0)
+    for k in range(n):
+        big = 1.12 if k == now else .8
+        thing(o, names[k], (k - (n - 1)/2)*gap, 60 - 50*big, big*min(1, gap/112), u)
+        tag(o, (k - (n - 1)/2)*gap, 104, labels[k], GOLD if k == now else PAPER, 22, gap - 12)
+
+
+LAYOUTS = {'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
+           'loop': loop, 'grid': grid, 'layers': layers, 'target': target, 'hill': hill, 'lens': lens_view, 'line': line,
+           'scale': scale, 'bridge': bridge, 'heap': heap, 'blank': blank, 'gate': gate, 'spotlight': spotlight}
+# How each layout is described to the script's writer: what it shows, and what its items and labels mean.
+GUIDE = {
+    'space': 'a map of meaning: things alike sit close, the last item far away (3 or 4 items, a label for each)',
+    'sort': 'things drop into two boxes (4 to 6 items: first half goes left, second half right; 2 labels, the names of the boxes)',
+    'steps': 'one thing leads to the next (3 items, 3 labels)',
+    'versus': 'two things compared side by side (2 items, 2 labels)',
+    'funnel': 'many things go in, one comes out (3 or 4 items, the last is what comes out; 1 label)',
+    'numbers': 'a thing turned into a row of numbers (1 or 2 items, a label for each)',
+    'bars': 'how likely or how much, the first item highest (3 or 4 items, a label for each)',
+    'loop': 'a cycle that repeats (3 items, 3 labels)',
+    'grid': 'many of the same with a few odd ones found (2 items: the usual one, the odd one; 1 label)',
+    'layers': 'something simple rises through three layers and comes out finished (2 items: in, out; 3 labels, one per layer from the bottom)',
+    'target': 'every try lands closer (1 item; 2 labels: first try, later try)',
+    'hill': 'rolling down to the lowest point, step by step (1 item; 2 labels: start, end)',
+    'lens': 'one thing looked at closely (1 item; 3 labels, what stands out)',
+    'line': 'from less to more, or then to now (3 items in order, 3 labels)',
+    'scale': 'a balance that tips to the first item (2 items, 2 labels)',
+    'bridge': 'something known carried over to a new place (2 items, 2 labels)',
+    'heap': 'a handful against a heap (2 items: few, many; 2 labels)',
+    'blank': 'a short phrase with its last word hidden, then worked out (1 to 3 items; the labels are the words, at most 5)',
+    'gate': 'a check that lets one through and stops the other (2 items; 3 labels: the check, let through, stopped)',
+    'spotlight': 'attention moves along a row and stops at the last item, the one that matters (3 or 4 items, a label for each)'}
+# Layouts that can stand in for each other when one would repeat.
+KINDS = (('steps', 'bridge', 'loop', 'layers', 'line'), ('versus', 'scale', 'heap', 'gate'), ('space', 'sort', 'grid', 'spotlight', 'bars'),
+         ('lens', 'numbers', 'blank', 'spotlight'), ('target', 'hill', 'line', 'bars'), ('funnel', 'steps', 'layers', 'sort'))
+FEWEST = {'space': 3, 'sort': 4, 'steps': 2, 'versus': 2, 'funnel': 2, 'bars': 3, 'loop': 2, 'grid': 2, 'layers': 1, 'line': 3, 'scale': 2,
+          'bridge': 2, 'heap': 1, 'gate': 2, 'spotlight': 3}
+# Layouts whose labels mean something of their own, so only a script that wrote them for that layout may use them.
+OWN_LABELS = {'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
+MOST_LABEL = 16   # Letters on a label, or a few more where a picture has only one.
+WIDE = {'grid': 24, 'funnel': 20, 'gate': 18}
+REST = 14          # Reels an old fixed drawing rests before it may return: a week.
+OPENING_REST = 6   # Reels before an opening layout may open another one: three days.
+MEMORY = 120       # Reels in which the very same picture never returns: two months.
+
+
+def clean(spec):
+    """A picture a script asked for, made safe to draw, or None. Unknown things are left out."""
+    if not isinstance(spec, dict): return None
+    show = str(spec.get('show', '')).strip().lower()
+    if show not in LAYOUTS: return None
+    items = spec.get('items'); labels = spec.get('labels') or []
+    if isinstance(items, str): items = [items]
+    if isinstance(labels, str): labels = [labels]
+    if not isinstance(items, list) or not isinstance(labels, list): return None
+    pairs = [(known(x), k) for k, x in enumerate(items[:6])]
+    kept = [(x, k) for x, k in pairs if x]
+    if not kept or len(kept) < FEWEST.get(show, 1): return None
+    labels = [re.sub(r'[^\w\s.,?!+\-\'%₹]', '', ' '.join(str(x).split()))[:WIDE.get(show, MOST_LABEL)].strip() for x in labels[:6]]
+    if show not in OWN_LABELS and len(kept) < len(pairs): labels = [pick(labels, k) for _, k in kept]
+    return {'show': show, 'items': [x for x, _ in kept], 'labels': labels}
+
+
+def name_of(spec):
+    """How a board picture is remembered in state.json, such as "space:chai+coffee+bat"."""
+    return spec['show'] + ':' + '+'.join(spec['items'])
+
+
+def swap(spec, avoid, last_used):
+    """The same things in another layout of the same kind, the one that has rested longest. None if there is none."""
+    options = []
+    for kind in KINDS:
+        if spec['show'] in kind: options += [x for x in kind if x != spec['show'] and x not in avoid and x not in options]
+    ones = len(spec['items'])
+    same = spec['show'] not in OWN_LABELS
+    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('blank', 'layers', 'gate', 'sort', 'grid')]
+    if not options: return None
+    show = min(options, key=lambda x: last_used.get(x, -1))
+    return {'show': show, 'items': spec['items'], 'labels': spec['labels'] if same and show not in OWN_LABELS else []}
+
+
+def freshen(pictures, history, opening=True):
+    """Pictures for one Reel, in the order they appear: old drawings' names and clean board pictures. `history` holds
+    recent Reels' picture names, oldest first. Returns the pictures with every repeat replaced, and a list of notes."""
+    recent = [[v for v in reel if isinstance(v, str)] for reel in history]
+    last_used, seen = {}, set()
+    for n, reel in enumerate(recent):
+        for v in reel: last_used[v.split(':')[0]] = n
+    for reel in recent[-MEMORY:]: seen.update(v for v in reel if ':' in v)
+    resting = {v for reel in recent[-REST:] for v in reel if ':' not in v}
+    opened = {reel[0].split(':')[0] for reel in recent[-OPENING_REST:] if reel}
+    out, used, notes = [], set(), []
+    for n, p in enumerate(pictures):
+        board = isinstance(p, dict); show = p['show'] if board else p
+        why = ('already in this Reel' if show in used else
+               'the same picture was on screen before' if board and name_of(p) in seen else
+               'shown in the last week' if not board and show in resting else
+               'opened a recent Reel' if n == 0 and opening and show in opened else '')
+        if why:
+            new = None
+            if board:
+                new = swap(p, used | (opened if n == 0 and opening else set()), last_used)
+                while new and name_of(new) in seen: new = swap(new, used | {new['show']}, last_used)
+            notes.append(f"{name_of(p) if board else p}: {why}" + (f", now {name_of(new)}" if new else ', left out'))
+            p = new
+        if p: used.add(p['show'] if isinstance(p, dict) else p)
+        out.append(p)
+    return out, notes
+
+
+def fallback(scene, used, history, old):
+    """A picture for a scene whose own ones could not be used: the first thing its text names, looked at closely, else the
+    old drawing that has rested longest."""
+    text = ' '.join(str(scene.get(k, '')) for k in ('narration', 'heading', 'body')).lower()
+    seen = {v for reel in history[-MEMORY:] for v in reel}
+    for word in re.findall(r'[a-z]+', text):
+        spec = {'show': 'lens', 'items': [known(word)], 'labels': []}
+        if len(word) > 2 and known(word) and 'lens' not in used and name_of(spec) not in seen: return spec
+    last = {v: n for n, reel in enumerate(history) for v in reel}
+    return min((x for x in old if x not in used), key=lambda x: last.get(x, -1))
+
+
+def draw(o, spec, u):
+    LAYOUTS[spec['show']](o, u, spec['items'], spec['labels'])
