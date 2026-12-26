@@ -1313,18 +1313,20 @@
       "hook": "Can AI manage your schedule?",
       "seconds": null,
       "youtube_id": "1PWqKpSqZJk"
+    },
+    {
+      "video_sha256": "6268c0a19c44c78a3d3c9a7c38d408714da81b730bbf8320db2b78f47c3ca21f",
+      "date": "2026-12-26",
+      "kind": "lesson",
+      "topic": "Exploratory Data Analysis",
+      "term": "Exploratory Data Analysis (EDA)",
+      "sources": [],
+      "hook": "What is Exploratory Data Analysis, and why look at charts first?",
+      "seconds": null,
+      "youtube_id": "cqhDH08xg68"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "6268c0a19c44c78a3d3c9a7c38d408714da81b730bbf8320db2b78f47c3ca21f",
-    "date": "2026-12-26",
-    "kind": "lesson",
-    "topic": "Exploratory Data Analysis",
-    "term": "Exploratory Data Analysis (EDA)",
-    "sources": [],
-    "hook": "What is Exploratory Data Analysis, and why look at charts first?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
