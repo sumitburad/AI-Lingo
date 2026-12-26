@@ -117,7 +117,9 @@ def news_prompt(prompt, history, old):
          'the news, the trade-off or the limit, as far as the sources and general knowledge support it; 5 the takeaway: one line '
          'worth remembering that echoes the hook. ' + NEWS_LENGTHS + ' '),
         (prompt[prompt.index('For each scene choose the picture'):prompt.index('The caption <= 800')],
-         '\n' + pictures(history, old) + '\nEvery scene has "visual"; scenes 2, 3 and 4 also have "visual2" for the second half of '
+         '\n' + pictures(history, old) + '\nPictures that fit their lines, from another Reel: '
+         + json.dumps([{'line': x['narration'], 'visual': x['visual'], 'visual2': x['visual2']} for x in LESSON_EXAMPLE['scenes'][1:4]], ensure_ascii=False)
+         + '\nEvery scene has "visual"; scenes 2, 3 and 4 also have "visual2" for the second half of '
          'their line. No picture may suggest something the sources do not say.\n'),
         ('"visual":"..."}', '"visual":{"show":"...","items":["..."],"labels":["..."]},"visual2":{"show":"...","items":["..."],"labels":["..."]}}'),
     ]
