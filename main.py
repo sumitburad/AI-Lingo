@@ -122,6 +122,9 @@ def safe_request(method, url, **kwargs):
         code=''
         try:
             error=r.json().get('error',{})
+            # Which free limit ran out (a day's or a minute's), so the log says whether waiting can help.
+            quota=re.findall(r'"quotaId": ?"([A-Za-z0-9-]{4,90})"',r.text)
+            if quota: print('Free limit reached:',', '.join(sorted(set(quota))[:3]))
             if isinstance(error,dict): code=str(error.get('code',error.get('status','')))
             # Google's sign-in server names its error as a short word, such as invalid_grant.
             elif isinstance(error,str) and re.fullmatch(r'[a-z_]{1,40}',error): code=error
@@ -784,12 +787,18 @@ def validate(d,items,history):
     # Short and quick for scrolling viewers: about 20 to 30 seconds of narration, or 30 to 40 for a teach lesson.
     if not ((60<=total<=112) if teach else (45<=total<=85)): raise NarrationLengthError('Invalid total narration length')
 
+# Sumit's 26 Dec note: the voice should sound like a senior teacher.
+TEACHER_STYLE = ('A senior professor in their late fifties who has taught in Indian universities for thirty years, '
+                 'explaining one idea to a bright student across the desk. A deep, settled, warm voice in clear, educated '
+                 'Indian English. Unhurried but never slow, about 145 to 155 words per minute, with a short pause before the '
+                 'word that matters and a gentle stress on it. Quiet authority, real affection for the subject and a hint of '
+                 'a smile. Never salesy, theatrical, sing-song, sleepy or like a newsreader.')
 LEARNER_STYLE = ('A curious college student asking a friend something they genuinely want to know: quick, natural, a '
                  'little puzzled, with a lift at the end of the question. Never shouty or theatrical.')
 HINGLISH_STYLE = (' Speak in natural, casual Indian Hinglish, the way young people in Delhi or Mumbai mix Hindi and '
                   'English, with English words in a light Indian English accent.')
 
-def tts(text,path,demo=False,voice=None,style=None,short=False):
+def tts(text,path,demo=False,voice=None,style=None,short=False,natural=False):
     # The preview and live workflow deliberately use the same engine.
     import extras
     model=os.getenv('TTS_MODEL','gemini-3.8-flash-tts')
@@ -836,7 +845,9 @@ def tts(text,path,demo=False,voice=None,style=None,short=False):
         raise RuntimeError('Unexpected speech length or pace; no post.')
     # A slow read is sped up a little, at most a fifth, to a brisk 172 words a minute without changing the pitch.
     pace=words*60/seconds
-    if calm:
+    if natural:
+        tempo=1.0 # An audition keeps the voice's own pace.
+    elif calm:
         # A teach lesson aims for about 155 words a minute: a slow read is sped up a little, a rushed one slowed down.
         tempo=min(1.2,150/pace) if pace<135 else max(.85,158/pace) if pace>165 else 1.0
     elif short:
@@ -850,6 +861,27 @@ def tts(text,path,demo=False,voice=None,style=None,short=False):
     run(['ffmpeg','-loglevel','error','-y','-i',trimmed,'-af',(f'atempo={tempo:.3f},' if tempo!=1.0 else '')+'highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9','-ar','48000','-ac','1','-c:a','pcm_s16le',normalized])
     trimmed.unlink()
     normalized.replace(path)
+
+# Read by each voice in an audition: part of a lesson, so the voices can be compared on the same words.
+VOICE_SAMPLE = ('Picture a kitchen shelf arranged by taste. Lemon sits beside tamarind. Jaggery sits beside honey. An embedding '
+                'does the same with meaning. The model gives every word a list of numbers, like an address on a map, and words '
+                'used in similar ways become neighbours. But be careful. Near does not mean same. Hot and cold sit close too, '
+                'because we use them in the same kind of sentence.')
+
+def voice_samples(names):
+    # An audition: the same lines in the senior teacher's style, one reading per voice. Publishes nothing.
+    made=0
+    for name in names:
+        if not re.fullmatch(r'[A-Z][a-z]{3,20}',name): raise RuntimeError('Invalid voice name')
+        path=OUT/f'voice-{name.lower()}.wav'
+        try:
+            tts(VOICE_SAMPLE,path,demo=True,voice=name,style=TEACHER_STYLE,natural=True)
+        except RuntimeError as e:
+            print(f'{name}: no sample ({one_line(e,120)})'); continue
+        run(['ffmpeg','-loglevel','error','-y','-i',path,'-c:a','libmp3lame','-b:a','160k',path.with_suffix('.mp3')])
+        seconds=duration(path); path.unlink(); made+=1
+        print(f"{name}: {seconds:.1f} s, {len(VOICE_SAMPLE.split())*60/seconds:.0f} words a minute, read by {BACKUP_IN_USE.get('voice') or os.getenv('TTS_MODEL','gemini-3.8-flash-tts')}")
+    if not made: raise RuntimeError('No voice sample could be made')
 
 KOKORO_FILES=('kokoro-v1.0.int8.onnx','voices-v1.0.bin')
 
@@ -1191,6 +1223,9 @@ def main():
                               os.getenv('READY_COVER_URL',''),os.getenv('READY_TRIAL','false').lower()=='true',
                               os.getenv('READY_YOUTUBE','false').lower()=='true',os.getenv('READY_MUSIC',''))
         (OUT/'ready-title.txt').write_text(title); (OUT/'ready.md').write_text(body)
+        return
+    if '--voice-samples' in sys.argv:
+        voice_samples([x for x in re.split(r'[,\s]+',os.getenv('VOICE_SAMPLES','')) if x])
         return
     if '--record-prepared' in sys.argv:
         record_prepared(state)

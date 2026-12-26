@@ -48,6 +48,10 @@ on:
         type: choice
         options: [default, english, hinglish]
         default: default
+      voice_samples:
+        description: 'Only audition voices, for example Charon, Gacrux: each reads the same lines as a senior teacher. Makes no Reel'
+        type: string
+        default: ''
 permissions:
   contents: read
 env:
@@ -58,8 +62,31 @@ concurrency:
   group: ${{ github.ref == 'refs/heads/main' && 'daily-ai-reel' || format('daily-ai-reel-{0}', github.ref_name) }}
   cancel-in-progress: false
 jobs:
+  voices:
+    # An audition of narration voices. It makes no Reel and posts nothing; each voice uses one free voice request.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.voice_samples != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt imageio-ffmpeg
+      - run: sudo timeout 240 apt-get install -y -qq ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+      - run: python main.py --voice-samples
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
+          VOICE_SAMPLES: ${{ inputs.voice_samples }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples-${{ github.run_id }}
+          path: output/voice-*.mp3
+          retention-days: 14
+          if-no-files-found: error
   reel:
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.ENABLE_DAILY_PREVIEWS == 'true' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.voice_samples) || (github.event_name == 'schedule' && vars.ENABLE_DAILY_PREVIEWS == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -202,7 +229,7 @@ jobs:
     # Set the repository variable IG_MUSIC to off to post without music, MUSIC_VOLUME to change the song's volume
     # (30 by default; the narration stays at 100) and MUSIC_QUERY to search instead of the listed styles.
     # Only international, non-regional songs whose clip starts strongly are used; ffmpeg checks each preview's start.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.voice_demo != true && vars.IG_MUSIC != 'off' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.voice_samples && inputs.voice_demo != true && vars.IG_MUSIC != 'off' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
