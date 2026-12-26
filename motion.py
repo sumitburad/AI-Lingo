@@ -2,6 +2,7 @@
 
 import bisect
 import datetime as dt
+import json
 import math
 import os
 import random
@@ -1038,6 +1039,7 @@ class Reel:
 
     def render3d(self):
         # Every pose the Reel will show, drawn once onto a recorder and rendered in 3D by Blender.
+        import extras
         from scene3d import SIZE, Recorder, render, renderer
         if not renderer(): raise RuntimeError('no Blender Python (BLENDER_PYTHON) for 3D')
         scenes,frames,keys=[],[],{}
@@ -1056,7 +1058,7 @@ class Reel:
             if (i,u) in keys: return
             ops=[]
             if not self.demo:
-                rec=Recorder()
+                rec=Recorder(printed=extras.on('deep'))
                 shape=shape_at(mouths,ts) if ts is not None else None
                 # The learner asks the opening question; the robot says the rest.
                 asking=self.learner and i==0
@@ -1080,7 +1082,6 @@ class Reel:
             # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
             import tempfile
             from props3d import fetch
-            import extras
             # The morning and evening Reels used to share the day's props; now each takes the next ones in line.
             plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None)
             plan['props_seed']=self.look.n if extras.on('deep') else dt.date.today().toordinal()
@@ -1091,7 +1092,13 @@ class Reel:
     def pose3d(self,i,u):
         folder,keys=self.poses3d
         with Image.open(folder/f'{keys[(i,u)]}.png') as im:
-            return im.convert('RGB').resize((W,H),Image.Resampling.LANCZOS)
+            img=im.convert('RGB').resize((W,H),Image.Resampling.LANCZOS)
+        words=folder/f'{keys[(i,u)]}.json'
+        if words.exists():
+            d=ImageDraw.Draw(img)
+            for w in json.loads(words.read_text()):
+                d.text((w['x']*W,w['y']*H),w['text'],font=face(w['font'] or 'bold',max(8,round(w['size']))),fill=w['c'],anchor='mm')
+        return img
 
     def close(self):
         # The rendered 3D poses are only needed until the video and cover are made.

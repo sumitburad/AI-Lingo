@@ -39,10 +39,12 @@ def pictures(history, old):
     items = sorted({x for reel in recent[-4:] for v in reel if ':' in v for x in v.split(':')[1].split('+')})
     text = ('PICTURES. Each picture is a clay diagram on the teacher\'s board that shows exactly what its line says, so someone '
             'watching without sound could follow the idea. Write a picture as {"show": layout, "items": [things], "labels": '
-            '[words]}. Labels are at most 14 letters each, in plain words from that line. Layouts:\n'
+            '[words]}. Labels are one or two short words each, at most 12 letters, taken from what that line says. Layouts:\n'
             + '\n'.join(f'- {k}: {v}' for k, v in board.GUIDE.items())
             + '\nThings, by these exact names: ' + ', '.join(sorted(things.THINGS)) + '.\n'
-            'Use each layout at most once in the Reel. Choose the layout for its meaning, never for decoration.')
+            'Use each layout at most once in the Reel. Choose the layout for its meaning, never for decoration. '
+            'Test every picture: with the sound off, could someone guess the line from its things and labels? Vague labels such as '
+            '"first try", "step one", "input" or "data" fail that test, and so do things the line never mentions.')
     if rested: text += ' At most one picture in the Reel may instead be one of these older drawings, given as a plain word: ' + ', '.join(rested) + '.'
     if opened: text += ' Do not open scene 1 on: ' + ', '.join(opened) + '.'
     if items: text += ' The last Reels used these things, so prefer others: ' + ', '.join(items) + '.'

@@ -64,18 +64,18 @@ def close(o, u, it, la):
     # A map of meaning: every item but the last ends up close together, the last one far away.
     s = side()
     o.box(-206, -150, 206, 150, felt(), 20, 0)
-    for k in range(1, 4): o.line([(-196, -150 + 75*k), (196, -150 + 75*k)], '#8fa3a8', 2)
-    for k in range(1, 5): o.line([(-206 + 82*k, -140), (-206 + 82*k, 140)], '#8fa3a8', 2)
+    for k in range(1, 4): o.line([(-190, -150 + 75*k), (190, -150 + 75*k)], '#7f959b', 5)
+    for k in range(1, 5): o.line([(-206 + 82*k, -136), (-206 + 82*k, 136)], '#7f959b', 5)
     group, far = it[:-1][:3], it[-1]
     p = ramp(u, .08, .55)
-    spots = [(-130, -62), (-52, -78), (-92, 34)][:len(group)]
+    spots = [(-146, -74), (-32, -92), (-90, 36)][:len(group)]
     start = [(-150, 90), (20, -100), (130, 20)]
-    if p > .9: o.oval(s*-92, -34, 104, 104, None, GOLD, 6)
+    if p > .9: o.oval(s*-90, -32, 112, 108, None, GOLD, 6)
     for k, name in enumerate(group):
         x, y = (start[k][j]*(1 - p) + spots[k][j]*p for j in (0, 1))
-        thing(o, name, s*x, y, .68, u); tag(o, s*x, y + 48, pick(la, k), size=20, most=78)
+        thing(o, name, s*x, y, .68, u); tag(o, s*x, y + 50, pick(la, k), size=23, most=94)
     x, y = 120, 60 - 100*(1 - p)
-    thing(o, far, s*x, y, .74, u); tag(o, s*x, y + 52, pick(la, len(it) - 1), shade(3), 21, 110)
+    thing(o, far, s*x, y, .74, u); tag(o, s*x, y + 52, pick(la, len(it) - 1), shade(3), 24, 130)
 
 
 def sort(o, u, it, la):

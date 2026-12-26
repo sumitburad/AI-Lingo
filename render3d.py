@@ -374,6 +374,7 @@ def layout_robot(shop, x, y, s, depth, **pose):
 class Relief:
     def __init__(self, shop, base=0.):
         self.shop, self.base, self.placed = shop, base, []
+        self.words = []  # Words printed crisply over the render: (op, their place in the scene).
 
     def seat(self, box, thick):
         """Where a new piece with this layout box goes: on the front of whatever it overlaps."""
@@ -431,6 +432,9 @@ class Relief:
         size = op['size']/S
         depth = min(.05, max(.016, size*.14))
         back, front = self.seat((x0, y0, x1, y1), depth)
+        if op.get('print'):
+            self.words.append((op, world((x0 + x1)/2, (y0 + y1)/2, -front)))
+            return
         cx = {'l': x0, 'r': x1}.get(op['anchor'][0], (x0 + x1)/2)
         c = world(cx, (y0 + y1)/2)
         align = ({'l': 'LEFT', 'r': 'RIGHT'}.get(op['anchor'][0], 'CENTER'), 'CENTER')
@@ -527,7 +531,8 @@ def stage(shop, s):
     else:
         for y in range(52, 900, 80):
             pts = [on_wall(x, y + 12*math.sin(x/51 + y/83)) for x in range(-40, 760, 20)]
-            for run in runs(pts): shop.coil('wave', run, .03, ink)
+            for run in runs(pts):
+                if len(run) > 7: shop.coil('wave', run, .03, ink)  # Short leftovers looked like marks on the wall.
 
 
 def bookcase(shop, at, seed=5, scale=1., skip=None):
@@ -851,6 +856,15 @@ def frame_camera(co, scene, u):
     cam.dof.aperture_fstop = 2.6
 
 
+def print_place(sc, co, op, at):
+    """Where the camera sees a printed word: its centre as fractions of the frame, and its size against the layout's."""
+    from bpy_extras.object_utils import world_to_camera_view
+    a = world_to_camera_view(sc, co, Vector(at))
+    b = world_to_camera_view(sc, co, Vector((at[0], at[1], at[2] + 1)))
+    tall = abs(b.y - a.y)*sc.render.resolution_y/sc.render.resolution_x*3  # 1 unit is 240 of the layout's 720 pixels.
+    return {'text': op['text'], 'font': op.get('font'), 'size': op['size']*tall, 'c': op['c'], 'x': a.x, 'y': 1 - a.y}
+
+
 def tint_world(colour, strength=.5):
     w = bpy.context.scene.world
     bg = w.node_tree.nodes['Background']
@@ -888,6 +902,7 @@ def main(plan_path, out_dir):
                 tint_world(scene['wall'], .4)
         built = time.time()
         poses.clear()
+        relief = None
         if scene['set'] == 'library':
             library_pose(poses, scene['library'], f['u'])
         else:
@@ -897,6 +912,8 @@ def main(plan_path, out_dir):
         sc.render.filepath = str(out/f'{f["key"]}.png')
         building = time.time() - built
         bpy.ops.render.render(write_still=True)
+        if relief and relief.words:
+            (out/f'{f["key"]}.json').write_text(json.dumps([print_place(sc, co, op, at) for op, at in relief.words]))
         if n % 10 == 0 or n == len(frames) - 1:
             done = time.time() - started
             print(f'3D frame {n + 1}/{len(frames)}, {done/(n + 1):.1f} s a frame ({building:.2f} s building)', flush=True)

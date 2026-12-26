@@ -26,8 +26,9 @@ class Recorder:
     clay = True  # The illustrations leave out flat outlines and hard shadows, as for clay.
     is3d = True
 
-    def __init__(self):
-        self.ops, self.pending = [], None
+    def __init__(self, printed=False):
+        # Printed words are laid over the render crisply; small raised letters blur at this size.
+        self.ops, self.pending, self.printed = [], None, printed
         self.scratch = ImageDraw.Draw(Image.new('L', (1, 1)))
 
     def add(self, op):
@@ -77,7 +78,8 @@ class Recorder:
         if not str(text).strip(): return
         box = list(self.scratch.textbbox(xy, text, font=font, anchor=anchor))
         self.add({'op': 'text', 'text': str(text), 'box': box, 'size': float(getattr(font, 'size', 20)),
-                  'font': getattr(font, 'path', None), 'anchor': anchor or 'la', 'c': fill})
+                  'font': getattr(font, 'path', None), 'anchor': anchor or 'la', 'c': fill,
+                  **({'print': True} if self.printed else {})})
 
     def robot(self, x, y, s, t=0., glance=0., unsure=False, mouth=None):
         self.add({'op': 'robot', 'x': x, 'y': y, 's': s, 't': t, 'glance': glance, 'unsure': unsure, 'mouth': mouth})
