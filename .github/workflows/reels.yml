@@ -114,7 +114,7 @@ jobs:
       GEMINI_MODEL: ${{ inputs.reel_type == 'lesson' && (vars.LESSON_MODEL || 'gemini-3.6-flash') || vars.GEMINI_MODEL || 'gemini-3.6-flash' }}
       GEMINI_BACKUP_MODEL: ${{ vars.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite' }}
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
-      TTS_VOICE: ${{ vars.TTS_VOICE || 'Sadaltager' }}
+      TTS_VOICE: ${{ vars.TTS_VOICE || 'Rasalgethi' }}
       # If both Gemini voices fail: a mature British voice instead of Kokoro's young American one.
       KOKORO_VOICE: ${{ vars.KOKORO_VOICE || 'bm_george' }}
       VOICE_DEMO: ${{ inputs.voice_demo }}

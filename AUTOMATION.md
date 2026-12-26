@@ -119,7 +119,7 @@ push that clashes (as on 22 Dec) no longer stops a post.
 From Sumit's 26 Dec note: the voice should sound like a senior teacher, each topic should go deeper, and pictures should not
 repeat. Lessons and news both use it. `REEL_EXTRAS` without `deep` (or `none`) brings the earlier Reels back.
 
-- Voice: `TTS_VOICE` (default `Sadaltager`) in the `TEACHER_STYLE` of main.py, about 135 to 155 words a minute. To audition others, run
+- Voice: `TTS_VOICE` (default `Rasalgethi`, Sumit's choice on 26 Dec) in the `TEACHER_STYLE` of main.py, about 135 to 155 words a minute. To audition others, run
   **Daily AI Reel** with `voice_samples` filled in, for example `Charon, Gacrux`; it makes no Reel. Each reading is listened to by a
   small offline recogniser (`listen.py`) and read once more if a line was skipped, doubled or cut. The backup voice is `bm_george`.
 - Depth: a lesson has six scenes and about 110 to 138 words (45 to 55 seconds): the question, one comparison, the meaning, a closer look with

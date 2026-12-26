@@ -290,7 +290,9 @@ def refresh_pictures(d,history):
     import deep,extras
     if not extras.on('deep'): return
     for note in deep.refresh(d,history,old_drawings(d.get('kind','news'))): print('  Picture',one_line(note,160))
-    print('  Pictures:',', '.join(scene_pictures(d)))
+    # Noted in the script: the job that posts and records the Reel runs without the extras.
+    d['pictures']=scene_pictures(d)
+    print('  Pictures:',', '.join(d['pictures']))
 
 def source_data(items):
     return [{k:v for k,v in x.items() if k!='owner'} for x in items or []]
@@ -1106,7 +1108,7 @@ def record_of(d,video):
     hook=next((line.strip() for line in str(d.get('caption','')).splitlines() if line.strip()),'')[:110]
     try: seconds=round(duration(video),1)
     except Exception: seconds=None
-    return {'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'kind':kind_of(d),'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[]),'visuals':scene_pictures(d),'hook':hook,'seconds':seconds}
+    return {'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'kind':kind_of(d),'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[]),'visuals':d.get('pictures') or scene_pictures(d),'hook':hook,'seconds':seconds}
 
 def history_of(state):
     # Every Reel handed over or posted, oldest first. One that was both counts once.
