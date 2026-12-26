@@ -650,11 +650,8 @@
         "artist": "Tony Dark Eyes"
       },
       "media_id": "18352927942250559"
-    }
-  ],
-  "pending": {
-    "container": "17938553736423983",
-    "record": {
+    },
+    {
       "video_sha256": "6268c0a19c44c78a3d3c9a7c38d408714da81b730bbf8320db2b78f47c3ca21f",
       "date": "2026-12-26",
       "kind": "lesson",
@@ -678,11 +675,11 @@
         "audio_id": "843481004054430",
         "title": "In My Life (Instrumental)",
         "artist": "Afro Sound Machine"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-26-1798291806",
-    "cover_id": "tech-reels/2026-12-26-1798291806-cover"
-  },
+      },
+      "media_id": "18421947787085068"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
