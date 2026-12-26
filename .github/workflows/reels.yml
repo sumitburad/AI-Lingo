@@ -67,6 +67,8 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.voice_samples != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -85,6 +87,12 @@ jobs:
           path: output/voice-*.mp3
           retention-days: 14
           if-no-files-found: error
+      - name: Put the samples on a prerelease, to hear from a link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "preview-voices-$GITHUB_RUN_ID" output/voice-*.mp3 -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+            --title "Preview (voice samples) from $GITHUB_REF_NAME" --notes "Voice audition. Not posted."
   reel:
     if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.voice_samples) || (github.event_name == 'schedule' && vars.ENABLE_DAILY_PREVIEWS == 'true') }}
     runs-on: ubuntu-latest
@@ -423,7 +431,7 @@ jobs:
           TAG: preview-${{ github.run_id }}-${{ github.run_attempt }}
           KIND: ${{ inputs.voice_demo && 'voice demo' || inputs.reel_type || 'news' }}
         run: |
-          files=(output/reel.mp4)
+          files=(output/reel.mp4 output/caption.txt output/script.json)
           if [ -f output/cover.jpg ]; then files+=(output/cover.jpg); fi
           gh release create "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
             --title "Preview ($KIND) from $GITHUB_REF_NAME" --notes "Test preview from the $GITHUB_REF_NAME branch. Not posted."

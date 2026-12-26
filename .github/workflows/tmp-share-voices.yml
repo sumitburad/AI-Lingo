@@ -1,0 +1,22 @@
+name: Share voice samples (temporary)
+on:
+  push:
+    branches: [senior-teacher]
+    paths: ['.github/workflows/tmp-share-voices.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice-samples-51911470040
+          run-id: 51911470040
+          github-token: ${{ github.token }}
+          path: v
+      - run: gh release create preview-voices-51911470040 v/*.mp3 -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" --title "Preview (voice samples) from senior-teacher" --notes "Voice audition. Not posted."
+        env:
+          GH_TOKEN: ${{ github.token }}
