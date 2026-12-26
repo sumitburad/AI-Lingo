@@ -932,6 +932,7 @@ class Reel:
         self.interop=not lesson and script.get('term','').strip().lower()=='interoperability' and 'cable' in scenes[2]['narration'].lower()
         self.look=STAGE['look']=look or choose_look(script)
         self.look.scenes=len(scenes)
+        if extras.on('deep') and lesson: self.look.ending=(self.look.n//2+1)%6
         self.brand=os.getenv('BRAND_NAME','AI LINGO')
         # 3D claymation unless REEL_STYLE says otherwise: clay models moved like stop motion. The 3D look keeps the
         # clay headings, cards and captions, and falls back to 2D clay if Blender can't render it.

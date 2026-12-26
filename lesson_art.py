@@ -7,6 +7,7 @@ import re
 from PIL import Image, ImageDraw
 
 import board
+from things import thing
 from motion import (FONT_DIR, INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, STAGE, VISUALS, W, Ink, choose_visual, clamp,
                     curve, face, ramp, robot, star, topic_art, wrap)
 
@@ -422,10 +423,25 @@ def placard(o, u, term=''):
     for k in range(2): star(o, -170 + 340*k, -170 + 18*math.sin(u*9 + k), 14, ORANGE, u + k)
 
 
+def finale(o, u, kind):
+    # Three more endings for the deep lessons, so the last picture comes round once in six lessons, not three.
+    robot(o.at(-4, 74, 1.12), u*4, 0)
+    lift = 16*ramp(u, .05, .35) + 3*math.sin(u*14)
+    if kind == 3:
+        thing(o, 'gradcap', -4, -74 - lift, 1.5, u)
+    elif kind == 4:
+        for side, name in ((-1, 'books'), (1, 'pencil')): thing(o, name, side*142, 28, 1.05, u)
+        thing(o, 'star', -4, -86 - lift, .95, u)
+    else:
+        thing(o, 'rocket', 0, -92 - 1.6*lift, 1.2, u)
+        for k in range(3): o.oval(-22 + 22*k, -22 + 6*math.sin(u*30 + k), 11, 9, PAPER)
+
+
 def ending(o, u, term=''):
     # The last scene changes from Reel to Reel: a light bulb, a cup, or the word on a placard.
     kind = STAGE['look'].ending
     if kind == 1: trophy(o, u)
+    elif kind >= 3: finale(o, u, kind)
     elif kind == 2: placard(o, u, term)
     else: idea(o, u)
 
@@ -716,7 +732,7 @@ def lesson_scene(draw, script, i, u):
         x, y, zoom = 436, 640, .8
     elif isinstance(second if second and u >= .5 else lesson_visual(scene), dict):
         # Boards carry labels at the bottom, so they sit a little higher, clear of the card and the captions.
-        y, zoom = (492, .8) if i == 2 else (y, zoom) if i == last else (628, .95)
+        y, zoom = (502, .7) if i == 2 else (y, zoom) if i == last else (628, .95)
     if i == 0 and not scene.get('visual'): word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
     elif i == last: ending(Ink(draw, x, y, 1.21*zoom), u, script['term'])
     elif second and u >= .5: picture(draw, {**scene, 'visual': second}, (u - .5)*2, x, y, zoom)

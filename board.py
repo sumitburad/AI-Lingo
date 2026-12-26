@@ -149,7 +149,7 @@ def numbers(o, u, it, la):
 
 def bars(o, u, it, la):
     # How likely, or how much: the first item gets the tallest bar.
-    n = min(4, len(it)); heights = (176, 92, 54, 30)
+    n = min(4, len(it)); heights = (152, 84, 50, 28)
     o.box(-196, 74, 196, 88, WOOD, 5)
     for k in range(n):
         x = (k - (n - 1)/2)*(102 if n > 3 else 128)
@@ -296,7 +296,7 @@ def gate(o, u, it, la):
     # Checked at the gate: the first gets through, the second is stopped.
     s = side()
     for k in (-1, 1): o.box(k*62 - 13, -120, k*62 + 13, 96, shade(0), 6)
-    o.box(-92, -146, 92, -104, ORANGE, 10); o.text(0, -125, pick(la, 0) or 'CHECK', 24)
+    o.box(-92, -146, 92, -104, ORANGE, 10); word = pick(la, 0) or 'CHECK'; o.text(0, -125, word, min(24, 250/max(1, len(word))))
     first = u < .5; v = u*2 if first else u*2 - 1
     lift = ramp(v, .3, .5) if first else 0
     o.line([(-52, 40 - 110*lift), (52, 40 - 110*lift)], RED, 12)
