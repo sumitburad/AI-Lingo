@@ -1016,7 +1016,9 @@ class Reel:
         start,end=self.timeline[i],self.timeline[i+1]
         if self.clay:
             # A longer Reel takes a few poses fewer each second, so rendering stays within the time before posting.
-            rate=(POSES_3D if self.seconds<=42 else 10) if self.style=='3d' else ART_FPS
+            # The talking scenes keep the quicker rate; the board's diagrams move well at eight poses a second.
+            talks=i in (0,len(self.scenes)-1)
+            rate=(POSES_3D if self.seconds<=36 else 10 if talks else 8) if self.style=='3d' else ART_FPS
             ts=max(start,math.floor(ts*rate+1e-6)/rate)
         u=clamp((ts-start)/(end-start))
         # The opening picture is already drawn in the very first frame: people decide in the first second.
