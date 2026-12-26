@@ -1,0 +1,22 @@
+name: Share a preview (temporary)
+on:
+  push:
+    branches: [senior-teacher]
+    paths: ['.github/workflows/tmp-share.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  share:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-preview-51912668209-1
+          run-id: 51912668209
+          github-token: ${{ github.token }}
+          path: v
+      - run: gh release create preview-51912668209-1 v/* -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_REF_NAME" --title "Preview (lesson) from senior-teacher" --notes "Test preview. Not posted."
+        env:
+          GH_TOKEN: ${{ github.token }}

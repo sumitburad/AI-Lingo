@@ -843,7 +843,8 @@ TEACHER_STYLE = ('A senior professor in their late fifties who has taught in Ind
                  'explaining one idea to a bright student across the desk. A deep, settled, warm voice in clear, educated '
                  'Indian English. Unhurried but never slow, about 145 to 155 words per minute, with a short pause before the '
                  'word that matters and a gentle stress on it. Quiet authority, real affection for the subject and a hint of '
-                 'a smile. Never salesy, theatrical, sing-song, sleepy or like a newsreader.')
+                 'a smile. Never salesy, theatrical, sing-song, sleepy or like a newsreader. '
+                 'Let the last word finish softly, then leave a moment of silence.')
 LEARNER_STYLE = ('A curious college student asking a friend something they genuinely want to know: quick, natural, a '
                  'little puzzled, with a lift at the end of the question. Never shouty or theatrical.')
 HINGLISH_STYLE = (' Speak in natural, casual Indian Hinglish, the way young people in Delhi or Mumbai mix Hindi and '
@@ -996,7 +997,7 @@ def render(d,demo=False,hindi_subtitles=False):
     if extras.on('deep') and not demo:
         # A quiet moment after the last word: Instagram starts a Reel again the moment it ends.
         padded=OUT/'voice-padded.wav'
-        run(['ffmpeg','-loglevel','error','-y','-i',audio,'-af','apad=pad_dur=0.9','-c:a','pcm_s16le',padded]); padded.replace(audio)
+        run(['ffmpeg','-loglevel','error','-y','-i',audio,'-af',f'afade=t=out:st={max(0,duration(audio)-.04):.3f}:d=0.04,apad=pad_dur=0.9','-c:a','pcm_s16le',padded]); padded.replace(audio)
     seconds = duration(audio)
     if not 12 <= seconds <= 100:
         raise RuntimeError('Unexpected voiceover duration')
@@ -1284,6 +1285,16 @@ def publish_youtube(state,d,video,demo_post,lesson_post):
     state['youtube_pending']=None; persist(state)
     print('Posted YouTube Short:',record['youtube_id'],'('+youtube.privacy()+')')
 
+def given_script(history):
+    # A test from another branch: an earlier script, voiced and drawn again without asking for a new one.
+    path=(Path(__file__).parent/os.environ['SCRIPT_FILE']).resolve()
+    if path.suffix!='.json' or Path(__file__).parent.resolve() not in path.parents: raise RuntimeError('SCRIPT_FILE must be a JSON file in this repository')
+    d=json.loads(path.read_text(encoding='utf-8'))
+    if kind_of(d)=='lesson': validate(d,None,[])
+    refresh_pictures(d,history)
+    print('Using the script given:',one_line(d['term'],60))
+    return d
+
 def main():
     demo='--demo' in sys.argv
     state=json.loads(STATE.read_text())
@@ -1351,7 +1362,7 @@ def main():
             d['caption'] = demo_caption(True)
     else:
         history = history_of(state)
-        d = lesson_script(history,hindi_subtitles) if '--lesson' in sys.argv else news_script(history,hindi_subtitles)
+        d = given_script(history) if os.getenv('SCRIPT_FILE') else lesson_script(history,hindi_subtitles) if '--lesson' in sys.argv else news_script(history,hindi_subtitles)
     (OUT/'script.json').write_text(json.dumps(d,indent=2,ensure_ascii=False)); (OUT/'caption.txt').write_text(d['caption'])
     render(d,demo,hindi_subtitles)
     print('Preview ready.')

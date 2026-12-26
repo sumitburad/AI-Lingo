@@ -104,7 +104,9 @@ def last_sound(audio):
 def check(audio, script, words=None):
     """(problem or '', how it was checked). audio is a voice or a finished video; words are the aligned word times, if any."""
     x = load(audio); hear = recogniser()
-    if stops_dead(x): return 'the sound is cut off while the voice is still speaking', 'by its loudness at the end'
+    # A file that ends loud is suspicious, but this voice sometimes stops right on its last letter: what is heard decides.
+    dead=stops_dead(x)
+    if dead and hear is None: return 'the sound is cut off while the voice is still speaking', 'by its loudness at the end'
     if hear is None:
         return ('', 'by lining the script up with the sound') if words else ('it could not be checked', 'not checked')
     heard = ' '.join(hear(p) for p in pieces(x))
@@ -118,7 +120,7 @@ def check(audio, script, words=None):
     if whole < .85: return f'only {whole:.0%} of the script was heard', 'by listening'
     if len(skipped(want, got)) > 14: return f'words are missing near "{skipped(want, got)[:40]}"', 'by listening'
     if len(skipped(got, want)) > 14: return f'something was said that is not in the script, or twice: "{skipped(got, want)[:40]}"', 'by listening'
-    if not words and not last_word_heard(script, heard): return f'its last word, "{script.split()[-1]}", was not heard', 'by listening'
+    if (dead or not words) and not last_word_heard(script, heard): return f'its last word, "{script.split()[-1]}", was not heard', 'by listening'
     return '', f'by listening, {whole:.0%} alike, ending "... {heard[-80:]}"'
 
 
