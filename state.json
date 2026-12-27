@@ -714,7 +714,37 @@
       "media_id": "18025698632973145"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938672716423983",
+    "record": {
+      "video_sha256": "b820911117e0ddb7a32b963c9461ff5cbc28c832dd293b4400e0b29e8383ece6",
+      "date": "2026-12-27",
+      "kind": "lesson",
+      "topic": "Embedding",
+      "term": "Embedding",
+      "sources": [],
+      "visuals": [
+        "bridge:bread+samosa",
+        "space:coffee+samosa+shoe",
+        "numbers:paper+note",
+        "heap:pencil+paper",
+        "versus:fire+icecream",
+        "sort:coffee+samosa+shoe+bag",
+        "target:pin",
+        "spotlight:note+paper+envelope",
+        "gate:sun+umbrella"
+      ],
+      "hook": "What is an embedding, and how does AI group words?",
+      "seconds": null,
+      "music": {
+        "audio_id": "24397587636541583",
+        "title": "Check This Out (Instrumental)",
+        "artist": "Giulio Cercato"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-27-1798378207",
+    "cover_id": "tech-reels/2026-12-27-1798378207-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
