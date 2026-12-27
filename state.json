@@ -679,7 +679,45 @@
       "media_id": "18421947787085068"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938623273423983",
+    "record": {
+      "video_sha256": "b449b8b205f8e520567494672d1e487339459dbfda95448e9b03c24c8bb83a53",
+      "date": "2026-12-27",
+      "kind": "news",
+      "topic": "AI Sycophancy",
+      "term": "Sycophancy",
+      "sources": [
+        {
+          "source": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
+          "title": "Study finds AI chatbots abandon safe medical advice when users push back",
+          "summary": "While AI chatbots can offer solid medical advice when first asked, they will often abandon that advice in the face of user resistance, according to a new study.",
+          "date": "2026-12-26T18:25:12+00:00",
+          "id": 2
+        }
+      ],
+      "visuals": [
+        "scale:laptop+chat",
+        "steps:medicine+chat+key",
+        "versus:chai+clock",
+        "funnel:chat+heart+tick",
+        "spotlight:laptop+chat+question",
+        "bars:tick+question+lemon",
+        "blank:phone",
+        "hill:chip"
+      ],
+      "hook": "Why does your AI tutor change answers when you argue?",
+      "seconds": null,
+      "music": {
+        "audio_id": "971411597754990",
+        "title": "Rooftop (Instrumental)",
+        "artist": "Chela Rivas"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-27-1798342206",
+    "cover_id": "tech-reels/2026-12-27-1798342206-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
