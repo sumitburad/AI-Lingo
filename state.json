@@ -1435,18 +1435,20 @@
       "hook": "Why does your AI tutor change answers when you argue?",
       "seconds": null,
       "youtube_id": "U_tWWFbtd0E"
+    },
+    {
+      "video_sha256": "b820911117e0ddb7a32b963c9461ff5cbc28c832dd293b4400e0b29e8383ece6",
+      "date": "2026-12-27",
+      "kind": "lesson",
+      "topic": "Embedding",
+      "term": "Embedding",
+      "sources": [],
+      "hook": "What is an embedding, and how does AI group words?",
+      "seconds": null,
+      "youtube_id": "yAKDYhEOHvg"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "b820911117e0ddb7a32b963c9461ff5cbc28c832dd293b4400e0b29e8383ece6",
-    "date": "2026-12-27",
-    "kind": "lesson",
-    "topic": "Embedding",
-    "term": "Embedding",
-    "sources": [],
-    "hook": "What is an embedding, and how does AI group words?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
