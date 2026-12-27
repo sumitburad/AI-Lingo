@@ -677,11 +677,8 @@
         "artist": "Afro Sound Machine"
       },
       "media_id": "18421947787085068"
-    }
-  ],
-  "pending": {
-    "container": "17938623273423983",
-    "record": {
+    },
+    {
       "video_sha256": "b449b8b205f8e520567494672d1e487339459dbfda95448e9b03c24c8bb83a53",
       "date": "2026-12-27",
       "kind": "news",
@@ -713,11 +710,11 @@
         "audio_id": "971411597754990",
         "title": "Rooftop (Instrumental)",
         "artist": "Chela Rivas"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-27-1798342206",
-    "cover_id": "tech-reels/2026-12-27-1798342206-cover"
-  },
+      },
+      "media_id": "18025698632973145"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
