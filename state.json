@@ -712,11 +712,8 @@
         "artist": "Chela Rivas"
       },
       "media_id": "18025698632973145"
-    }
-  ],
-  "pending": {
-    "container": "17938672716423983",
-    "record": {
+    },
+    {
       "video_sha256": "b820911117e0ddb7a32b963c9461ff5cbc28c832dd293b4400e0b29e8383ece6",
       "date": "2026-12-27",
       "kind": "lesson",
@@ -740,11 +737,11 @@
         "audio_id": "24397587636541583",
         "title": "Check This Out (Instrumental)",
         "artist": "Giulio Cercato"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-27-1798378207",
-    "cover_id": "tech-reels/2026-12-27-1798378207-cover"
-  },
+      },
+      "media_id": "17998930416098629"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
