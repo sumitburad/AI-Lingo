@@ -1152,6 +1152,34 @@
       ],
       "hook": "Why does your AI tutor change answers when you argue?",
       "seconds": null
+    },
+    {
+      "video_sha256": "1b4c7610ce106dd9a15a495acd8140c51d783b5f797754a9c63cd75b76aad835",
+      "date": "2026-12-28",
+      "kind": "news",
+      "topic": "AI-assisted cyber attack",
+      "term": "Social Engineering",
+      "sources": [
+        {
+          "source": "TechCrunch AI",
+          "url": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/",
+          "title": "Asia-Pacific ends 2026 on high cyber alert",
+          "summary": "Asia ends 2026 on high cyber alert as a suspected AI-assisted attack hits China’s payment sector and a string of data breaches puts millions of people’s personal information at risk across the region.",
+          "date": "2026-12-27T17:00:00+00:00",
+          "id": 3
+        }
+      ],
+      "visuals": [
+        "train",
+        "spotlight:phone+laptop+chip",
+        "bridge:person+lock",
+        "heap:envelope+paper",
+        "target:lock",
+        "gate:person+house",
+        "grid:envelope+cross"
+      ],
+      "hook": "Why is your payment app suddenly on high alert across Asia? Discover how AI and social engineering are changin",
+      "seconds": null
     }
   ],
   "youtube": [
