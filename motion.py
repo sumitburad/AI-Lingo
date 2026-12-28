@@ -1214,7 +1214,7 @@ class Reel:
         title=self.titles[0] if self.headline is None else self.headline
         img.paste(title,(0,40 if self.headline is None else 0),title)
         d=ImageDraw.Draw(img)
-        label=('WORD OF THE DAY' if self.lesson else 'TODAY IN AI')
+        label=('WORD OF THE DAY' if self.lesson else 'WORTH KNOWING' if self.script.get('spare') else 'TODAY IN AI')
         f=face('mono',24);width=f.getlength(label)
         d.rounded_rectangle((W/2-width/2-26,1010,W/2+width/2+26,1062),radius=26,fill=INK,outline=PAPER,width=3)
         d.text((W/2,1036),label,font=f,anchor='mm',fill=PAPER)

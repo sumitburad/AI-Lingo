@@ -220,12 +220,14 @@ def gemini(model, body, waits=(15, 45, 120)):
     return c[0]['content']['parts']
 
 # Text models that ran out or stayed busy in this run, so later questions skip them.
-OUT_OF_USE = set()
+OUT_OF_USE, BUSY_NOW = set(), set()
 
-def second_ai(prompt):
+def second_ai(prompt,checking=False):
     # For days when every free Gemini model is used up: OpenRouter's free models, with the same prompts and the same checks.
     # It runs only where the owner has added an OPENROUTER_API_KEY secret, and only on models named as free.
-    for model in [m.strip() for m in (os.getenv('OPENROUTER_MODELS') or OPENROUTER_FREE).split(',') if m.strip()]:
+    names=[m.strip() for m in (os.getenv('OPENROUTER_MODELS') or OPENROUTER_FREE).split(',') if m.strip()]
+    # The checker asks the other model first, so a script isn't judged by the model that wrote it.
+    for model in names[::-1] if checking else names:
         if not (model.endswith(':free') or model=='openrouter/free'):
             print('Skipped a paid OpenRouter model; only free ones are used:',one_line(model,60)); continue
         try:
@@ -240,25 +242,29 @@ def second_ai(prompt):
 
 OPENROUTER_FREE = 'nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/free'
 
-def ask_json(prompt):
+def ask_json(prompt,checking=False):
     body={'contents':[{'parts':[{'text':prompt}]}], 'generationConfig':{'responseMimeType':'application/json'}}
     models=[os.getenv('GEMINI_MODEL','gemini-3.1-flash-lite'),*[m.strip() for m in os.getenv('GEMINI_BACKUP_MODEL','gemini-3.5-flash-lite').split(',') if m.strip()]]
     parts=first=None
-    for n,model in enumerate(models):
+    for n,model in enumerate([*models,None,*models]):
+        if model is None:
+            # Every model failed. The ones that were only busy get one more try after a pause.
+            if parts is not None or not BUSY_NOW: break
+            OUT_OF_USE.difference_update(BUSY_NOW); BUSY_NOW.clear(); time.sleep(90); continue
         if model in OUT_OF_USE: continue
         try:
-            parts=gemini(model,body,(15,45) if n<len(models)-1 or os.getenv('OPENROUTER_API_KEY') else (15,45,120)); break
+            parts=gemini(model,body,(15,45)); break
         except RuntimeError as e:
             # Each Gemini model has its own free limit, so another one can carry on when one is used up or stays busy.
             if not re.match(BUSY,str(e)) and not (n and re.match('HTTP 40[034] ',str(e))): raise
             first=first or e
             OUT_OF_USE.add(model)
+            if DAILY not in str(e) and re.match(BUSY,str(e)): BUSY_NOW.add(model)
             print(f'{model} is '+('out of free requests for today' if DAILY in str(e) else f'not answering ({e})')+'; trying the next one.')
     if parts is None:
         # The second AI, only where its key is set.
-        reply=second_ai(prompt) if os.getenv('OPENROUTER_API_KEY') else None
+        reply=second_ai(prompt,checking) if os.getenv('OPENROUTER_API_KEY') else None
         if reply is not None: return reply
-        OUT_OF_USE.clear()
         raise first or RuntimeError('No writer model is available')
     reply=json.loads(''.join(p['text'] for p in parts if 'text' in p and not p.get('thought')))
     # Some replies wrap the one object in a list.
@@ -332,8 +338,12 @@ def old_drawings(kind):
 
 def refresh_pictures(d,history):
     # With the deep extra, no picture comes back: repeats are swapped in code, whatever the script asked for.
-    import deep,extras
+    import board,deep,extras
     if not extras.on('deep'): return
+    import spares
+    # The pictures of spare Reels still waiting count as used, and stay the oldest ones in view of the memory.
+    waiting=spares.reserved(history,d.get('spare'))
+    history=waiting+history[-max(1,board.MEMORY-len(waiting)):]
     for note in deep.refresh(d,history,old_drawings(d.get('kind','news'))): print('  Picture',one_line(note,160))
     # Noted in the script: the job that posts and records the Reel runs without the extras.
     d['pictures']=scene_pictures(d)
@@ -484,7 +494,7 @@ def verdict(prompt,data,review=''):
     # A review, if asked for, comes first in the answer, so the decision rests on it.
     first='"review":["..."],' if review else ''
     try:
-        check=ask_json(prompt+'Return only JSON {'+first+'"pass":true,"issues":[]} or {'+first+'"pass":false,"issues":["..."]}. '+review+'When rejecting, list up to five issues, each one short sentence naming the problem and why it fails.\n'+json.dumps(data,ensure_ascii=False))
+        check=ask_json(prompt+'Return only JSON {'+first+'"pass":true,"issues":[]} or {'+first+'"pass":false,"issues":["..."]}. '+review+'When rejecting, list up to five issues, each one short sentence naming the problem and why it fails.\n'+json.dumps(data,ensure_ascii=False),checking=True)
     except ValueError:
         return False,[]
     if not isinstance(check,dict): return False,[]
@@ -1124,6 +1134,9 @@ def topic_line(d):
     if record.get('used'): return f"\nYour topic from #{record['issue']}.\n"
     return f"\nYour topic in #{record['issue']} couldn't be used ({issue_text(record.get('reason',''),160)}), so this Reel uses a story from the news feeds.\n"
 
+def spare_line(d):
+    return "\nThis is a spare Reel, because today's own Reel couldn't be made. The run above says why.\n" if d.get('spare') else ''
+
 def ready_note(d,video_url,auto=False,run_url='',post_at='19:00',cover_url='',trial=False,youtube=False,song_json=''):
     if not re.fullmatch(r'https://github\.com/[\w.-]+/[\w.-]+/releases/download/[\w.-]+/reel\.mp4',video_url):
         raise RuntimeError('Unexpected video link')
@@ -1136,7 +1149,7 @@ def ready_note(d,video_url,auto=False,run_url='',post_at='19:00',cover_url='',tr
     caption=d['caption'].replace('`',"'").replace('\r','')
     hindi=' · Hindi subtitles' if any(s.get('subtitle_hi') for s in d['scenes']) else ''
     when=clock(post_at); hour=when.replace(':00','')
-    about=f"Topic: {issue_text(d['topic'])} · Term: {issue_text(d['term'],60)}" if kind_of(d)=='news' else f"Word of the day: {issue_text(d['term'],60)}"
+    about=f"Topic: {issue_text(d['topic'])} · Term: {issue_text(d['term'],60)}" if kind_of(d)=='news' or d.get('spare') else f"Word of the day: {issue_text(d['term'],60)}"
     if auto:
         title=f"Posting at {hour} on {day}: {issue_text(d['topic'],80)}"
         trial_note=', as a trial Reel: shown to non-followers first, and to followers if it does well' if trial else ''
@@ -1154,7 +1167,7 @@ To stop it, open this run and cancel it before then: {run_url}
 ````
 
 {about}{hindi}
-{topic_line(d)}The result is added here after {hour}.
+{topic_line(d)}{spare_line(d)}The result is added here after {hour}.
 """
         return title,body
     title=f"Reel ready for {day}: {issue_text(d['topic'],80)}"
@@ -1186,7 +1199,7 @@ def record_of(d,video):
     try: seconds=round(duration(video),1)
     except Exception: seconds=None
     return {'video_sha256':hashlib.sha256(video.read_bytes()).hexdigest(),'date':TODAY,'kind':kind_of(d),'topic':d['topic'],'term':d['term'],'sources':d.get('sources',[]),'visuals':d.get('pictures') or scene_pictures(d),'hook':hook,'seconds':seconds,
-            **({'format':d['format']} if d.get('format') else {})}
+            **{k:d[k] for k in ('format','spare') if d.get(k)}}
 
 def history_of(state):
     # Every Reel handed over or posted, oldest first. One that was both counts once.
@@ -1384,6 +1397,14 @@ def main():
                               os.getenv('READY_COVER_URL',''),os.getenv('READY_TRIAL','false').lower()=='true',
                               os.getenv('READY_YOUTUBE','false').lower()=='true',os.getenv('READY_MUSIC',''))
         (OUT/'ready-title.txt').write_text(title); (OUT/'ready.md').write_text(body)
+        return
+    if '--use-spare' in sys.argv:
+        # The daily Reel couldn't be made: the spare in output/ takes its slot. Its script must be one of spares/.
+        import spares
+        d=json.loads((OUT/'script.json').read_text())
+        if d.get('spare') not in spares.left(state) or d['caption']!=(OUT/'caption.txt').read_text(): raise RuntimeError('Expected a spare Reel that has not been shown')
+        (OUT/'script.json').write_text(json.dumps(spares.place(d,os.getenv('REEL_TYPE','news')),indent=2,ensure_ascii=False))
+        print('Spare Reel for this slot:',one_line(d['topic'],80))
         return
     if '--voice-samples' in sys.argv:
         voice_samples([x for x in re.split(r'[,\s]+',os.getenv('VOICE_SAMPLES','')) if x])

@@ -1,17 +1,30 @@
 name: Check service connections
+# Every key the daily Reels need, tested once a week and by hand. It posts nothing. If one fails, an issue assigned to the owner says
+# which key and what to do, so a broken key isn't found out by a missing post; the issue closes when the check passes again.
 
 on:
+  schedule:
+    - cron: '45 5 * * 1'  # Mondays, about 11:15 AM India time; GitHub may run it later.
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   check:
-    if: github.ref_name == github.event.repository.default_branch && github.actor == github.repository_owner
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'schedule' || github.actor == github.repository_owner)
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
+    outputs:
+      cloudinary: ${{ steps.cloudinary.outcome }}
+      instagram: ${{ steps.instagram.outcome }}
+      expiry: ${{ steps.expiry.outputs.days }}
+      youtube: ${{ steps.youtube.outcome }}
+      gemini: ${{ steps.gemini.outcome }}
+      second: ${{ steps.second.outcome }}
     steps:
       - name: Check Cloudinary authentication
+        id: cloudinary
         env:
           CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
@@ -40,6 +53,7 @@ jobs:
           echo "Cloudinary authenticated."
 
       - name: Check Instagram account and publishing quota
+        id: instagram
         if: ${{ !cancelled() }}
         env:
           ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
@@ -147,7 +161,59 @@ jobs:
           fi
           echo "Instagram confirmed @$username and returned its publishing quota."
 
+      - name: See when the Instagram token ends
+        id: expiry
+        if: ${{ !cancelled() && steps.instagram.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+        shell: bash
+        run: |
+          # A token may describe itself. Only the number of days left is kept and nothing of the token is printed.
+          response=$(mktemp); trap 'rm -f "$response"' EXIT
+          curl --silent --max-time 15 --get --oauth2-bearer "$ACCESS_TOKEN" --data-urlencode "input_token@-" --output "$response" \
+            "https://graph.facebook.com/$API_VERSION/debug_token" < <(printf %s "$ACCESS_TOKEN") || true
+          ends=$(jq -r '[.data.expires_at, .data.data_access_expires_at] | map(numbers | select(. > 0)) | min // empty | floor' "$response" 2>/dev/null || true)
+          if [[ "$ends" =~ ^[0-9]+$ ]]; then
+            days=$(( (ends - $(date +%s)) / 86400 )); echo "days=$days" >> "$GITHUB_OUTPUT"
+            echo "The Instagram token or its data access ends in $days days."
+          else
+            echo "Meta gave no end date for the Instagram token."
+          fi
+
+      - name: Check the Gemini key
+        id: gemini
+        if: ${{ !cancelled() }}
+        env:
+          KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
+        run: |
+          # Lists the models, which uses none of the free requests.
+          if ! status=$(curl --silent --max-time 15 --header @- --output /dev/null --write-out '%{http_code}' \
+            'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1' <<<"x-goog-api-key: $KEY"); then
+            echo "::error::Gemini could not be reached."; exit 1
+          fi
+          [[ "$status" == "200" ]] || { echo "::error::Gemini refused GEMINI_API_KEY (HTTP $status)."; exit 1; }
+          echo "The Gemini key works."
+
+      - name: Check the second AI's key
+        id: second
+        if: ${{ !cancelled() }}
+        env:
+          KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$KEY" ]]; then echo "No second AI is set up; skipped."; exit 0; fi
+          if ! status=$(curl --silent --max-time 15 --header @- --output /dev/null --write-out '%{http_code}' \
+            'https://openrouter.ai/api/v1/key' <<<"Authorization: Bearer $KEY"); then
+            echo "::error::OpenRouter could not be reached."; exit 1
+          fi
+          [[ "$status" == "200" ]] || { echo "::error::OpenRouter refused OPENROUTER_API_KEY (HTTP $status)."; exit 1; }
+          echo "The second AI's key works."
+
       - name: Check YouTube sign-in
+        id: youtube
         if: ${{ !cancelled() }}
         env:
           CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -201,3 +267,25 @@ jobs:
             exit 1
           fi
           echo "YouTube sign-in works and has a channel."
+
+  tell:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Say which key needs attention
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDINARY: ${{ needs.check.outputs.cloudinary }}
+          INSTAGRAM: ${{ needs.check.outputs.instagram }}
+          DAYS: ${{ needs.check.outputs.expiry }}
+          YOUTUBE: ${{ needs.check.outputs.youtube }}
+          GEMINI: ${{ needs.check.outputs.gemini }}
+          SECOND: ${{ needs.check.outputs.second }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 keycheck.py

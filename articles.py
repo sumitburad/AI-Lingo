@@ -187,7 +187,8 @@ PROMPT = ('THE ARTICLES. Each entry in SOURCE DATA has "text": the article itsel
           'the article has: the exact figure, the condition, the reason given, what was tested, what does not work yet. First list in "facts" the '
           'four to seven facts the Reel rests on, each with "source" (its ID), "claim" (one plain sentence) and "quote" (8 to 30 consecutive '
           'words copied exactly from that text, no dots or edits, holding every number in the claim). Then write the Reel from these facts '
-          'alone. If the article states no limit, condition or open question about the news, choose another story.\n')
+          'alone. If the article states no limit, condition or open question about the news, choose another story. The hook, the scene that says why it matters and the takeaway are where drafts usually '
+          'overstate: they may not name a danger, a benefit or a group of people that the article does not.\n')
 
 
 # ---------- Quotes and numbers ----------

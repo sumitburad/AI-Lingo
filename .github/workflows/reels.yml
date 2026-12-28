@@ -239,9 +239,12 @@ jobs:
             curl -sSfL --retry 3 --max-time 180 -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-tiny.en.tar.bz2 &&
             echo '2bd6cf965c8bb3e068ef9fa2191387ee63a9dfa2a4e37582a8109641c20005dd  m.tar.bz2' | sha256sum -c --quiet && tar xjf m.tar.bz2 && rm m.tar.bz2 ||
             echo "::warning::The speech recogniser was not installed; the voice is checked by lining it up with the script."
-      - run: |
+      - name: Write, voice and draw the Reel
+        # A run that hangs fails here, in time for a spare Reel to take the slot.
+        timeout-minutes: 42
+        run: |
           # A test from another branch may name other models, so the daily Reels keep their own free limits.
-          if [ -n "$TEST_MODELS" ]; then export GEMINI_MODEL="${TEST_MODELS%%,*}" GEMINI_BACKUP_MODEL=gemini-3.5-flash; [[ "$TEST_MODELS" != *,* ]] || export TTS_MODEL="${TEST_MODELS##*,}"; fi
+          if [ -n "$TEST_MODELS" ]; then export GEMINI_MODEL="${TEST_MODELS%%,*}" GEMINI_BACKUP_MODEL=gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash; [[ "$TEST_MODELS" != *,* ]] || export TTS_MODEL="${TEST_MODELS##*,}"; fi
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo
           elif [ "$REEL_TYPE" = "lesson" ]; then
@@ -288,12 +291,49 @@ jobs:
           MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
           MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME || '30' }}
         run: python main.py --pick-music
+  spare:
+    # When a daily Reel can't be made, a spare one made earlier (spares.py) takes its slot, so the day isn't empty. Only for the
+    # automatic posts, never for a run the owner cancelled, and each spare is shown once.
+    needs: reel
+    if: ${{ !cancelled() && needs.reel.result == 'failure' && inputs.auto_publish == true && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Take the next spare Reel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REEL_TYPE: ${{ inputs.reel_type || 'news' }}
+        run: |
+          for id in $(python spares.py); do
+            rm -rf output && mkdir output
+            if gh release download "spare-$id" -D output && python main.py --use-spare; then exit 0; fi
+            echo "::warning::The spare Reel $id could not be used; trying the next one."
+          done
+          echo "::error::No spare Reel is left. Make more with script_file=spares/<id>.json."
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            output/reel.mp4
+            output/script.json
+            output/caption.txt
+            output/cover.jpg
+          retention-days: 2
+          if-no-files-found: error
   ready:
     # Hand each Reel to the owner ready to post from the Instagram app: a public video link and the
     # caption, in an issue GitHub notifies about. Nothing is posted to Instagram here. Test runs from
     # another branch stop after the preview. A missing song never holds the Reel back.
-    needs: [reel, music]
-    if: ${{ !cancelled() && needs.reel.result == 'success' && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
+    needs: [reel, spare, music]
+    if: ${{ !cancelled() && (needs.reel.result == 'success' || needs.spare.result == 'success') && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -458,9 +498,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: preview-${{ github.run_id }}-${{ github.run_attempt }}
           KIND: ${{ inputs.voice_demo && 'voice demo' || inputs.reel_type || 'news' }}
+          SCRIPT_FILE: ${{ inputs.script_file }}
         run: |
           files=(output/reel.mp4 output/caption.txt output/script.json)
           if [ -f output/cover.jpg ]; then files+=(output/cover.jpg); fi
+          if [[ "$SCRIPT_FILE" =~ ^spares/([a-z0-9-]+)\.json$ ]]; then
+            # A spare Reel is kept under its own name until its day comes; making it again replaces the files.
+            tag="spare-${BASH_REMATCH[1]}"
+            gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+              gh release create "$tag" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_REF_NAME" --title "Spare Reel: ${BASH_REMATCH[1]}" \
+                --notes "Kept for a day when a daily Reel can't be made. Not posted."
+            gh release upload "$tag" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
           gh release create "$TAG" "${files[@]}" -R "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_REF_NAME" \
             --title "Preview ($KIND) from $GITHUB_REF_NAME" --notes "Test preview from the $GITHUB_REF_NAME branch. Not posted."
           gh release list -R "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \

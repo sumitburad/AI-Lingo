@@ -48,8 +48,8 @@ FORMATS = {
         'scenes': ['the hook: a question about whether this reaches the viewer',
                    'what changed: who did what, attributed, in one plain sentence and one detail',
                    'how it works: the term behind it, through one everyday comparison',
-                   'who it affects: the exact people, places, versions or accounts the source names, and who is left out',
-                   'should you care: an honest answer, which may be "not yet" or "only if", with the one thing to know. No fear, no hype'],
+                   'who it affects: the exact people, places, versions or accounts the source names. Say who is not affected only if the source does',
+                   'should you care: an honest answer, in the words of the source\'s own limits, which may be "not yet" or "only if". No reassurance or warning the source does not support'],
         'pictures': 'Scene 4 sorts who is affected from who is not, for example with sort, gate or grid.',
         'labels': ['', 'WHAT CHANGED', 'HOW IT WORKS', 'WHO IT AFFECTS', 'SHOULD YOU CARE?']},
     'number': {
@@ -65,9 +65,13 @@ FORMATS = {
 }
 
 
+# The labels of a spare Reel (spares.py), which is an evergreen explainer and never one of the daily shapes.
+SPARE = ['', 'THE IDEA', 'HOW IT WORKS', 'LOOK CLOSER', 'REMEMBER THIS']
+
+
 def used(history):
     """The formats of past news Reels, oldest first."""
-    return [p.get('format') if p.get('format') in FORMATS else USUAL for p in history if p.get('kind', 'news') == 'news' and p.get('date')]
+    return [p.get('format') if p.get('format') in FORMATS else USUAL for p in history if p.get('kind', 'news') == 'news' and p.get('date') and not p.get('spare')]
 
 
 def offer(history, most=3):
@@ -101,11 +105,13 @@ def rules(script):
     """What the checker is told about the shape."""
     f = FORMATS.get(script.get('format'))
     if not f: return ''
-    return (f'The scenes should follow this order: {json.dumps(f["scenes"])}. Reject it if a scene clearly does something else, or if it '
-            'puts an assumption, a claim or a saving into the mouth of the sources that they do not state. ')
+    return (f'It was asked to follow this order: {json.dumps(f["scenes"])}. The order is a guide to its style, so never reject a draft because a '
+            'scene or the hook follows it loosely or words it differently. Do reject it if it puts an assumption, a claim or a saving into the '
+            'mouth of the sources that they do not state. ')
 
 
 def labels(script):
-    f = FORMATS.get(script.get('format'))
     n = len(script.get('scenes', []))
+    if script.get('spare') and n == len(SPARE): return list(SPARE)
+    f = FORMATS.get(script.get('format'))
     return list(f['labels']) if f and n == len(f['labels']) and script.get('kind') != 'lesson' else [''] * n
