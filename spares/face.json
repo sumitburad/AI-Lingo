@@ -5,6 +5,9 @@
  "format": "spare",
  "topic": "How face unlock works in the dark",
  "term": "Depth map",
+ "source_ids": [
+  1
+ ],
  "caption": "How does a phone recognise your face in total darkness?\n\nApple’s Face ID projects thousands of invisible dots and measures how they land, which gives a depth map: your face as heights, not only as a picture. Apple says false matches are likelier for twins, lookalike siblings and children under 13.\n\n#AI #FaceID #DepthMap #ComputerVision #AILingo\n\nSources (AI-assisted explainer):\nApple Support | 2026-09-18 | https://support.apple.com/102381",
  "sources": [
   {
@@ -77,10 +80,10 @@
     "show": "heap",
     "items": [
      "star",
-     "person"
+     "star"
     ],
     "labels": [
-     "one dot",
+     "a few dots",
      "thousands"
     ]
    }
@@ -116,20 +119,21 @@
    "narration": "Look closer. Apple puts a random stranger’s chance below one in a million, but says it’s higher for twins, lookalike siblings and children under thirteen.",
    "punch": "twins",
    "visual": {
-    "show": "grid",
+    "show": "lens",
     "items": [
-     "lock",
-     "key"
+     "lock"
     ],
     "labels": [
-     "one in a million"
+     "a stranger",
+     "under one",
+     "in a million"
     ]
    },
    "visual2": {
     "show": "spotlight",
     "items": [
      "person",
-     "book",
+     "person",
      "mirror"
     ],
     "labels": [

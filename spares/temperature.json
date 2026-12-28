@@ -5,6 +5,9 @@
  "format": "spare",
  "topic": "Why chatbots change their answers",
  "term": "Temperature",
+ "source_ids": [
+  1
+ ],
  "caption": "Why can a chatbot answer the same question in different ways?\n\nIt gives every possible next word a probability, then draws one. A setting called temperature decides how strictly it keeps to the likeliest word. Low suits technical writing, higher suits brainstorming, and neither one checks the facts for you.\n\n#AI #Chatbots #Temperature #GenerativeAI #AILingo\n\nSources (AI-assisted explainer):\nIBM | 2026-04-02 | https://www.ibm.com/think/topics/llm-temperature",
  "sources": [
   {

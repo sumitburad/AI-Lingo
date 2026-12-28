@@ -130,3 +130,20 @@ repeat. Lessons and news both use it. `REEL_EXTRAS` without `deep` (or `none`) b
 - Pictures: `board.py` builds each picture from one of twenty layouts and the ninety-odd clay things in `things.py`, chosen for the line being
   said. Before a Reel is drawn, `freshen()` swaps any repeat: no layout twice in one Reel, no opening layout from the last six Reels, no
   identical picture from the last 120, and the older fixed drawings rest for 14 Reels. The props at the sides move on with every Reel.
+
+## 12. Five ideas from the blueprint (28 Dec)
+
+- Shapes (`formats.py`, extra `formats`): a news Reel takes one of five shapes: how it works; sounds like, and the catch; before and after; what
+  changed, who it affects, should you care; one number, explained. The writer picks from the three that have rested longest, and the last two
+  news Reels' shapes are never offered. A small label over each heading shows the step. `state.json` keeps each Reel's `format`.
+- Full articles (`articles.py`, extra `articles`): up to 14 stories are opened on their publishers' own sites, taking turns between publishers. A page that
+  robots.txt closes or that is for subscribers is left alone and its feed text is used. Every fact needs a quote that is in the article word for
+  word, with its numbers in it, before the independent check reads the draft. An article's text is never saved.
+- Spare Reels (`spares.py`, `spares/*.json`): when an automatic run fails, the `spare` job posts the next spare Reel in its slot, and the issue says so.
+  A run you cancel posts nothing. To make a spare's video, run **Daily AI Reel** from another branch with `script_file` set to
+  `spares/<id>.json`; it is kept on a release called `spare-<id>`. Each is shown once.
+- More than one AI: writing goes through `GEMINI_MODEL`, then each of `GEMINI_BACKUP_MODEL` (each has its own free daily limit), then, only if the
+  secret `OPENROUTER_API_KEY` exists, OpenRouter's free models (`OPENROUTER_MODELS`; models that cost money are skipped). The checks are the same for all.
+- Weekly key check (`check-connections.yml`, `keycheck.py`): Mondays, all keys are tested without posting anything. If one fails, the Instagram token ends within
+  14 days or fewer than two spares are left, an issue assigned to you says what to do. It closes when the check passes.
+- Back to before: set the variable `REEL_EXTRAS` to `deep` for news without shapes and full articles (it then applies to lessons too), or revert the merge.
