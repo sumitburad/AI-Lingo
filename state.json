@@ -739,11 +739,8 @@
         "artist": "Giulio Cercato"
       },
       "media_id": "17998930416098629"
-    }
-  ],
-  "pending": {
-    "container": "17938744251423983",
-    "record": {
+    },
+    {
       "video_sha256": "1b4c7610ce106dd9a15a495acd8140c51d783b5f797754a9c63cd75b76aad835",
       "date": "2026-12-28",
       "kind": "news",
@@ -774,11 +771,11 @@
         "audio_id": "981174716484269",
         "title": "Feels Good (Instrumental)",
         "artist": "d.higgs"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-28-1798428607",
-    "cover_id": "tech-reels/2026-12-28-1798428607-cover"
-  },
+      },
+      "media_id": "17988307395131832"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
