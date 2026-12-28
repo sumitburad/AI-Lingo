@@ -100,7 +100,7 @@ CHECK = ('The lesson is meant to teach more than a definition. Also reject it if
          'teacher\'s notes are given, reject any number, name or date that differs from them. ')
 
 
-def news_prompt(prompt, history, old):
+def news_prompt(prompt, history, old, shape=''):
     """The news prompt, turned into a senior teacher's: the same rules on facts, more understanding, board pictures."""
     swaps = [
         ('Make a 20 to 28 second English Reel', 'Make a 35 to 45 second English Reel, told by a senior professor,'),
@@ -112,10 +112,10 @@ def news_prompt(prompt, history, old):
          'news to their world where it is true: studies, first jobs, phones, creating, money.\nTEACH SOMETHING REAL. Give the facts '
          'that matter, then explain what is behind them. Cut lines the viewer could have guessed or that repeat another.\n'),
         (prompt[prompt.index('Use exactly five scenes:'):prompt.index('No stage directions')],
-         'Use exactly five scenes: 1 hook; 2 the news: who did what, attributed, with the one or two details from the sources that '
+         shape or ('Use exactly five scenes: 1 hook; 2 the news: who did what, attributed, with the one or two details from the sources that '
          'matter most; 3 the term: what it means and how it works, through one everyday comparison; 4 look closer: the reason behind '
          'the news, the trade-off or the limit, as far as the sources and general knowledge support it; 5 the takeaway: one line '
-         'worth remembering that echoes the hook. ' + NEWS_LENGTHS + ' '),
+         'worth remembering that echoes the hook. ' + NEWS_LENGTHS + ' ')),
         (prompt[prompt.index('For each scene choose the picture'):prompt.index('The caption <= 800')],
          '\n' + pictures(history, old) + '\nPictures that fit their lines, from another Reel: '
          + json.dumps([{'line': x['narration'], 'visual': x['visual'], 'visual2': x['visual2']} for x in LESSON_EXAMPLE['scenes'][1:4]], ensure_ascii=False)

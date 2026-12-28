@@ -595,12 +595,12 @@ def bright(color):
     return .299*r+.587*g+.114*b>140
 
 
-def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False):
+def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False,step=False):
     look=look or STAGE['look']
     if clay and clay!='source':
         # The same heading, made of clay letters with their own soft shadow.
         from clay import clayify
-        return clayify(title_layer(lines,i,brand,tag,most,look,kicker,'source'),4.2,contact=(3,6,4.,.55))
+        return clayify(title_layer(lines,i,brand,tag,most,look,kicker,'source',step),4.2,contact=(3,6,4.,.55))
     source=clay=='source'  # Drawn to be made into clay: no printed outlines or hard shadows.
     base,_,fg,accent=look.palette(i)
     im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
@@ -622,7 +622,13 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False):
         # own dark label instead.
         layout,centred='sticker',False
     top=156
-    if kicker:
+    if kicker and step:
+        # The name of this step in a news Reel's shape, such as BEFORE and NOW, large enough to read on a phone.
+        f=face('mono',31);width=f.getlength(kicker);x=W/2-width/2 if centred else 50;top-=8
+        d.rounded_rectangle((x-16,top-4,x+width+16,top+42),radius=23,fill=accent)
+        d.text((x,top+19),kicker,font=f,anchor='lm',fill=INK if bright(accent) else PAPER)
+        top+=64
+    elif kicker:
         # A small label above the heading, such as WORD OF THE DAY over a lesson's hook.
         d.text((W/2 if centred else 48,top),kicker,font=face('mono',19),anchor='mt' if centred else 'lt',fill=accent)
         top+=36
@@ -958,6 +964,10 @@ class Reel:
             self.art=lambda d,i,u:lesson_scene(d,script,i,u)
         else:
             from lesson_art import news_scene
+            if script.get('format'):
+                # The Reel's shape, in a small label over each heading, such as BEFORE and NOW.
+                import formats
+                self.kickers=formats.labels(script)
             self.art=(lambda d,i,u:news_scene(d,script,i,u)) if extras.on('deep') else (lambda d,i,u:picture(d,scenes[i],u,news=True))
         if self.style=='3d':
             try:
@@ -975,7 +985,7 @@ class Reel:
             first=scenes[0]
             self.headline=headline_layer(first['heading'],first.get('punch'),'#ffd23f')
         # Two-line headings leave a lesson's taller pictures clear.
-        self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson else 3,self.look,self.kickers[i],self.clay)
+        self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson or (self.kickers[i] and script.get('format')) else 3,self.look,self.kickers[i],self.clay,bool(script.get('format')))
                      for i,h in enumerate(self.headings)]
         if hindi:
             self.subs=[captions(s['subtitle_hi'],caption_face) for s in scenes]

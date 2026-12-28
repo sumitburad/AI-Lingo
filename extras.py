@@ -10,12 +10,15 @@ Each one is off unless REEL_EXTRAS names it, so the daily Reels stay as they are
   deep      Sumit's 26 Dec notes, for lessons and news: a senior teacher's voice, more depth on fewer points (lessons get
             a sixth scene that looks closer), facts from notes.json, and pictures built on the teacher's board that
             don't repeat from Reel to Reel (board.py)
-REEL_EXTRAS=all turns on all six. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
+  formats   Sumit's 28 Dec yes to the blueprint, news only: the Reel takes one of five shapes (formats.py), and never the
+            shape of the last two news Reels
+  articles  the same yes, news only: facts come from the full article, each held to an exact quote from it (articles.py)
+REEL_EXTRAS=all turns on all of them; formats and articles change nothing in a lesson. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
 with the on-screen headings and cards still in English."""
 
 import os
 
-NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach', 'deep')
+NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach', 'deep', 'formats', 'articles')
 
 
 def chosen():

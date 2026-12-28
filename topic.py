@@ -143,7 +143,7 @@ def read_page(url, request):
     date = m.get('article:published_time') or ld.get('datePublished') or ''
     site = plain(m.get('og:site_name') or '') or urlsplit(url).hostname.removeprefix('www.')
     text = body if description and description[:60] in body else (description + ' ' + body).strip()
-    return {'title': title[:240], 'text': text[:3000], 'date': date[:25], 'site': site[:60]}
+    return {'title': title[:240], 'text': text[:9000], 'date': date[:25], 'site': site[:60]}
 
 
 def sources(topic, request):
