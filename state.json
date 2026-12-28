@@ -773,11 +773,8 @@
         "artist": "d.higgs"
       },
       "media_id": "17988307395131832"
-    }
-  ],
-  "pending": {
-    "container": "17938797912423983",
-    "record": {
+    },
+    {
       "video_sha256": "ee327cbe45d7e40864066ffa7cdeb6beef9a89b61862e2543f7f76c21eb3daf6",
       "date": "2026-12-28",
       "kind": "lesson",
@@ -801,11 +798,11 @@
         "audio_id": "753342380593795",
         "title": "Shine (Instrumental)",
         "artist": "Tony Dark Eyes"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-28-1798464610",
-    "cover_id": "tech-reels/2026-12-28-1798464610-cover"
-  },
+      },
+      "media_id": "18175948735471458"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
