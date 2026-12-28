@@ -120,7 +120,9 @@ def news_prompt(prompt, history, old, shape=''):
          '\n' + pictures(history, old) + '\nPictures that fit their lines, from another Reel: '
          + json.dumps([{'line': x['narration'], 'visual': x['visual'], 'visual2': x['visual2']} for x in LESSON_EXAMPLE['scenes'][1:4]], ensure_ascii=False)
          + '\nEvery scene has "visual"; scenes 2, 3 and 4 also have "visual2" for the second half of '
-         'their line. No picture may suggest something the sources do not say.\n'),
+         'their line. No picture may suggest something the sources do not say. A thing stands only for itself: never a hospital for a company, a teacher '
+         'for a user or food for data. When the list has nothing the line talks about, use person, laptop, phone, paper, box, chip or lock, or the things '
+         'from the everyday comparison while it is being told.\n'),
         ('"visual":"..."}', '"visual":{"show":"...","items":["..."],"labels":["..."]},"visual2":{"show":"...","items":["..."],"labels":["..."]}}'),
     ]
     for a, b in swaps:

@@ -87,7 +87,9 @@ def plan(names, lengths):
     """The part of the news prompt that sets the order of the scenes."""
     text = ('THE SHAPE. Use exactly five scenes in one of these shapes. Choose the shape whose description suits the story you picked '
             'and the facts in its article, follow its order, and return its key as "format". The names in capitals are shown on screen '
-            'by the app, so do not write them in headings or say them.\n')
+            'by the app, so do not write them in headings or say them, but every line must still make sense to someone who only listens: answer in whole '
+            'sentences, never with a loose "Only if". Each line picks up from the one before. Bring in the term through what it does in this story, never '
+            'with "This uses" or "This is called".\n')
     for key in names:
         f = FORMATS[key]
         text += f'- "{key}" ({f["name"]}). Suits {f["suits"]}. ' + ' '.join(f'{n}: {s}.' for n, s in enumerate(f['scenes'], 1))
