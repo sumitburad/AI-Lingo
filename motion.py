@@ -1089,7 +1089,8 @@ class Reel:
             add(i,self.moment(i,ts),ts)
         add(0,.8)  # The cover.
         plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
-        if not self.demo and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
+        # News in shapes and spare Reels keep the board to themselves: kettles and lamps at the sides drew the eye away from it.
+        if not self.demo and not self.script.get('format') and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
             # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
             import tempfile
             from props3d import fetch

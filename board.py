@@ -38,8 +38,19 @@ def tag(o, x, y, text, color=PAPER, size=25, most=190):
     if not text: return
     text = str(text)
     f = face('bold', 100)
-    size = min(size, most/max(1, f.getlength(text)/100))
-    w = f.getlength(text)*size/200 + 12
+    # `most` is the whole label's width, edges included, so neighbours never touch.
+    fits = min(size, (most - 22)/max(1, f.getlength(text)/100))
+    if fits < min(size, 19) and ' ' in text:
+        # Too small to read on one line: two lines, split where they come out most even.
+        words = text.split()
+        rows = min(((' '.join(words[:k]), ' '.join(words[k:])) for k in range(1, len(words))), key=lambda r: max(map(f.getlength, r)))
+        size = min(size, 21, (most - 22)/(max(map(f.getlength, rows))/100))
+        w = max(map(f.getlength, rows))*size/200 + 11; y += size*.35
+        o.box(x - w, y - size*1.25, x + w, y + size*1.25, color, 9, 3)
+        o.text(x, y - size*.55, rows[0], size); o.text(x, y + size*.55, rows[1], size)
+        return
+    size = fits
+    w = f.getlength(text)*size/200 + 11
     o.box(x - w, y - size*.78, x + w, y + size*.78, color, 9, 3)
     o.text(x, y, text, size)
 

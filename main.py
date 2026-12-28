@@ -228,7 +228,7 @@ def second_ai(prompt,checking=False):
     names=[m.strip() for m in (os.getenv('OPENROUTER_MODELS') or OPENROUTER_FREE).split(',') if m.strip()]
     # The checker asks the other model first, so a script isn't judged by the model that wrote it.
     for model in names[::-1] if checking else names:
-        if not (model.endswith(':free') or model=='openrouter/free'):
+        if not model.endswith(':free'):
             print('Skipped a paid OpenRouter model; only free ones are used:',one_line(model,60)); continue
         try:
             r=safe_request('POST','https://openrouter.ai/api/v1/chat/completions',headers={'Authorization':'Bearer '+require('OPENROUTER_API_KEY')},timeout=170,
@@ -240,7 +240,7 @@ def second_ai(prompt,checking=False):
             print(f'The second AI could not answer ({one_line(model,60)}): '+one_line(e if isinstance(e,RuntimeError) else type(e).__name__,120))
     return None
 
-OPENROUTER_FREE = 'nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/free'
+OPENROUTER_FREE = 'nvidia/nemotron-3-ultra-550b-a55b:free,z-ai/glm-5.3:free'
 
 def ask_json(prompt,checking=False):
     body={'contents':[{'parts':[{'text':prompt}]}], 'generationConfig':{'responseMimeType':'application/json'}}
