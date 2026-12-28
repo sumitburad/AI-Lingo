@@ -775,7 +775,37 @@
       "media_id": "17988307395131832"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17938797912423983",
+    "record": {
+      "video_sha256": "ee327cbe45d7e40864066ffa7cdeb6beef9a89b61862e2543f7f76c21eb3daf6",
+      "date": "2026-12-28",
+      "kind": "lesson",
+      "topic": "Feature",
+      "term": "Feature",
+      "sources": [],
+      "visuals": [
+        "numbers:ruler+ladder",
+        "versus:shop+calculator",
+        "blank:gear",
+        "sort:ruler+battery+shop+bus",
+        "heap:bat+ball",
+        "line:ruler+ladder+bus",
+        "funnel:ruler+ladder+wallet",
+        "gate:wifi+speaker",
+        "scale:gear+hammer"
+      ],
+      "hook": "What is a feature, and how does AI use it to predict rent?",
+      "seconds": null,
+      "music": {
+        "audio_id": "753342380593795",
+        "title": "Shine (Instrumental)",
+        "artist": "Tony Dark Eyes"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-28-1798464610",
+    "cover_id": "tech-reels/2026-12-28-1798464610-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
