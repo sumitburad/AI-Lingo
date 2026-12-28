@@ -1555,18 +1555,20 @@
       "hook": "Why is your payment app suddenly on high alert across Asia? Discover how AI and social engineering are changin",
       "seconds": null,
       "youtube_id": "R7wORTwwl_Y"
+    },
+    {
+      "video_sha256": "ee327cbe45d7e40864066ffa7cdeb6beef9a89b61862e2543f7f76c21eb3daf6",
+      "date": "2026-12-28",
+      "kind": "lesson",
+      "topic": "Feature",
+      "term": "Feature",
+      "sources": [],
+      "hook": "What is a feature, and how does AI use it to predict rent?",
+      "seconds": null,
+      "youtube_id": "8r-m-8GV_EM"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "ee327cbe45d7e40864066ffa7cdeb6beef9a89b61862e2543f7f76c21eb3daf6",
-    "date": "2026-12-28",
-    "kind": "lesson",
-    "topic": "Feature",
-    "term": "Feature",
-    "sources": [],
-    "hook": "What is a feature, and how does AI use it to predict rent?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
