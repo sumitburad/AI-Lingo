@@ -375,10 +375,10 @@ def waves(o, u, it, la):
 
 def locked(o, u, it, la):
     # Something is held back behind a locked door: the money stays until the check is made.
-    p = ramp(u, .1, .45); back = 16*math.sin(math.pi*ramp(u, .45, .7))
+    o = o.at(0, -34, .94); p = ramp(u, .1, .45); back = 16*math.sin(math.pi*ramp(u, .45, .7))
     o.box(-206, 104, 206, 118, WOOD, 6)
     thing(o, 'vault', 92, 6, 2.15, u)
-    thing(o, it[0], -186 + 66*p - back, 52, 1.5, u)
+    thing(o, it[0], -158 + 38*p - back, 52, 1.5, u)
     if u > .45: thing(o, 'cross', -120, -46, .8*ramp(u, .45, .55), u)
     tag(o, -128, 138, pick(la, 0), size=23, most=150); tag(o, 92, 138, pick(la, 1), size=23, most=190)
 

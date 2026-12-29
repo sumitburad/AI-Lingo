@@ -740,7 +740,8 @@ def news_scene(draw, script, i, u):
     else:
         late = second and u >= turn
         shows = {**scene, 'visual': second} if late else scene
-        y, zoom = (640, 1.02) if i == 0 and STAGE.get('wrong') else (628, .95) if isinstance(news_visual(shows), dict) else (659, 1)
+        y, zoom = (604, .97) if i == 0 and STAGE.get('wrong') else (628, .95) if isinstance(news_visual(shows), dict) else (659, 1)
+        if STAGE.get('heard') is not None and i and isinstance(news_visual(shows), dict): y, zoom = 606, .92  # Labels stay clear of a two-line caption.
         picture(draw, shows, (u - turn)/(1 - turn) if late else u/turn if second else u, 341, y, zoom, news=True)
 
 
@@ -755,7 +756,7 @@ def lesson_scene(draw, script, i, u):
     if closing(draw, script, i, u): return
     if i == 0 and isinstance(lesson_visual(scene) if scene.get('visual') else None, dict):
         # The learner asks from the left; the board stands to the right.
-        x, y, zoom = (424, 640, .82) if STAGE.get('wrong') else (436, 640, .8)
+        x, y, zoom = (424, 610, .82) if STAGE.get('wrong') else (436, 640, .8)
     elif isinstance(second if second and u >= turn else lesson_visual(scene), dict):
         # Boards carry labels at the bottom, so they sit a little higher, clear of the card and the captions.
         y, zoom = (502, .7) if i == 2 else (y, zoom) if i == last else (628, .95)

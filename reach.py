@@ -415,7 +415,7 @@ def sheet(script, words, cuts, shares, plan, soft):
 
 
 PUSH, HEADER_END = 1.15, 362   # How far the opening's framing and the 3D camera move in together, and where a two-line header ends.
-SAFE = (36, 646, 236, 900)   # Left, right, top and bottom of the 682 by 1213 picture that apps' buttons and the captions leave free.
+SAFE = (36, 646, 236, 842)   # Left, right, top and bottom of the 682 by 1213 picture that apps' buttons and two lines of captions leave free.
 
 
 def clashes(reel):
