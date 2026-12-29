@@ -83,10 +83,10 @@ def download(session, slug, folder):
 
 def allowed(slug, info, theme):
     # With a theme, only what its list names, by the whole words of the model's own name (reach.SET_PIECES).
-    from reach import SET_PIECES
+    from reach import NEVER_ON_SET, SET_PIECES
     words = set(re.findall(r'[a-z]+', (slug + ' ' + str(info.get('name', ''))).lower().replace('_', ' ')))
     polys = info.get('polycount')
-    return bool(words & {w for x in SET_PIECES.get(theme, ()) for w in ([x] if '_' not in x else [x.replace('_', '')])}) and \
+    return not words & NEVER_ON_SET and bool(words & {w for x in SET_PIECES.get(theme, ()) for w in ([x] if '_' not in x else [x.replace('_', '')])}) and \
         not (isinstance(polys, (int, float)) and polys > MAX_POLYS)
 
 

@@ -1176,6 +1176,7 @@ class Reel:
             from props3d import fetch
             # The morning and evening Reels used to share the day's props; now each takes the next ones in line.
             plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None,
+                                **({'count':2} if self.reach else {}),  # More drew the eye away from the board.
                                 theme=self.script.get('theme','study') if self.reach else None)
             plan['props_seed']=self.look.n if extras.on('deep') else dt.date.today().toordinal()
         print(f'3D poses to render: {len(frames)}')

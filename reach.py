@@ -30,7 +30,7 @@ DANGLING = re.compile(r'\b(?:the|a|an|to|of|with|and|or|but|if|for|from|your|the
 SMALL = set('the a an and or but of to in on at for with by from is are was were be been it its this that these those your you my our their his her they we he she '
             'i as if so than then not no do does did can could will would may might have has had just only more most very what how why when who which where one '
             'into out up over about before after all any some each every other another same new own like there here them us me too also now still because something someone than don often usually very where while below above under around always almost every though '
-            'another through first themselves yourself really things thing isn doesn'.split())
+            'another through first themselves yourself really things thing isn doesn until already whether together'.split())
 SCALE = r'(?:percent|hundred|thousand|million|billion|trillion|lakh|crore|times)'
 COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi', 'US', 'UK', 'EU', 'America', 'American', 'India', 'Indian', 'Hindi', 'English', 'China', 'Chinese', 'Europe', 'European'}
 
@@ -62,6 +62,8 @@ SET_PIECES = {
     'health': ('stethoscope', 'medical', 'first_aid', 'microscope'),
     'money': ('calculator', 'coin', 'coins', 'safe', 'register'),
 }
+# Sumit named these as clutter, whatever the theme.
+NEVER_ON_SET = {'light', 'lights', 'lamp', 'lamps', 'lantern', 'candle', 'candles', 'candlestick', 'candelabra', 'chandelier', 'kettle', 'teapot', 'pot', 'planter', 'vase'}
 THEME_WORDS = (('security', r'secur|hack|scam|password|attack|malware|privacy|fraud|clon|fake|deepfake|leak'), ('health', r'medic|health|doctor|hospital|disease|patient'),
                ('money', r'money|bank|price|pay|loan|market|invest'), ('media', r'video|music|voice|audio|image|photo|film|song'),
                ('travel', r'traffic|travel|\bmap|road|\bcar\b|flight|route'), ('science', r'scien|research|physics|biolog|lab\b|space'),
@@ -391,7 +393,7 @@ def sheet(script, words, cuts, shares, plan, soft):
     return rows
 
 
-SAFE = (24, 658, 236, 900)   # Left, right, top and bottom of the 682 by 1213 picture that apps' buttons and the captions leave free.
+SAFE = (36, 646, 236, 900)   # Left, right, top and bottom of the 682 by 1213 picture that apps' buttons and the captions leave free.
 
 
 def clashes(reel):

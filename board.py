@@ -494,7 +494,7 @@ def wrong(o, spec, u, text):
     r *= 1 + .05*abs(math.sin(u*14))
     o.oval(x, y, r, r, None, RED, 10)
     f = face('bold', 100); size = min(31, 190/max(1, f.getlength(text)/100)); w = f.getlength(text)*size/200 + 15
-    x = max(-222 + w, min(222 - w, x)); top = y - r - (16 if spec['show'] in ('steps', 'bridge', 'line') else 2)
+    x = max(-206 + w, min(206 - w, x)); top = y - r - (16 if spec['show'] in ('steps', 'bridge', 'line') else 2)
     boxed(o, x, top, w, size*.86, text)
     o.box(x - w, top - size*.86, x + w, top + size*.86, RED, 10); o.text(x, top, text, size, PAPER)
 
