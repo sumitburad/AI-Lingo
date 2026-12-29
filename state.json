@@ -833,11 +833,8 @@
         "artist": "Alex G"
       },
       "media_id": "18148087522615352"
-    }
-  ],
-  "pending": {
-    "container": "17938922136423983",
-    "record": {
+    },
+    {
       "video_sha256": "29d8f64b47770042434134f2283b9535629ea426a1a65d4b045373b164dfd11a",
       "date": "2026-12-29",
       "kind": "lesson",
@@ -860,11 +857,11 @@
         "audio_id": "1504661446894951",
         "title": "Secrets (Instrumental)",
         "artist": "GEEZ"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-29-1798551005",
-    "cover_id": "tech-reels/2026-12-29-1798551005-cover"
-  },
+      },
+      "media_id": "18053750360684489"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
