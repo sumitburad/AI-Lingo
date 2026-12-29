@@ -1424,6 +1424,7 @@ def given_script(history):
     if path.suffix!='.json' or Path(__file__).parent.resolve() not in path.parents: raise RuntimeError('SCRIPT_FILE must be a JSON file in this repository')
     d=json.loads(path.read_text(encoding='utf-8'))
     if kind_of(d)=='lesson': validate(d,None,[])
+    lint(d,last_look=True)
     refresh_pictures(d,history)
     print('Using the script given:',one_line(d['term'],60))
     return d

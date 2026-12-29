@@ -40,7 +40,7 @@ on:
         type: boolean
         default: false
       extras:
-        description: 'Optional - try any of headline, pictures, learner, comment, teach, deep, all or none (the REEL_EXTRAS variable sets a default)'
+        description: 'Optional - try any of headline, pictures, learner, comment, teach, deep, formats, articles, reach, all or none (the REEL_EXTRAS variable sets a default)'
         type: string
         default: ''
       voice_language:
@@ -141,7 +141,7 @@ jobs:
       # Changes from the 22 Dec reference Reels and Sumit's 23 Dec notes (extras.py).
       # Sumit said yes on 23 Dec: lessons use all of them (English).
       # From his 26 Dec note, news uses the deep one: a senior teacher's voice, more depth and pictures that don't repeat.
-      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || (inputs.reel_type == 'lesson' && 'all' || 'deep,formats,articles') }}
+      REEL_EXTRAS: ${{ inputs.extras || vars.REEL_EXTRAS || (inputs.reel_type == 'lesson' && 'all' || 'deep,formats,articles,reach') }}
       REEL_VOICE_LANGUAGE: ${{ (inputs.voice_language && inputs.voice_language != 'default') && inputs.voice_language || vars.REEL_VOICE_LANGUAGE || 'english' }}
       LEARNER_VOICE: ${{ vars.LEARNER_VOICE || 'Puck' }}
     steps:

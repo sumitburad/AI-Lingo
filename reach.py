@@ -29,7 +29,8 @@ HALF = re.compile(r'^(?:only (?:if|when|because|after)|if|unless|because|althoug
 DANGLING = re.compile(r'\b(?:the|a|an|to|of|with|and|or|but|if|for|from|your|their|its|than|that|which|because|when|as|by|in|on|at|is|are)$', re.I)
 SMALL = set('the a an and or but of to in on at for with by from is are was were be been it its this that these those your you my our their his her they we he she '
             'i as if so than then not no do does did can could will would may might have has had just only more most very what how why when who which where one '
-            'into out up over about before after all any some each every other another same new own like there here them us me too also now still'.split())
+            'into out up over about before after all any some each every other another same new own like there here them us me too also now still because something someone than don often usually very where while below above under around always almost every though '
+            'another through first themselves yourself really things thing isn doesn'.split())
 SCALE = r'(?:percent|hundred|thousand|million|billion|trillion|lakh|crore|times)'
 COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi', 'US', 'UK', 'EU', 'America', 'American', 'India', 'Indian', 'Hindi', 'English', 'China', 'Chinese', 'Europe', 'European'}
 

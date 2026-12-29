@@ -101,7 +101,7 @@ Instagram adds an international song under the narration when it posts the Reel,
 ## 9. Talking robot and weekly watch-time report
 
 - In the 3D look the clay robot talks: Rhubarb Lip Sync (free, MIT licence) listens to the narration, helped by its text, and gives a mouth shape for each moment, and the robot's mouth takes that shape in each pose. If Rhubarb can't be installed or fails, the robot keeps its usual smile.
-- **Weekly watch-time report** runs on Sundays (and from the Actions tab) and opens an issue with Instagram's own stats for the last two weeks of Reels, best held first: average watch time, how much of each Reel that is, the estimated skip rate, reach, saves and shares, with each Reel's hook. It needs the access token to carry the permission `instagram_manage_insights` (an optional addition in the Unified login configuration); until it does, the issue lists the steps to add them. It never posts anything.
+- **Weekly watch-time report** runs on Sundays (and from the Actions tab) and opens an issue with Instagram's own stats for the last two weeks of Reels, best held first: how many stayed past three seconds, how much of the Reel was watched, plays per person, reach, sends and saves per 1,000 people, likes, comments and reposts, with each Reel's hook. It compares Reels made with the reach rules (section 13) with those before, and adds YouTube's views, likes and comments. YouTube's watched share, shares and "stayed to watch" also need the scope `yt-analytics.readonly` on the YouTube token. It needs the access token to carry the permission `instagram_manage_insights` (an optional addition in the Unified login configuration); until it does, the issue lists the steps to add them. It never posts anything.
 
 ## 10. Lesson look from 23 Dec (extras.py)
 
@@ -135,7 +135,7 @@ repeat. Lessons and news both use it. `REEL_EXTRAS` without `deep` (or `none`) b
 
 - Shapes (`formats.py`, extra `formats`): a news Reel takes one of five shapes: how it works; sounds like, and the catch; before and after; what
   changed, who it affects, should you care; one number, explained. The writer picks from the three that have rested longest, and the last two
-  news Reels' shapes are never offered. A small label over each heading shows the step. `state.json` keeps each Reel's `format`.
+  news Reels' shapes are never offered. In every shape the useful part comes in scene 4. `state.json` keeps each Reel's `format`.
 - Full articles (`articles.py`, extra `articles`): up to 14 stories are opened on their publishers' own sites, taking turns between publishers. A page that
   robots.txt closes or that is for subscribers is left alone and its feed text is used. Every fact needs a quote that is in the article word for
   word, with its numbers in it, before the independent check reads the draft. An article's text is never saved.
@@ -147,3 +147,19 @@ repeat. Lessons and news both use it. `REEL_EXTRAS` without `deep` (or `none`) b
 - Weekly key check (`check-connections.yml`, `keycheck.py`): Mondays, all keys are tested without posting anything. If one fails, the Instagram token ends within
   14 days or fewer than two spares are left, an issue assigned to you says what to do. It closes when the check passes.
 - Back to before: set the variable `REEL_EXTRAS` to `deep` for news without shapes and full articles (it then applies to lessons too), or revert the merge.
+
+## 13. Reach and retention rules (29 Dec, `reach.py`, extra `reach`)
+
+- Opening: the question names who is affected and how it goes wrong, the header uses the same word, and the first frame shows the failure: the last thing in
+  the picture has a red ring and a red plate such as NO PROMPT. A news failure must be one the article reports. A lesson whose term has no honest failure leaves it out.
+- Timed to the voice: labels, badges and checklist lines appear as they are said, the second picture takes over at the script's `turn`, and every name or figure that is said
+  gets a badge. At most two small texts beside the one header line and the captions. Captions have one lit word.
+- Movement: the framing changes with every new picture and at least every five seconds. News scenes change with a quick whip, lessons keep their soft fades. If no
+  scene starts at 8 to 12 or 20 to 25 seconds, the wall changes its shade there.
+- Ending: a checklist of two or three things to do, ticked as they are said. The video ends 0.45 seconds after the last word.
+- Pace: the voice is brought to between 136 and 158 words a minute, and no pause is longer than 0.4 seconds.
+- Set: free 3D models at the sides only from the list for the Reel's theme (`SET_PIECES`); nothing fits means an empty set.
+- Check before recording: fillers, half sentences, long sentences, a missing failure, header and labels, mixed ideas in a picture, the checklist, then overlaps and the safe area.
+  The writer gets one chance to fix what it finds; an unfinished last line, a filler or a missing failure stops that draft.
+- The beat sheet (start, end, words, picture, action, exit) is in `script.json` under `beats` and in the run's log.
+- Back to before: leave `reach` out of `REEL_EXTRAS`.
