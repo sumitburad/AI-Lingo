@@ -14,7 +14,7 @@ import math
 import re
 
 from motion import INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, STAGE, clamp, curve, face, lens, ramp, star
-from things import CREAM, GOLD, GREY, LEAF, STEEL, WOOD, arc, known, thing
+from things import CREAM, GOLD, GREY, LEAF, STEEL, WOOD, arc, known, named, thing
 
 FELT = ('#2c4060', '#3a2942', '#22392b', '#47242f', '#203b38', '#5b3a2a')
 SHADES = (SKY, MINT, LILAC, '#ffbc64', '#f4a7c4', '#a9d18e')
@@ -474,6 +474,9 @@ def name_of(spec):
     return spec['show'] + ':' + '+'.join(spec['items'])
 
 
+PLAIN = {'lens', 'versus', 'bridge', 'steps', 'line', 'spotlight'}
+
+
 def swap(spec, avoid, last_used, anyway=()):
     """The same things in another layout of the same kind, the one that has rested longest. None if there is none."""
     options = []
@@ -481,10 +484,13 @@ def swap(spec, avoid, last_used, anyway=()):
         if spec['show'] in kind: options += [x for x in kind if x != spec['show'] and x not in avoid and x not in options]
     options += [x for x in anyway if x != spec['show'] and x not in avoid and x not in options]
     ones = len(spec['items'])
+    # Layouts that only set things side by side or in a row come first: a cycle, a balance or a funnel would say more than the words do.
+    plain = ('lens',) if ones == 1 else ('versus', 'bridge') if ones == 2 else ('steps', 'line', 'spotlight')
+    if spec['show'] in PLAIN: options += [x for x in plain if x != spec['show'] and x not in avoid and x not in options]
     same = spec['show'] not in OWN_LABELS
     options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('call', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
     if not options: return None
-    show = min(options, key=lambda x: last_used.get(x, -1))
+    show = min(options, key=lambda x: (x not in PLAIN, last_used.get(x, -1)))
     return {'show': show, 'items': spec['items'], 'labels': spec['labels'] if same and show not in OWN_LABELS else []}
 
 
@@ -527,9 +533,9 @@ def fallback(scene, used, history, old):
     old drawing that has rested longest."""
     text = ' '.join(str(scene.get(k, '')) for k in ('narration', 'heading', 'body')).lower()
     seen = {v for reel in history[-MEMORY:] for v in reel}
-    for word in re.findall(r'[a-z]+', text):
-        spec = {'show': 'lens', 'items': [known(word)], 'labels': []}
-        if len(word) > 2 and known(word) and 'lens' not in used and name_of(spec) not in seen: return spec
+    for thing_ in named(text):
+        spec = {'show': 'lens', 'items': [thing_], 'labels': []}
+        if 'lens' not in used and name_of(spec) not in seen: return spec
     last = {v: n for n, reel in enumerate(history) for v in reel}
     return min((x for x in old if x not in used), key=lambda x: last.get(x, -1))
 

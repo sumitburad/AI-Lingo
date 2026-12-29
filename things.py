@@ -4,6 +4,7 @@ Each one is drawn around (0, 0) inside a box of about 100 by 100, standing on y 
 other illustrations, so it becomes a clay model in 3D, a clay piece in 2D or a flat drawing without extra work."""
 
 import math
+import re
 
 from motion import INK, LILAC, MINT, ORANGE, PAPER, RED, SKY, curve, star
 
@@ -586,7 +587,7 @@ THINGS['star'] = starry
 # Other names a script may use for the same thing.
 ALSO = {'tea': 'chai', 'cup': 'coffee', 'mug': 'coffee', 'jar': 'honey', 'fruit': 'apple', 'notebook': 'book', 'library': 'books',
         'pen': 'pencil', 'document': 'paper', 'note paper': 'paper', 'letter': 'envelope', 'mail': 'envelope', 'email': 'envelope',
-        'computer': 'laptop', 'agent': 'robot', 'ai agent': 'robot', 'coding agent': 'robot', 'bot': 'robot', 'assistant': 'robot', 'shell': 'terminal', 'command line': 'terminal',
+        'computer': 'laptop', 'agent': 'robot', 'ai agent': 'robot', 'coding agent': 'robot', 'bot': 'robot', 'chatbot': 'robot', 'assistant': 'robot', 'shell': 'terminal', 'command line': 'terminal',
         'command': 'terminal', 'code': 'terminal', 'website': 'webpage', 'web page': 'webpage', 'browser': 'webpage', 'site': 'webpage', 'ai': 'chip', 'model': 'chip', 'brain': 'chip', 'student': 'person', 'face': 'person',
         'friend': 'person', 'user': 'person', 'professor': 'teacher', 'rickshaw': 'auto', 'taxi': 'car', 'cycle': 'bike',
         'bicycle': 'bike', 'aeroplane': 'plane', 'airplane': 'plane', 'puppy': 'dog', 'kitten': 'cat', 'smartphone': 'phone',
@@ -599,7 +600,24 @@ ALSO = {'tea': 'chai', 'cup': 'coffee', 'mug': 'coffee', 'jar': 'honey', 'fruit'
         'mystery': 'question', 'temperature': 'thermometer', 'parcel': 'box', 'package': 'box', 'present': 'gift', 'heat': 'fire',
         'hot': 'fire', 'cold': 'drop', 'water': 'drop', 'pill': 'medicine', 'paint': 'brush', 'spectacles': 'glasses', 'idea': 'bulb',
         'light': 'bulb', 'dictionary': 'book', 'ice cream': 'icecream', 'radio': 'speaker', 'movie': 'tv', 'video': 'tv', 'exam': 'paper',
+        'word': 'chat', 'sentence': 'chat', 'text': 'chat', 'conversation': 'chat', 'reply': 'chat', 'answer': 'chat', 'file': 'paper', 'report': 'paper', 'rule': 'paper',
+        'standard': 'paper', 'form': 'paper', 'record': 'database', 'app': 'box', 'install': 'box', 'installed': 'box', 'download': 'box', 'machine': 'laptop', 'coder': 'laptop',
+        'hour': 'clock', 'minute': 'clock', 'second': 'clock', 'year': 'calendar', 'month': 'calendar', 'week': 'calendar', 'guess': 'question', 'surprise': 'question',
+        'surprised': 'question', 'game': 'dice', 'chance': 'dice', 'luck': 'dice', 'helper': 'person', 'researcher': 'person', 'scientist': 'person', 'chef': 'person',
         'chili': 'chilli', 'spice': 'chilli', 'sugar': 'honey', 'jaggery': 'honey', 'tamarind': 'chilli', 'graduate': 'gradcap'}
+
+
+# Everyday words that name a thing only as a label, never in the middle of a sentence: "like" is no heart there.
+PROSE = set('like right no yes watch present light time safe hot cold date store love idea correct second notes bills star note box key flag pin'.split())
+
+
+def named(text):
+    """The things a spoken line names, in the order they are said."""
+    out = []
+    for w in re.findall(r"[a-z]+", str(text).lower()):
+        x = None if w in PROSE or len(w) < 3 and w != 'ai' else known(w)
+        if x and x not in out: out.append(x)
+    return out
 
 
 def known(name):

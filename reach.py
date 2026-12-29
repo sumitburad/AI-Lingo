@@ -260,6 +260,7 @@ def fix(script, last_look=False):
                 v = scene.get(key)
                 if isinstance(v, dict) and v.get('labels'):
                     v['labels'] = [x if len(str(x).split()) <= 3 and (i == 0 or said_in(x, part) is not None) else '' for x in v['labels']]
+    if last_look and script.get('kind') != 'lesson': match(script)
     return script
 
 
@@ -270,6 +271,27 @@ def mixed(v):
     found = {WORLD_OF[x] for x in map(str, v.get('items') or []) if x in WORLD_OF}
     # A phone may stand beside a car or a school bag; food, sport, animals and music are only ever comparisons.
     return ' and '.join(sorted(found)) if len(found) > 1 and found & {'food', 'sport', 'nature', 'music'} else ''
+
+
+def loose(v, part):
+    """True when none of a picture's things is named, and none of its labels said, in the words spoken over it."""
+    from things import known
+    if not isinstance(v, dict) or not v.get('items') or v.get('show') in ('call', 'waves', 'locked'): return False
+    # Judged kindly: "right" may be a tick, one book stands for many, and a chip, a robot and a chat bubble all stand for an AI.
+    said, shown = {known(plain(w)) for w in part}, set(map(str, v['items']))
+    for kin in ({'book', 'books'}, {'chip', 'robot', 'chat'}, {'person', 'teacher'}, {'laptop', 'terminal'}):
+        if said & kin: said |= kin
+    return not said & shown and not any(x and said_in(x, part) is not None for x in v.get('labels') or [])
+
+
+def match(script):
+    # A picture that has nothing to do with its words is swapped for the thing the words do name, looked at closely.
+    from things import named
+    for scene in script['scenes'][1:-1]:
+        for key, part in zip(('visual', 'visual2'), halves(scene)):
+            others = [scene.get(k) or {} for k in ('visual', 'visual2') if k != key]
+            if loose(scene.get(key), part) and (told := [x for x in named(' '.join(part)) if not any(isinstance(o, dict) and x in (o.get('items') or []) for o in others)]):
+                scene[key] = {'show': 'lens' if len(told) == 1 else 'versus' if len(told) == 2 else 'steps', 'items': told[:3], 'labels': [''] * min(3, len(told))}
 
 
 def unfinished(text):
@@ -303,6 +325,7 @@ def problems(script):
         for key, part in zip(('visual', 'visual2'), halves(scene)):
             v = scene.get(key)
             if not isinstance(v, dict): continue
+            if i > 1 and not lesson and loose(v, part): should.append(f'Scene {i}\'s {key} shows {", ".join(map(str, v["items"]))}, but the words spoken over it ("{" ".join(part)[:70]}") name none of these. Show a thing those words name, or say the thing.')
             if both := mixed(v): should.append(f'Scene {i}\'s {key} mixes {both} in one picture. Keep the comparison and the real thing in separate pictures.')
             for x in v.get('labels') or []:
                 if len(str(x).split()) > 3: should.append(f'Scene {i}\'s label "{x}" is longer than three words.')
@@ -489,7 +512,7 @@ HOLD THEM: these rules come from the account's owner and win over anything above
 - Scene 1's picture shows that failure from its first frame: show is one of steps, versus, bridge, lens, line or space; its LAST item is the thing that goes wrong and gets a red ring with the failure on it. For example steps with webpage, robot, box: a page tells an agent, which installs without a prompt. Give it one label, the entity. No other scene has this mark.
 - No fillers or throat-clearing anywhere: no "so", "well", "now", "actually", "basically", "let's". Sentences of 6 to 14 words, each one idea, finished before the picture changes.
 - Never end a scene, and above all the last one, on half a sentence such as "Only if you let it". Write whole sentences.
-- One idea a picture: a picture shows either the real thing or the everyday comparison, never both. Change from one to the other only when the picture changes. Things in one picture belong to the same world. A thing stands only for itself.
+- One idea a picture: a picture shows either the real thing or the everyday comparison, never both. Change from one to the other only when the picture changes. Things in one picture belong to the same world, and at least one of them is named in the words spoken over it: no heart for a surprise, no gate or ring that the line does not mention. A thing stands only for itself.
 - For every scene with "visual2", add "turn": the two or three words, copied exactly from its narration, at which visual2 takes over, near the middle. Labels: at most three a picture, one to three words each, and each must use a word said while that picture is on screen, because it appears as it is said.
 - Every name, number or scale that is said must be seen. Add "callouts": [{{"say": the words as said, "show": the badge, at most 16 letters, such as "FORTUNE 500" or "91%"}}] to that scene, or leave the name or number out. At most two names or numbers a scene.
 - Use early what is useful: the scene before the last says what this means for the viewer and what to do about it. The last scene is the rule to keep: one short whole sentence that tells the viewer what to do, naming every item of its "checklist", two or three things to do of one to five words and at most 26 letters each, such as ["sandbox", "read the diff", "approve"]. It should also answer the opening question, so the Reel can start again without a jolt.
