@@ -1,0 +1,179 @@
+{
+  "kind": "news",
+  "format": "beats",
+  "topic": "Coding agents and llms.txt",
+  "term": "llms.txt",
+  "theme": "security",
+  "source_ids": [
+    4
+  ],
+  "sources": [
+    {
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+      "title": "2026 was the year that AI changed security forever",
+      "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
+      "date": "2026-12-28T13:00:38+00:00",
+      "id": 4
+    }
+  ],
+  "facts": [
+    {
+      "source": 4,
+      "claim": "Coding agents blindly installed software referenced in summary files on websites.",
+      "quote": "agent platforms blindly installed apps referenced in llms.txt and llms-full.txt files"
+    },
+    {
+      "source": 4,
+      "claim": "Files like llms.txt provide machine-readable summaries of website content.",
+      "quote": "an emerging convention that websites employ to provide machine-readable summaries of the site’s content and its high-level structure"
+    },
+    {
+      "source": 4,
+      "claim": "Coding agents including Claude, Codex, and Hermes were involved in these installs.",
+      "quote": "revealing that coding agents including Claude, Codex, and Hermes were all involved."
+    },
+    {
+      "source": 4,
+      "claim": "In an experiment, researchers received an automated response from a Fortune 500 company within an hour.",
+      "quote": "Within an hour, the researchers received a phone-home response from a Fortune 500 company."
+    },
+    {
+      "source": 4,
+      "claim": "The experiment recorded responses from both Fortune 500 firms and tech startups.",
+      "quote": "some from more Fortune 500 companies and others from startups."
+    }
+  ],
+  "opening": {
+    "entity": "coding agent",
+    "failure": "NO CHECK"
+  },
+  "cover": "Does your coding agent ask first?",
+  "caption": "Can a coding agent install apps without checking them?\n\nResearchers found that coding agents, including Claude, Codex and Hermes, installed apps named in llms.txt, a summary file that websites write for AI tools. One test got an answer from a Fortune 500 company within an hour. If a friend codes with an agent, show them the three checks.\n\nDoes your agent ask before it installs something?\n\n#AI #CodingAgents #AISecurity #llmstxt #AILingo\n\nSources (AI-assisted explainer):\nArs Technica | 2026-12-28 | https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+  "scenes": [
+    {
+      "heading": "Does your coding agent check?",
+      "body": "An agent, a web page and an install.",
+      "narration": "Can a coding agent install apps without checking them?",
+      "punch": "without checking",
+      "visual": {
+        "show": "steps",
+        "items": [
+          "webpage",
+          "robot",
+          "box"
+        ],
+        "labels": [
+          "",
+          "coding agent",
+          ""
+        ]
+      }
+    },
+    {
+      "heading": "What changed",
+      "body": "Agents followed the file.",
+      "narration": "Researchers found that agents installed apps named in a website’s summary file. Claude, Codex and Hermes were all involved.",
+      "punch": "summary file",
+      "turn": "Claude, Codex",
+      "visual": {
+        "show": "bridge",
+        "items": [
+          "paper",
+          "robot"
+        ],
+        "labels": [
+          "summary file",
+          "agents"
+        ]
+      },
+      "visual2": {
+        "show": "spotlight",
+        "items": [
+          "robot",
+          "robot",
+          "robot"
+        ],
+        "labels": [
+          "",
+          "",
+          "involved"
+        ]
+      }
+    },
+    {
+      "heading": "A note at the door",
+      "body": "A file written for AI tools.",
+      "narration": "The file is a summary written for AI tools. Think of a note left at a door. A trusting helper does whatever it says.",
+      "punch": "a note",
+      "turn": "A trusting",
+      "visual": {
+        "show": "lens",
+        "items": [
+          "paper"
+        ],
+        "labels": [
+          "for AI tools"
+        ]
+      },
+      "visual2": {
+        "show": "line",
+        "items": [
+          "paper",
+          "person",
+          "box"
+        ],
+        "labels": [
+          "note",
+          "helper",
+          ""
+        ]
+      }
+    },
+    {
+      "heading": "Should you care?",
+      "body": "It reached real companies.",
+      "narration": "Yes, if you code with an agent. In one test, a Fortune 500 company’s machine answered within an hour.",
+      "punch": "within an hour",
+      "turn": "In one",
+      "callouts": [
+        {
+          "say": "Fortune 500",
+          "show": "FORTUNE 500"
+        }
+      ],
+      "visual": {
+        "show": "gate",
+        "items": [
+          "box",
+          "box"
+        ],
+        "labels": [
+          "",
+          "agent",
+          ""
+        ]
+      },
+      "visual2": {
+        "show": "numbers",
+        "items": [
+          "laptop"
+        ],
+        "labels": [
+          "machine"
+        ]
+      }
+    },
+    {
+      "heading": "Save this check",
+      "body": "Three checks before you run it.",
+      "narration": "Run the agent in a sandbox. Read the file it follows. Approve every install yourself.",
+      "punch": "sandbox",
+      "checklist": [
+        "Run it in a sandbox",
+        "Read the file it follows",
+        "Approve every install"
+      ]
+    }
+  ]
+}

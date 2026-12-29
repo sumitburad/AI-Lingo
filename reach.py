@@ -104,7 +104,8 @@ def content(text):
 
 
 def sentences(text):
-    return [s.strip() for s in re.findall(r'[^.!?…]+(?:[.!?…]+["”’\')]*|$)(?=\s|$)|[^.!?…]+[.!?…](?=\d)', re.sub(r'(?<=\d)\.(?=\d)', '·', str(text))) if plain(s)]
+    # Split only where a sentence's end is followed by a space, so "llms.txt", "Node.js" and "4.5" stay whole.
+    return [s.strip() for s in re.split(r'(?:(?<=[.!?…])|(?<=[.!?…]["”’\')]))\s+', str(text).strip()) if plain(s)]
 
 
 def halves(scene):
@@ -186,7 +187,7 @@ def tidy(text):
     text = re.sub(r'\s+', ' ', FILLER.sub(' ', text)).strip()
     out = []
     for s in sentences(text):
-        s = OPENERS.sub('', s.replace('·', '.'))
+        s = OPENERS.sub('', s)
         out.append(s[0].upper() + s[1:])
     return ' '.join(out) or text
 
@@ -252,7 +253,7 @@ def unfinished(text):
     """Why a line does not end as a whole sentence, or ''."""
     parts = sentences(text)
     if not parts: return 'it says nothing'
-    last = parts[-1].replace('·', '.')
+    last = parts[-1]
     body = re.sub(r'[.!?…"”’\')]+$', '', last).strip()
     if not re.search(r'[.!?]["”’\')]*$', last) or '…' in last: return f'it does not end in a full stop: "{last[-60:]}"'
     if HALF.match(body) and not (',' in body and not re.match(r'only|than|which', body, re.I)): return f'it ends on half a sentence: "{last[:80]}"'
