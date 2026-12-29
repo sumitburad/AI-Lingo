@@ -26,6 +26,7 @@ RISK = re.compile(r'\b(?:fak\w+|steal\w*|stole|leak\w*|scam\w*|wrong\w*|fail\w*|
 # A sentence that starts like this and has no main clause is half a sentence.
 HALF = re.compile(r'^(?:only (?:if|when|because|after)|if|unless|because|although|though|while|when|whenever|until|since|which|whose|as long as|even if|than)\b', re.I)
 DANGLING = re.compile(r'\b(?:the|a|an|to|of|with|and|or|but|if|for|from|your|their|its|than|that|which|because|when|as|by|in|on|at|is|are)$', re.I)
+ASKED = re.compile(r'\b(?:how|what|who|where|whether)\b.*\b(?:is|are|to|of|for|from|with|by|in|on|at)$', re.I)
 SMALL = set('the a an and or but of to in on at for with by from is are was were be been it its this that these those your you my our their his her they we he she '
             'i as if so than then not no do does did can could will would may might have has had just only more most very what how why when who which where one '
             'into out up over about before after all any some each every other another same new own like there here them us me too also now still because something someone than don often usually very where while below above under around always almost every though '
@@ -218,6 +219,16 @@ def open_on_trouble(script):
     first['visual'] = v
 
 
+def name_it(script):
+    # A header that still misses the exact noun of the question gets it from the opening the fact check has already read.
+    o, first = script.get('opening'), script['scenes'][0]
+    if not isinstance(o, dict): return
+    names = {stem(w) for w in content(o['entity'])}
+    if not names or names & {stem(w) for w in content(first['heading'])} or not names & {stem(w) for w in content(first['narration'])}: return
+    header = f"{o['entity']}: {o['failure'].lower()}?" if o['failure'] else o['entity']
+    if len(header) <= 42: first['heading'] = header[0].upper() + header[1:]
+
+
 def fix(script, last_look=False):
     """Repairs that need no writer. With last_look, what the writer still left wrong is taken off the screen."""
     script['theme'] = theme_of(script)
@@ -232,6 +243,7 @@ def fix(script, last_look=False):
             # Every name and figure that is said is also seen: a badge, unless the heading or a label already has it.
             if not shown_there(claim, scene): scene['callouts'].append({'say': claim, 'show': claim[:18]})
         if not scene['callouts']: scene.pop('callouts')
+        if last_look and i == 0: name_it(script)
         if last_look:
             for key, part in zip(('visual', 'visual2'), halves(scene)):
                 v = scene.get(key)
@@ -257,7 +269,8 @@ def unfinished(text):
     body = re.sub(r'[.!?…"”’\')]+$', '', last).strip()
     if not re.search(r'[.!?]["”’\')]*$', last) or '…' in last: return f'it does not end in a full stop: "{last[-60:]}"'
     if HALF.match(body) and not (',' in body and not re.match(r'only|than|which', body, re.I)): return f'it ends on half a sentence: "{last[:80]}"'
-    if DANGLING.search(body) or len(body.split()) < 2: return f'it breaks off: "{last[-60:]}"'
+    # "How surprised a model is." and "what to look for." are whole sentences; "is" and "for" end them properly.
+    if (DANGLING.search(body) and not ASKED.search(body)) or len(body.split()) < 2: return f'it breaks off: "{last[-60:]}"'
     return ''
 
 
@@ -275,14 +288,16 @@ def problems(script):
         if i < len(scenes) and (why := unfinished(line)) and i > 1: should.append(f'Scene {i}: {why}. Say whole sentences.')
         if len(scene['heading']) > (HEADER if i > 1 else 42): should.append(f'Scene {i}\'s heading has {len(scene["heading"])} letters; {"the one header line holds" if i > 1 else "the opening header holds"} {HEADER if i > 1 else 42}.')
         if i == len(scenes): break
+        unsaid = []
         for key, part in zip(('visual', 'visual2'), halves(scene)):
             v = scene.get(key)
             if not isinstance(v, dict): continue
             if both := mixed(v): should.append(f'Scene {i}\'s {key} mixes {both} in one picture. Keep the comparison and the real thing in separate pictures.')
             for x in v.get('labels') or []:
                 if len(str(x).split()) > 3: should.append(f'Scene {i}\'s label "{x}" is longer than three words.')
-                elif x and i > 1 and said_in(x, part) is None:
-                    should.append(f'Scene {i}\'s label "{x}" is not said while its picture is on screen. Use a word from that half of the line.')
+                elif x and i > 1 and said_in(x, part) is None: unsaid.append(f'"{x}" ({key})')
+        # One line for the scene, so that labels never crowd out what the fact check asks for.
+        if unsaid: should.append(f'Scene {i} has labels that are not said while their picture is on screen: {", ".join(unsaid)}. Copy a word from that half of the line, or leave the label empty.')
     if why := unfinished(last['narration']): must.append(f'The last scene must end on a whole sentence, a rule the viewer can act on: {why}.')
     hook = first['narration']
     if not hook.strip().endswith('?'): must.append('Scene 1 must be a question.')
