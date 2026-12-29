@@ -24,8 +24,7 @@ RISK = re.compile(r'\b(?:fak\w+|steal\w*|stole|leak\w*|scam\w*|wrong\w*|fail\w*|
                   r'forget\w*|mistak\w+|danger\w*|risk\w*|attack\w*|clon\w+|without asking|secret\w*|replac\w+|reject\w*|marks|job|password\w*|biased?|unfair\w*|'
                   r'late|slow\w*|drain\w*|die[sd]?|kill\w*|worse|never|can\'t|won\'t|doesn\'t|isn\'t)\b', re.I)
 # A sentence that starts like this and has no main clause is half a sentence.
-HALF = re.compile(r'^(?:only (?:if|when|because|after)|if|unless|because|although|though|while|when|whenever|until|since|which|who|whose|that|where|as long as|even if|'
-                  r'and|but|or|than)\b', re.I)
+HALF = re.compile(r'^(?:only (?:if|when|because|after)|if|unless|because|although|though|while|when|whenever|until|since|which|whose|as long as|even if|than)\b', re.I)
 DANGLING = re.compile(r'\b(?:the|a|an|to|of|with|and|or|but|if|for|from|your|their|its|than|that|which|because|when|as|by|in|on|at|is|are)$', re.I)
 SMALL = set('the a an and or but of to in on at for with by from is are was were be been it its this that these those your you my our their his her they we he she '
             'i as if so than then not no do does did can could will would may might have has had just only more most very what how why when who which where one '
@@ -234,7 +233,7 @@ def unfinished(text):
     last = parts[-1].replace('·', '.')
     body = re.sub(r'[.!?…"”’\')]+$', '', last).strip()
     if not re.search(r'[.!?]["”’\')]*$', last) or '…' in last: return f'it does not end in a full stop: "{last[-60:]}"'
-    if HALF.match(body) and not (',' in body and not re.match(r'only|and|but|or|than|which|who', body, re.I)): return f'it ends on half a sentence: "{last[:80]}"'
+    if HALF.match(body) and not (',' in body and not re.match(r'only|than|which', body, re.I)): return f'it ends on half a sentence: "{last[:80]}"'
     if DANGLING.search(body) or len(body.split()) < 2: return f'it breaks off: "{last[-60:]}"'
     return ''
 
