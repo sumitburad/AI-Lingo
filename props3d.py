@@ -109,7 +109,7 @@ def fetch(folder, day=None, count=PROPS, turn=None, wanted=None):
     folder = Path(folder)
     props, kinds = [], set()
     if wanted is not None and not wanted:
-        print('Nothing on the list for the set belongs to this story, so its sides stay clear.')
+        print('The sides of the set stay clear.')
         return props
     try:
         with requests.Session() as session:

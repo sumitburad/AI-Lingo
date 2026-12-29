@@ -414,6 +414,7 @@ def sheet(script, words, cuts, shares, plan, soft):
     return rows
 
 
+PUSH, HEADER_END = 1.15, 362   # How far the opening's framing and the 3D camera move in together, and where a two-line header ends.
 SAFE = (36, 646, 236, 900)   # Left, right, top and bottom of the 682 by 1213 picture that apps' buttons and the captions leave free.
 
 
@@ -431,10 +432,13 @@ def clashes(reel):
                 ts = (a + b)/2; STAGE['boxes'] = boxes = []
                 reel.dry(i, ts)
                 STAGE['boxes'] = None
+                if i == 0:
+                    # The camera moves in on the opening, so its texts are measured as they stand at the end, against the two-line header.
+                    boxes[:] = [(341 + (a0 - 341)*PUSH, 606 + (b0 - 606)*PUSH, 341 + (a1 - 341)*PUSH, 606 + (b1 - 606)*PUSH, x) for a0, b0, a1, b1, x in boxes]
                 if visible(reel.plan, i, ts, 'badge'): boxes.append((150, BADGE_Y - 48, 532, BADGE_Y + 48, ''))
                 for n, (x0, y0, x1, y1, text) in enumerate(boxes):
                     if not text: continue
-                    if x0 < SAFE[0] or x1 > SAFE[1] or y0 < SAFE[2] or y1 > SAFE[3]: found = (i, text, 'outside the safe area'); break
+                    if x0 < SAFE[0]*(i > 0) or x1 > SAFE[1] + 36*(i == 0) or y0 < (SAFE[2] if i else HEADER_END) or y1 > SAFE[3]: found = (i, text, 'outside the safe area'); break
                     other = next((o for m, o in enumerate(boxes) if m != n and min(x1, o[2]) - max(x0, o[0]) > 6 and min(y1, o[3]) - max(y0, o[1]) > 6), None)
                     if other: found = (i, text, f'over "{other[4] or "the badge"}"'); break
         if not found: break

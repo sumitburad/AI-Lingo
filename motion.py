@@ -1181,7 +1181,8 @@ class Reel:
             wanted=None
             if self.reach:
                 import reach
-                wanted=reach.set_pieces(self.script)
+                # Remade in clay and cut off by the edge, side pieces are hard to recognise, so they stay out unless asked for.
+                wanted=reach.set_pieces(self.script) if os.getenv('REEL_SIDE_PIECES','off').strip().lower()=='on' else []
             # The morning and evening Reels used to share the day's props; now each takes the next ones in line.
             plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None,
                                 **({'count':2} if self.reach else {}),  # More drew the eye away from the board.

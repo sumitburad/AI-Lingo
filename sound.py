@@ -43,7 +43,7 @@ def click(seconds=.035):
     return out
 
 
-def ring(seconds=1.):
+def ring(seconds=.8):
     # A phone's ring: two tones, trembling twenty times a second, with soft ends.
     n, out = int(seconds * RATE), []
     for i in range(n):

@@ -351,7 +351,7 @@ def spotlight(o, u, it, la):
 def call(o, u, it, la):
     # A phone ringing with somebody's name on it, before anyone has answered.
     shake = 3*math.sin(u*95) if (u*7) % 1 < .55 else 0
-    o = o.at(shake, 12, .94)
+    o = o.at(shake, 26, .86)
     o.box(-104, -172, 104, 172, INK, 26); o.box(-92, -158, 92, 158, '#2f4a6d', 18, 0)
     o.oval(0, -82, 42, 42, SKY, w=0); thing(o, it[0], 0, -80, .7, u)
     if heard(pick(la, 0)): boxed(o, 0, 6, 80, 18, la[0]); o.text(0, 6, la[0], 34, PAPER)
@@ -378,8 +378,8 @@ def locked(o, u, it, la):
     p = ramp(u, .1, .45); back = 16*math.sin(math.pi*ramp(u, .45, .7))
     o.box(-206, 104, 206, 118, WOOD, 6)
     thing(o, 'vault', 92, 6, 2.15, u)
-    thing(o, it[0], -178 + 66*p - back, 60, 1.05, u)
-    if u > .45: thing(o, 'cross', -112, -52, .8*ramp(u, .45, .55), u)
+    thing(o, it[0], -186 + 66*p - back, 52, 1.5, u)
+    if u > .45: thing(o, 'cross', -120, -46, .8*ramp(u, .45, .55), u)
     tag(o, -128, 138, pick(la, 0), size=23, most=150); tag(o, 92, 138, pick(la, 1), size=23, most=190)
 
 
@@ -534,7 +534,7 @@ def fallback(scene, used, history, old):
 
 
 # Pictures that can open a Reel with something going wrong: where the last item stands, the one that fails, and how big it is.
-OPENS = {'call': lambda n: (0, -65, 53), 'steps': lambda n: (142 if n > 2 else 100, -46 if side() > 0 else -10, 62), 'versus': lambda n: (106, -18, 92), 'bridge': lambda n: (150, -2, 62),
+OPENS = {'call': lambda n: (0, -43, 48), 'steps': lambda n: (142 if n > 2 else 100, -46 if side() > 0 else -10, 62), 'versus': lambda n: (106, -18, 92), 'bridge': lambda n: (150, -2, 62),
          'lens': lambda n: (-side()*86, 0, 108), 'line': lambda n: (150, -28 - 8.4*(n - 1), 58 + 5*n), 'space': lambda n: (side()*120, 60, 58)}
 OPENING_TURN = 3   # With so few of them, an opening layout rests three Reels.
 
@@ -545,8 +545,7 @@ def wrong(o, spec, u, text):
     r *= 1 + .05*abs(math.sin(u*14))
     o.oval(x, y, r, r, None, RED, 10)
     f = face('bold', 100); size = min(31, 190/max(1, f.getlength(text)/100)); w = f.getlength(text)*size/200 + 15
-    if spec['show'] == 'call': y = -104  # The plate sits on the phone's upper edge, clear of the name.
-    x = max(-206 + w, min(206 - w, x)); top = y - r - (16 if spec['show'] in ('steps', 'bridge', 'line') else 2)
+    x = max(-206 + w, min(206 - w, x)); top = y - r - (16 if spec['show'] in ('steps', 'bridge', 'line') else 30 if spec['show'] == 'call' else 2)
     boxed(o, x, top, w, size*.86, text)
     o.box(x - w, top - size*.86, x + w, top + size*.86, RED, 10); o.text(x, top, text, size, PAPER)
 

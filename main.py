@@ -1130,7 +1130,7 @@ def render(d,demo=False,hindi_subtitles=False):
     if rings(d):
         # The phone rings for a moment before anyone speaks (motion.effects adds the sound).
         early=OUT/'voice-early.wav'
-        run(['ffmpeg','-loglevel','error','-y','-i',audio,'-af','adelay=800:all=1','-c:a','pcm_s16le',early]); early.replace(audio)
+        run(['ffmpeg','-loglevel','error','-y','-i',audio,'-af','adelay=500:all=1','-c:a','pcm_s16le',early]); early.replace(audio)
     seconds = duration(audio)
     if not 12 <= seconds <= 100:
         raise RuntimeError('Unexpected voiceover duration')
