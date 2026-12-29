@@ -531,6 +531,7 @@ def editorial_check(d,sources,translation_check=''):
         import formats
         prompt+=formats.rules(d)
     prompt+=advice()
+    if extras.on('reach'): prompt+='Reject a line that is not correct, natural English or leaves its thought unfinished, such as a verb without the object it needs; quote that line. '
     if extras.on('articles'):
         # Quotes and numbers are looked up in the article by code first: a draft without proven facts goes back unread.
         import articles

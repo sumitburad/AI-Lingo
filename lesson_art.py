@@ -718,8 +718,8 @@ def closing(draw, script, i, u):
     words = script['scenes'][i].get('checklist') if i == len(script['scenes']) - 1 else None
     if not words or STAGE.get('heard') is None: return False
     words = [str(x) for x in words][:3]
-    if max(map(len, words)) > 14:
-        # Longer rows take the whole width, and the robot leaves the stage to them.
+    if max(map(len, words)) > 14 or script.get('kind') != 'lesson':
+        # Longer rows take the whole width, and so do a news Reel's, whose close framing would cut the robot in half.
         board.big_checklist(Ink(draw, 341, 600, 1.2), u, words)
         return True
     board.checklist(Ink(draw, 418, 600, 1.12), u, words)

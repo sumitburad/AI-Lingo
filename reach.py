@@ -209,6 +209,9 @@ def open_on_trouble(script):
         # The learner who asks stands beside it, so the picture keeps the two things that matter.
         v = {'show': 'steps', 'items': v['items'][-2:], 'labels': v['labels'][-2:]}
     want = {stem(w) for w in content(o['entity'])}
+    # An agent, a bot or an assistant is the robot in the picture, whichever thing the writer hung its name on.
+    if 'robot' in v['items'] and re.search(r'\b(?:agents?|bots?|chatbots?|assistants?|robots?)\b', o['entity'], re.I):
+        v['labels'] = [o['entity'] if x == 'robot' else '' for x in v['items']]
     at = next((k for k, x in enumerate(v['labels']) if want & {stem(w) for w in content(x)}), None)
     if at is None and v['show'] != 'lens':
         from things import known
@@ -217,6 +220,9 @@ def open_on_trouble(script):
     if v['show'] == 'call': name = name[0].upper() + name[1:]  # The name on a phone's screen.
     v['labels'] = [name[:16] if k == (at or 0) else '' for k in range(len(v['items']) if v['show'] != 'lens' else 1)]
     first['visual'] = v
+
+
+PLAIN_HEADERS = ('', 'What happened', 'How it works', 'Should you care?', 'Save this check')
 
 
 def name_it(script):
@@ -243,7 +249,9 @@ def fix(script, last_look=False):
             # Every name and figure that is said is also seen: a badge, unless the heading or a label already has it.
             if not shown_there(claim, scene): scene['callouts'].append({'say': claim, 'show': claim[:18]})
         if not scene['callouts']: scene.pop('callouts')
+        if i == 0 and (script.get('opening') or {}).get('failure'): scene.pop('callouts', None)  # The red plate has that place.
         if last_look and i == 0: name_it(script)
+        if last_look and i and len(scene['heading']) > HEADER: scene['heading'] = PLAIN_HEADERS[min(i, 4) if i < len(script['scenes']) - 1 else 4]
         if last_look:
             for key, part in zip(('visual', 'visual2'), halves(scene)):
                 v = scene.get(key)
