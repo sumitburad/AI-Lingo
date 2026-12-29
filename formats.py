@@ -1,8 +1,8 @@
 """The shapes a news Reel can take, so one script order doesn't repeat day after day (extras.py "formats").
 
 Every shape has five scenes and opens on a question. offer() gives the writer the three shapes that have rested longest,
-never one of the last two used; the writer picks the one that suits the story, and state.json remembers it. The small
-label above each heading shows the shape on screen."""
+never one of the last two used; the writer picks the one that suits the story, and state.json remembers it. In every shape the
+useful part comes in scene 4 and scene 5 is the rule to keep (Sumit's 29 Dec rules)."""
 
 import json
 
@@ -13,60 +13,57 @@ FORMATS = {
     'explain': {
         'name': 'How it works',
         'suits': 'a new ability, a study or a chip whose working is the interesting part',
-        'scenes': ['the hook: a question about something the viewer meets every day',
-                   'the news: who did what, attributed, with the one or two details from the source that matter most',
+        'scenes': ['the hook: a question that names what is at stake in something the viewer meets every day',
+                   'the news: who did what, attributed, with the one detail from the source that matters most',
                    'the term: what it means and how it works, through one everyday comparison',
-                   'look closer: the reason behind the news, or the trade-off',
-                   'the takeaway: one line worth remembering that answers the hook'],
-        'pictures': 'Scene 3 shows the comparison and scene 4 shows the inside of the thing.',
-        'labels': ['', 'THE NEWS', 'THE IDEA', 'LOOK CLOSER', 'REMEMBER THIS']},
+                   'so what: the reason or trade-off behind it, and what the viewer can do with it now',
+                   'the rule: one thing to do or check, which answers the hook'],
+        'headings': 'such as "The idea: a map" or "What it means for you"',
+        'pictures': 'Scene 3 shows the comparison and scene 4 the real thing again.'},
     'catch': {
         'name': 'Sounds like, and the catch',
         'suits': 'a launch, a claim or a price that sounds better, worse or simpler than the source shows',
-        'scenes': ['the hook: ask whether the thing people will assume from the headline is really true, starting "Can", "Does", "Is" or "Will"',
-                   'what it sounds like: the news, attributed, and the easy conclusion a viewer would jump to. Say "it is easy to think", '
+        'scenes': ['the hook: ask whether the thing people will assume from the headline is really true, starting "Can", "Does", "Is" or "Will", with the exact thing named',
+                   'what it sounds like and what the source says: the news, attributed, then the exact detail that changes the picture. Say "it is easy to think", '
                    'never that a person or company said it unless the source quotes them',
-                   'what the source says: the exact detail that changes the picture',
                    'how it works: the term, through one everyday comparison that explains why the easy conclusion fails',
-                   'the catch: the limit, condition or cost stated in the source, as one line worth remembering that answers the hook'],
-        'pictures': 'Scene 2 shows the easy conclusion and scene 3 or 5 shows the condition, for example with gate, lens, scale or hill.',
-        'labels': ['', 'SOUNDS LIKE', 'THE SOURCE SAYS', 'HOW IT WORKS', 'THE CATCH']},
+                   'the catch: the limit, condition or cost stated in the source, and what the viewer should do because of it',
+                   'the rule: one thing to check next time, which answers the hook'],
+        'headings': 'such as "Sounds like: free" or "The catch: Android only"',
+        'pictures': 'Scene 2 changes from the easy conclusion to the condition, and scene 4 shows the limit, for example with gate, lens or scale.'},
     'change': {
         'name': 'Before and after',
         'suits': 'something people already do that now works differently',
-        'scenes': ['the hook: a question about how the viewer does this today',
-                   'before: how it was done, or what was not possible, as the source or any textbook has it. No complaint about old tools',
-                   'now: the news, attributed: who changed what, and for whom it is available',
+        'scenes': ['the hook: a question about the exact job the viewer does by hand, or gets wrong, today',
+                   'before and now: how it was done, then who changed what, attributed, and for whom it is available',
                    'how it works: the term behind the change, through one everyday comparison',
-                   'still true: what has not changed or still needs a person, from the source, as one line worth remembering that answers the hook'],
-        'pictures': 'Scene 2 shows the old way and scene 3 the same things rearranged in the new way, so the two can be compared.',
-        'extra': 'Time, money or effort saved may be mentioned only when the source gives the figure.',
-        'labels': ['', 'BEFORE', 'NOW', 'HOW IT WORKS', 'STILL TRUE']},
+                   'what to do with it: when to use it, and what still needs a person, from the source',
+                   'the rule: one thing to keep doing yourself, which answers the hook'],
+        'headings': 'such as "Before: by hand" or "Now: one tap"',
+        'pictures': 'Scene 2 changes from the old way to the same things rearranged in the new way, so the two can be compared.',
+        'extra': 'Time, money or effort saved may be mentioned only when the source gives the figure.'},
     'beats': {
         'name': 'What changed, who it affects, should you care',
         'suits': 'a rule, a security problem, an outage or a policy with clear consequences for some people',
-        'scenes': ['the hook: a question about whether this reaches the viewer',
-                   'what changed: who did what, attributed, in one plain sentence and one detail',
+        'scenes': ['the hook: a question that names the danger or the change and the thing it reaches',
+                   'what changed and who it affects: who found or did what, attributed, then the exact people, places, versions or accounts the source names',
                    'how it works: the term behind it, through one everyday comparison',
-                   'who it affects: the exact people, places, versions or accounts the source names. Say who is not affected only if the source does',
-                   'should you care: an honest answer, in the words of the source\'s own limits, which may be "not yet" or "only if". No reassurance or warning the source does not support'],
-        'pictures': 'Scene 4 sorts who is affected from who is not, for example with sort, gate or grid.',
-        'labels': ['', 'WHAT CHANGED', 'HOW IT WORKS', 'WHO IT AFFECTS', 'SHOULD YOU CARE?']},
+                   'should you care: an honest answer in the words of the source\'s own limits, which may be "not yet", with the defence or the next step. '
+                   'No reassurance or warning the source does not support',
+                   'the rule: the defence as two or three things to do, which answers the hook'],
+        'headings': 'such as "What changed" or "Should you care?"',
+        'pictures': 'Scene 2 changes from what happened to who it reached, and scene 4 shows the defence at work, for example with gate or steps.'},
     'number': {
         'name': 'One number, explained',
         'suits': 'a story whose source gives one striking figure with its unit, date and owner',
-        'scenes': ['the hook: a question that this figure answers, without giving the figure away',
+        'scenes': ['the hook: a question that starts from the figure or from what it puts at stake',
                    'the number: the figure exactly as the source states it, with whose figure it is and what it counts',
-                   'how big that is: an everyday sense of its size that needs no new figure and no arithmetic',
-                   'what it measures: the term behind it and how it is counted or how it works',
-                   'what it leaves out: what the figure does not tell, from the source or from how such figures work, as one line worth remembering'],
-        'pictures': 'Scene 2 shows the figure itself as a label, for example with numbers, bars or spotlight.',
-        'labels': ['', 'THE NUMBER', 'HOW BIG IS THAT?', 'WHAT IT MEASURES', 'WHAT IT LEAVES OUT']},
+                   'how big that is and what it measures: the term behind it, through one everyday comparison that needs no new figure',
+                   'what it leaves out: what the figure does not tell, from the source or from how such figures work, and how to read it',
+                   'the rule: what to ask when a number like this turns up, which answers the hook'],
+        'headings': 'such as "The number: 91%" or "What it leaves out"',
+        'pictures': 'Scene 2 shows the figure as a label or a callout, for example with bars or spotlight.'},
 }
-
-
-# The labels of a spare Reel (spares.py), which is an evergreen explainer and never one of the daily shapes.
-SPARE = ['', 'THE IDEA', 'HOW IT WORKS', 'LOOK CLOSER', 'REMEMBER THIS']
 
 
 def used(history):
@@ -86,14 +83,13 @@ def offer(history, most=3):
 def plan(names, lengths):
     """The part of the news prompt that sets the order of the scenes."""
     text = ('THE SHAPE. Use exactly five scenes in one of these shapes. Choose the shape whose description suits the story you picked '
-            'and the facts in its article, follow its order, and return its key as "format". The names in capitals are shown on screen '
-            'by the app, so do not write them in headings or say them, but every line must still make sense to someone who only listens: answer in whole '
-            'sentences, never with a loose "Only if". Each line picks up from the one before. Bring in the term through what it does in this story, never '
-            'with "This uses" or "This is called".\n')
+            'and the facts in its article, follow its order, and return its key as "format". The headings carry the shape, so let each '
+            'name its step where it can. Every line must make sense to someone who only listens, and picks up from the one before. Bring in the '
+            'term through what it does in this story, never with "This uses" or "This is called".\n')
     for key in names:
         f = FORMATS[key]
         text += f'- "{key}" ({f["name"]}). Suits {f["suits"]}. ' + ' '.join(f'{n}: {s}.' for n, s in enumerate(f['scenes'], 1))
-        text += f' {f["pictures"]}' + (f' {f["extra"]}' if f.get('extra') else '') + '\n'
+        text += f' Headings {f["headings"]}. {f["pictures"]}' + (f' {f["extra"]}' if f.get('extra') else '') + '\n'
     return text + lengths + ' '
 
 
@@ -110,10 +106,3 @@ def rules(script):
     return (f'It was asked to follow this order: {json.dumps(f["scenes"])}. The order is a guide to its style, so never reject a draft because a '
             'scene or the hook follows it loosely or words it differently. Do reject it if it puts an assumption, a claim or a saving into the '
             'mouth of the sources that they do not state. ')
-
-
-def labels(script):
-    n = len(script.get('scenes', []))
-    if script.get('spare') and n == len(SPARE): return list(SPARE)
-    f = FORMATS.get(script.get('format'))
-    return list(f['labels']) if f and n == len(f['labels']) and script.get('kind') != 'lesson' else [''] * n

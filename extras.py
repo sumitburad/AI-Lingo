@@ -13,12 +13,15 @@ Each one is off unless REEL_EXTRAS names it, so the daily Reels stay as they are
   formats   Sumit's 28 Dec yes to the blueprint, news only: the Reel takes one of five shapes (formats.py), and never the
             shape of the last two news Reels
   articles  the same yes, news only: facts come from the full article, each held to an exact quote from it (articles.py)
+  reach     Sumit's 29 Dec rules for reach and retention, for every Reel (reach.py): the risk in the first line, short whole
+            sentences, pictures and labels that come on as they are said, one header, one lit word a caption, a set dressed for
+            the theme, a new framing every few seconds, a closing checklist, and a check before anything is recorded
 REEL_EXTRAS=all turns on all of them; formats and articles change nothing in a lesson. REEL_VOICE_LANGUAGE=hinglish reads the narration in Hinglish (Roman script),
 with the on-screen headings and cards still in English."""
 
 import os
 
-NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach', 'deep', 'formats', 'articles')
+NAMES = ('headline', 'pictures', 'learner', 'comment', 'teach', 'deep', 'formats', 'articles', 'reach')
 
 
 def chosen():

@@ -119,6 +119,28 @@ def laptop(o, t):
     o.poly([(-42, 26), (42, 26), (54, 46), (-54, 46)], STEEL)
 
 
+def robot(o, t):
+    # A helper that acts by itself: an agent, a bot, an assistant.
+    o.line([(0, -44), (0, -30)], STEEL, 6); o.oval(0, -48, 7, 7, ORANGE)
+    o.box(-40, -32, 40, 30, SKY, 14); o.box(-30, -20, 30, 12, INK, 9, 0)
+    for x in (-14, 14): o.oval(x, -4, 6, 7, MINT, w=0)
+    o.box(-24, 34, 24, 50, STEEL, 6)
+
+
+def terminal(o, t):
+    # The window where commands run: a prompt and a line being typed.
+    o.box(-48, -38, 48, 40, INK, 8); o.box(-48, -38, 48, -22, STEEL, 6, 0)
+    for k, c in enumerate((RED, GOLD, LEAF)): o.oval(-38 + 13*k, -30, 4, 4, c, w=0)
+    o.line([(-36, -8), (-24, 2), (-36, 12)], MINT, 6); o.line([(-14, 14), (14, 14)], PAPER, 6)
+
+
+def webpage(o, t):
+    o.box(-46, -44, 46, 46, PAPER, 8); o.box(-46, -44, 46, -26, ORANGE, 6, 0)
+    o.box(-36, -16, -4, 12, SKY, 4, 0)
+    for y in (-12, 2): o.line([(6, y), (36, y)], GREY, 5)
+    for y in (22, 34): o.line([(-36, y), (30, y)], GREY, 5)
+
+
 def calculator(o, t):
     o.box(-32, -48, 32, 50, GREY, 9, 0); o.box(-24, -40, 24, -18, MINT, 4, 0)
     for r in range(3):
@@ -534,7 +556,7 @@ def mirror(o, t):
 
 THINGS = {f.__name__: f for f in (
     chai, coffee, lemon, honey, apple, mango, banana, pizza, icecream, samosa, chilli, salt, bread, book, books, pencil,
-    paper, laptop, calculator, gradcap, ruler, bulb, trophy, medal, dice, puzzle, scissors, hammer, car, bus, auto, bike,
+    paper, laptop, robot, terminal, webpage, calculator, gradcap, ruler, bulb, trophy, medal, dice, puzzle, scissors, hammer, car, bus, auto, bike,
     plane, rocket, person, teacher, cat, dog, fish, bird, elephant, phone, chip, camera, headphones, battery, gear, cloud,
     database, lock, key, wifi, mic, speaker, tv, ball, bat, football, guitar, drum, note, clock, calendar, pin, flag, coin,
     wallet, bag, shoe, umbrella, sun, rain, moon, tree, flower, house, shop, hospital, envelope, chat, heart, tick, cross,
@@ -543,7 +565,8 @@ THINGS['star'] = starry
 # Other names a script may use for the same thing.
 ALSO = {'tea': 'chai', 'cup': 'coffee', 'mug': 'coffee', 'jar': 'honey', 'fruit': 'apple', 'notebook': 'book', 'library': 'books',
         'pen': 'pencil', 'document': 'paper', 'note paper': 'paper', 'letter': 'envelope', 'mail': 'envelope', 'email': 'envelope',
-        'computer': 'laptop', 'robot': 'chip', 'ai': 'chip', 'model': 'chip', 'brain': 'chip', 'student': 'person', 'face': 'person',
+        'computer': 'laptop', 'agent': 'robot', 'ai agent': 'robot', 'coding agent': 'robot', 'bot': 'robot', 'assistant': 'robot', 'shell': 'terminal', 'command line': 'terminal',
+        'command': 'terminal', 'code': 'terminal', 'website': 'webpage', 'web page': 'webpage', 'browser': 'webpage', 'site': 'webpage', 'ai': 'chip', 'model': 'chip', 'brain': 'chip', 'student': 'person', 'face': 'person',
         'friend': 'person', 'user': 'person', 'professor': 'teacher', 'rickshaw': 'auto', 'taxi': 'car', 'cycle': 'bike',
         'bicycle': 'bike', 'aeroplane': 'plane', 'airplane': 'plane', 'puppy': 'dog', 'kitten': 'cat', 'smartphone': 'phone',
         'mobile': 'phone', 'photo': 'camera', 'headset': 'headphones', 'earphones': 'headphones', 'settings': 'gear',

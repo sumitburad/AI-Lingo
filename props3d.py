@@ -81,8 +81,17 @@ def download(session, slug, folder):
     return path
 
 
-def choose(models, day, count=PROPS, turn=None):
-    slugs = sorted(s for s, info in models.items() if isinstance(info, dict) and fits(info))
+def allowed(slug, info, theme):
+    # With a theme, only what its list names, by the whole words of the model's own name (reach.SET_PIECES).
+    from reach import SET_PIECES
+    words = set(re.findall(r'[a-z]+', (slug + ' ' + str(info.get('name', ''))).lower().replace('_', ' ')))
+    polys = info.get('polycount')
+    return bool(words & {w for x in SET_PIECES.get(theme, ()) for w in ([x] if '_' not in x else [x.replace('_', '')])}) and \
+        not (isinstance(polys, (int, float)) and polys > MAX_POLYS)
+
+
+def choose(models, day, count=PROPS, turn=None, theme=None):
+    slugs = sorted(s for s, info in models.items() if isinstance(info, dict) and (allowed(s, info, theme) if theme else fits(info)))
     if turn is not None and slugs:
         # Every Reel takes the next few from one long shuffled line, so a prop returns only after all the others.
         random.Random('ai-lingo-props').shuffle(slugs)
@@ -93,7 +102,7 @@ def choose(models, day, count=PROPS, turn=None):
     return slugs[:count * 3]  # Spares, in case some can't be used.
 
 
-def fetch(folder, day=None, count=PROPS, turn=None):
+def fetch(folder, day=None, count=PROPS, turn=None, theme=None):
     """[{'path', 'name'}] for this Reel's props; empty if none could be had."""
     import requests
     day = day or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat()
@@ -102,7 +111,7 @@ def fetch(folder, day=None, count=PROPS, turn=None):
     try:
         with requests.Session() as session:
             models = session.get(f'{API}/assets', params={'type': 'models'}, headers=HEADERS, timeout=30).json()
-            for slug in choose(models, day, count, turn):
+            for slug in choose(models, day, count, turn, theme):
                 if len(props) == count: break
                 if not re.fullmatch(r'[a-z0-9_]+', slug): continue
                 try:
@@ -111,5 +120,6 @@ def fetch(folder, day=None, count=PROPS, turn=None):
                     print('Prop skipped:', slug, type(e).__name__)
     except Exception as e:
         print('No props from Poly Haven this time:', type(e).__name__)
+    if theme and not props: print(f'No set pieces for the theme {theme}; the set stays clear.')
     if props: print('3D props (Poly Haven, CC0):', ', '.join(p['name'] for p in props))
     return props

@@ -99,3 +99,37 @@ def upload(d, video, request, require, token=None):
         print(f'::warning::YouTube set the video to {actual[:20]}, not {wanted}. Check it in YouTube Studio.')
     return video_id
 
+
+# ---------- Numbers for the weekly report. Read-only. ----------
+
+def length_of(text):
+    m = re.fullmatch(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', str(text or ''))
+    return sum(int(x or 0)*k for x, k in zip(m.groups(), (3600, 60, 1))) if m else None
+
+
+def stats(posted, request, require, today, since):
+    """({video fingerprint: numbers}, note). Views, likes and comments come with the permission posting already has. How much was
+    watched, shares and who stayed need YouTube's analytics permission; without it the note says so."""
+    import urllib.parse
+    mine = [p for p in posted if p.get('youtube_id') and p.get('video_sha256') and p.get('date', '') >= since][-50:]
+    if not mine: return {}, ''
+    token = access_token(request, require); head = {'Authorization': f'Bearer {token}'}; out = {}
+    data = request('GET', 'https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails&id=' + ','.join(p['youtube_id'] for p in mine), headers=head).json()
+    by_id = {x.get('id'): x for x in data.get('items', [])}
+    for p in mine:
+        if x := by_id.get(p['youtube_id']):
+            n = x.get('statistics', {})
+            out[p['video_sha256']] = {'seconds': length_of(x.get('contentDetails', {}).get('duration')),
+                                      **{k: int(n[v]) for k, v in (('views', 'viewCount'), ('likes', 'likeCount'), ('comments', 'commentCount')) if str(n.get(v, '')).isdigit()}}
+    query = urllib.parse.urlencode({'ids': 'channel==MINE', 'startDate': since, 'endDate': today, 'dimensions': 'video',
+                                    'metrics': 'averageViewPercentage,shares,views,engagedViews', 'filters': 'video==' + ','.join(p['youtube_id'] for p in mine), 'maxResults': 50})
+    try:
+        rows = request('GET', 'https://youtubeanalytics.googleapis.com/v2/reports?' + query, headers=head).json().get('rows') or []
+    except RuntimeError as e:
+        print('YouTube analytics not available:', re.sub(r'\s+', ' ', str(e))[:90])
+        return out, ('YouTube also counts how much of a Short is watched, its shares and how many stayed instead of swiping. Those need one more permission on the '
+                     'YouTube key (yt-analytics.readonly), which the key made for posting does not have.')
+    names = {p['youtube_id']: p['video_sha256'] for p in mine}
+    for vid, watched, shares, views, stayed, *_ in rows:
+        if names.get(vid) in out: out[names[vid]].update(watched=watched, shares=shares, **({'stayed': 100*stayed/views} if views else {}))
+    return out, ''

@@ -1,0 +1,442 @@
+"""Sumit's reach and retention rules of 29 Dec for every Short (extras.py "reach").
+
+  prompt()    what the writers are told: a hook that names the risk, short complete sentences, one idea in each picture, the
+              useful part one beat before the end, and a closing checklist.
+  fix()       small repairs made in code: filler words, labels nobody says, badges for names and numbers, the set's theme.
+  problems()  the check before any voice or picture is made. What it finds goes back to the writer once.
+  sheet()     after the voice is recorded, when each beat starts and ends, what it shows and how it leaves."""
+
+import math
+import re
+
+HEADER = 26          # Letters in the one header line.
+SENTENCE = 18        # Words in the longest sentence; most should have 6 to 14.
+LABELS = 2           # Labels on screen at once, a badge included.
+WINDOWS = ((8, 12), (20, 25))   # Seconds in which something about the whole picture has to change.
+LONGEST_SHOT = 5.0   # Seconds before the framing changes.
+
+FILLER = re.compile(r'(?:(?<=\w),\s*)?\b(?:u+m+|u+h+|e+r+m*|h+m+|you know|basically|actually|literally|honestly|to be honest|sort of|kind of like|'
+                    r'as you can see|in this video|in today\'s (?:video|reel|news)|let\'s (?:dive|jump) in|without further ado|well,|okay,? so|alright|'
+                    r'needless to say|it is important to note that|at the end of the day)\b,?\s*', re.I)
+OPENERS = re.compile(r'^(?:so|well|okay|and so),?\s+(?=\w)', re.I)
+RISK = re.compile(r'\b(?:fak\w+|steal\w*|stole|leak\w*|scam\w*|wrong\w*|fail\w*|los(?:e|es|ing|t)|hack\w*|unsafe|delet\w+|install\w*|spy\w*|cop(?:y|ies|ied)|cheat\w*|ban\w*|'
+                  r'crash\w*|miss\w*|invent\w*|li(?:e|es|ed|ar)|trick\w*|fool\w*|expos\w+|break\w*|broke\w*|block\w*|cost\w*|pay\w*|money|jam|dark\w*|stuck|'
+                  r'forget\w*|mistak\w+|danger\w*|risk\w*|attack\w*|clon\w+|without asking|secret\w*|replac\w+|reject\w*|marks|job|password\w*|biased?|unfair\w*|'
+                  r'late|slow\w*|drain\w*|die[sd]?|kill\w*|worse|never|can\'t|won\'t|doesn\'t|isn\'t)\b', re.I)
+# A sentence that starts like this and has no main clause is half a sentence.
+HALF = re.compile(r'^(?:only (?:if|when|because|after)|if|unless|because|although|though|while|when|whenever|until|since|which|who|whose|that|where|as long as|even if|'
+                  r'and|but|or|than)\b', re.I)
+DANGLING = re.compile(r'\b(?:the|a|an|to|of|with|and|or|but|if|for|from|your|their|its|than|that|which|because|when|as|by|in|on|at|is|are)$', re.I)
+SMALL = set('the a an and or but of to in on at for with by from is are was were be been it its this that these those your you my our their his her they we he she '
+            'i as if so than then not no do does did can could will would may might have has had just only more most very what how why when who which where one '
+            'into out up over about before after all any some each every other another same new own like there here them us me too also now still'.split())
+SCALE = r'(?:percent|hundred|thousand|million|billion|trillion|lakh|crore|times)'
+COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi'}
+
+# Things that belong together in one picture. Anything not listed goes with everything.
+WORLDS = {
+    'food': 'apple banana bread chai chilli coffee honey icecream lemon mango pizza salt samosa',
+    'devices': 'battery chip cloud database gear headphones laptop phone tv wifi',
+    'travel': 'auto bike bus car plane rocket',
+    'sport': 'ball bat football medal trophy',
+    'school': 'gradcap pencil ruler teacher',
+    'health': 'hospital medicine thermometer',
+    'music': 'drum guitar',
+    'nature': 'bird cat dog elephant fish flower moon rain sun tree',
+}
+WORLD_OF = {x: w for w, xs in WORLDS.items() for x in xs.split()}
+MORPHS = ('bridge',)   # The one layout that may carry a thing from one world into another.
+
+# What may stand at the sides of the set, by the Reel's theme: words in the names of Poly Haven's free models. Nothing outside
+# this list is ever used, and a theme with no model that fits gets an empty set.
+SET_PIECES = {
+    'security': ('padlock', 'lock', 'key', 'safe', 'security', 'cctv', 'laptop', 'keyboard'),
+    'devices': ('laptop', 'keyboard', 'monitor', 'computer', 'phone', 'telephone', 'radio', 'television', 'headphones', 'camera', 'boombox', 'cassette', 'calculator'),
+    'study': ('book', 'books', 'notebook', 'binder', 'pencil', 'school', 'globe', 'ruler', 'encyclopedia'),
+    'work': ('binder', 'notebook', 'typewriter', 'calculator', 'office', 'stapler', 'briefcase', 'laptop'),
+    'science': ('chemistry', 'microscope', 'telescope', 'beaker', 'flask', 'bunsen', 'globe'),
+    'making': ('wrench', 'drill', 'screwdriver', 'hammer', 'pliers', 'vice', 'toolbox', 'tool'),
+    'media': ('camera', 'boombox', 'cassette', 'radio', 'television', 'microphone', 'speaker', 'headphones', 'film'),
+    'travel': ('suitcase', 'globe', 'compass', 'backpack', 'map'),
+    'health': ('stethoscope', 'medical', 'first_aid', 'microscope'),
+    'money': ('calculator', 'coin', 'coins', 'safe', 'register'),
+}
+THEME_WORDS = (('security', r'secur|hack|scam|password|attack|malware|privacy|fraud|clon|fake|deepfake|leak'), ('health', r'medic|health|doctor|hospital|disease|patient'),
+               ('money', r'money|bank|price|pay|loan|market|invest'), ('media', r'video|music|voice|audio|image|photo|film|song'),
+               ('travel', r'traffic|travel|\bmap|road|\bcar\b|flight|route'), ('science', r'scien|research|physics|biolog|lab\b|space'),
+               ('work', r'\bjob|office|work|hiring|meeting|email'), ('making', r'robot|engineer|build|machine\b|factory'), ('devices', r'phone|laptop|chip|gpu|device|app\b|battery'))
+
+
+STAMP = 14   # Letters on the red plate that names what goes wrong in the first picture.
+
+
+# ---------- Words ----------
+
+def plain(word):
+    return re.sub(r"[^a-z0-9]", '', str(word).lower().replace('’', "'").removesuffix("'s"))
+
+
+def stem(word):
+    w = plain(word)
+    for end in ('ing', 'ed', 'es', 's', 'ly'):
+        if len(w) > len(end) + 3 and w.endswith(end): return w[:-len(end)].rstrip('e')
+    return w.rstrip('e') if len(w) > 4 else w
+
+
+def content(text):
+    return [w for w in re.split(r'[\s/–—-]+', str(text)) if plain(w) and plain(w) not in SMALL]
+
+
+def sentences(text):
+    return [s.strip() for s in re.findall(r'[^.!?…]+(?:[.!?…]+["”’\')]*|$)(?=\s|$)|[^.!?…]+[.!?…](?=\d)', re.sub(r'(?<=\d)\.(?=\d)', '·', str(text))) if plain(s)]
+
+
+def halves(scene):
+    """The scene's line as one or two parts: before and from the word where its second picture takes over."""
+    words = scene['narration'].split()
+    if not scene.get('visual2'): return [words]
+    k = turn_at(scene)
+    return [words[:k], words[k:]]
+
+
+def turn_at(scene):
+    """The word number where visual2 takes over: the script's "turn", else the sentence start nearest the middle."""
+    words = scene['narration'].split(); n = len(words)
+    want = [plain(w) for w in str(scene.get('turn') or '').split() if plain(w)]
+    if want:
+        for k in range(1, n - len(want) + 1):
+            if [plain(w) for w in words[k:k + len(want)]] == want and .2 <= k/n <= .8: return k
+    starts = [k for k in range(1, n) if re.search(r'[.,;:!?…]["”’]?$', words[k - 1]) and .25 <= k/n <= .75]
+    return min(starts, key=lambda k: abs(k - n/2), default=max(1, n//2))
+
+
+def claims(text):
+    """The names and figures a line states, as said: "Fortune 500", "91 percent", "Claude"."""
+    out, words = [], str(text).split()
+    first = True; k = 0
+    while k < len(words):
+        w = re.sub(r"^[\"“‘'(]+|[\"”’'),.;:!?…]+$", '', words[k]); bare = re.sub(r"[’']s$", '', w)
+        ends = bool(re.search(r'[.!?…]["”’]?$', words[k]))
+        number = bool(re.search(r'\d', w)) or (k + 1 < len(words) and re.match(SCALE + r'\b', words[k + 1], re.I) and plain(w) not in SMALL)
+        name = bool(re.match(r'[A-Z]', bare)) and bare not in COMMON_CAPS and (not first or bool(re.search(r'[A-Z0-9]', bare[1:])) or
+               (not ends and k + 1 < len(words) and bool(re.match(r'[A-Z0-9]', words[k + 1]))))
+        if number or name:
+            run = [bare]
+            while not re.search(r'[.,;:!?…]["”’]?$', words[k]) and k + 1 < len(words):
+                nxt = re.sub(r"[\"”’'),.;:!?…]+$|[’']s$", '', words[k + 1])
+                if not (re.match(r'[A-Z0-9]', nxt) and nxt not in COMMON_CAPS or re.fullmatch(SCALE, nxt, re.I)): break
+                run.append(nxt); k += 1
+            out.append(' '.join(run)); ends = bool(re.search(r'[.!?…]["”’]?$', words[k]))
+        first = ends; k += 1
+    return list(dict.fromkeys(out))
+
+
+def on_screen(scene):
+    parts = [scene.get('heading', '')]
+    for key in ('visual', 'visual2'):
+        if isinstance(scene.get(key), dict): parts += [str(x) for x in scene[key].get('labels') or []]
+    return ' '.join(parts + [str(c.get('show', '')) for c in scene.get('callouts') or [] if isinstance(c, dict)] + [str(x) for x in scene.get('checklist') or []])
+
+
+def shown_there(claim, scene):
+    seen = {stem(w) for w in on_screen(scene).split()} | set(re.findall(r'\d+', on_screen(scene)))
+    return all(stem(w) in seen or plain(w) in seen for w in claim.split() if plain(w) not in SMALL)
+
+
+def said_in(label, words):
+    """The first word of a line that says this label, or None."""
+    want = {stem(w) for w in content(label)} | {plain(w) for w in re.findall(r'\d+', str(label))}
+    return next((k for k, w in enumerate(words) if stem(w) in want or plain(w) in want), None) if want else None
+
+
+# ---------- Before the voice: repairs in code ----------
+
+def theme_of(script):
+    if script.get('theme') in SET_PIECES: return script['theme']
+    text = ' '.join([str(script.get('topic', '')), str(script.get('term', ''))] + [s['narration'] for s in script['scenes']]).lower()
+    counts = {name: len(re.findall(pattern, text)) for name, pattern in THEME_WORDS}
+    best = max(counts, key=counts.get)
+    return best if counts[best] else 'study'
+
+
+def tidy(text):
+    text = re.sub(r'\s+', ' ', FILLER.sub(' ', text)).strip()
+    out = []
+    for s in sentences(text):
+        s = OPENERS.sub('', s.replace('·', '.'))
+        out.append(s[0].upper() + s[1:])
+    return ' '.join(out) or text
+
+
+def open_on_trouble(script):
+    # The first picture shows who is affected and what goes wrong: the entity's label, a red plate on the last thing, and no
+    # other small text.
+    import board
+    o = script.get('opening'); first = script['scenes'][0]
+    if not isinstance(o, dict) or not str(o.get('entity', '')).strip(): script.pop('opening', None); return
+    o = script['opening'] = {'entity': ' '.join(str(o['entity']).split()), 'failure': re.sub(r'[^A-Z0-9 %\'’-]', '', ' '.join(str(o.get('failure') or '').split()).upper())[:STAMP + 4].strip()}
+    v = board.clean(first.get('visual'))
+    if not o['failure'] or not v: return
+    if v['show'] not in board.OPENS:
+        n = len(v['items']); v = {'show': 'lens' if n == 1 else 'versus' if n == 2 else 'steps', 'items': v['items'][:3], 'labels': v['labels'] if v['show'] not in board.OWN_LABELS else []}
+    if len(v['items']) > 3 and v['show'] == 'steps': v['items'] = v['items'][:3]
+    if script.get('kind') == 'lesson' and v['show'] in ('steps', 'line') and len(v['items']) > 2:
+        # The learner who asks stands beside it, so the picture keeps the two things that matter.
+        v = {'show': 'steps', 'items': v['items'][-2:], 'labels': v['labels'][-2:]}
+    want = {stem(w) for w in content(o['entity'])}
+    at = next((k for k, x in enumerate(v['labels']) if want & {stem(w) for w in content(x)}), None)
+    if at is None and v['show'] != 'lens':
+        from things import known
+        at = next((k for k, x in enumerate(v['items']) if x == known(o['entity'])), max(0, len(v['items']) - 2))
+    name = o['entity'] if len(o['entity']) <= 13 else max(o['entity'].split(), key=len)
+    v['labels'] = [name[:16] if k == (at or 0) else '' for k in range(len(v['items']) if v['show'] != 'lens' else 1)]
+    first['visual'] = v
+
+
+def fix(script, last_look=False):
+    """Repairs that need no writer. With last_look, what the writer still left wrong is taken off the screen."""
+    script['theme'] = theme_of(script)
+    open_on_trouble(script)
+    for i, scene in enumerate(script['scenes']):
+        if script.get('kind') != 'lesson' or i: scene['narration'] = tidy(scene['narration'])
+        given = [c for c in scene.get('callouts') or [] if isinstance(c, dict) and str(c.get('say', '')).strip() and str(c.get('show', '')).strip()]
+        words = scene['narration'].split()
+        scene['callouts'] = [{'say': ' '.join(str(c['say']).split()), 'show': ' '.join(str(c['show']).split())[:18]} for c in given
+                             if said_in(c['say'], words) is not None and re.search(r'\d|[A-Z]', str(c['show']))][:3]
+        for claim in claims(scene['narration']):
+            # Every name and figure that is said is also seen: a badge, unless the heading or a label already has it.
+            if not shown_there(claim, scene): scene['callouts'].append({'say': claim, 'show': claim[:18]})
+        if not scene['callouts']: scene.pop('callouts')
+        if last_look:
+            for key, part in zip(('visual', 'visual2'), halves(scene)):
+                v = scene.get(key)
+                if isinstance(v, dict) and v.get('labels'):
+                    v['labels'] = [x if len(str(x).split()) <= 3 and (i == 0 or said_in(x, part) is not None) else '' for x in v['labels']]
+    return script
+
+
+# ---------- Before the voice: the check ----------
+
+def mixed(v):
+    if not isinstance(v, dict) or v.get('show') in MORPHS: return ''
+    found = {WORLD_OF[x] for x in map(str, v.get('items') or []) if x in WORLD_OF}
+    return ' and '.join(sorted(found)) if len(found) > 1 else ''
+
+
+def unfinished(text):
+    """Why a line does not end as a whole sentence, or ''."""
+    parts = sentences(text)
+    if not parts: return 'it says nothing'
+    last = parts[-1].replace('·', '.')
+    body = re.sub(r'[.!?…"”’\')]+$', '', last).strip()
+    if not re.search(r'[.!?]["”’\')]*$', last) or '…' in last: return f'it does not end in a full stop: "{last[-60:]}"'
+    if HALF.match(body) and not (',' in body and not re.match(r'only|and|but|or|than|which|who', body, re.I)): return f'it ends on half a sentence: "{last[:80]}"'
+    if DANGLING.search(body) or len(body.split()) < 2: return f'it breaks off: "{last[-60:]}"'
+    return ''
+
+
+def problems(script):
+    """(must, should): what a Reel may not go out with, and what the writer is asked to better once."""
+    must, should, scenes = [], [], script['scenes']
+    lesson = script.get('kind') == 'lesson'; first, last = scenes[0], scenes[-1]
+    for i, scene in enumerate(scenes, 1):
+        line = scene['narration']
+        if m := FILLER.search(line): must.append(f'Scene {i} has the filler "{m[0].strip()}"; cut it.')
+        for s in sentences(line):
+            n = len(s.split())
+            if n > SENTENCE + 6: must.append(f'Scene {i} has a sentence of {n} words; split it into sentences of 6 to 14 words: "{s[:70]}"')
+            elif n > SENTENCE: should.append(f'Scene {i} has a sentence of {n} words; split it so that each idea lands before the picture changes: "{s[:70]}"')
+        if i < len(scenes) and (why := unfinished(line)) and i > 1: should.append(f'Scene {i}: {why}. Say whole sentences.')
+        if len(scene['heading']) > (HEADER if i > 1 else 42): should.append(f'Scene {i}\'s heading has {len(scene["heading"])} letters; {"the one header line holds" if i > 1 else "the opening header holds"} {HEADER if i > 1 else 42}.')
+        if i == len(scenes): break
+        for key, part in zip(('visual', 'visual2'), halves(scene)):
+            v = scene.get(key)
+            if not isinstance(v, dict): continue
+            if both := mixed(v): should.append(f'Scene {i}\'s {key} mixes {both} in one picture. Keep the comparison and the real thing in separate pictures.')
+            for x in v.get('labels') or []:
+                if len(str(x).split()) > 3: should.append(f'Scene {i}\'s label "{x}" is longer than three words.')
+                elif x and i > 1 and said_in(x, part) is None:
+                    should.append(f'Scene {i}\'s label "{x}" is not said while its picture is on screen. Use a word from that half of the line.')
+    if why := unfinished(last['narration']): must.append(f'The last scene must end on a whole sentence, a rule the viewer can act on: {why}.')
+    hook = first['narration']
+    if not hook.strip().endswith('?'): must.append('Scene 1 must be a question.')
+    if not (claims(hook) or RISK.search(hook)): should.append('Scene 1 is abstract. Name the exact risk, thing or number in the question itself.')
+    if len(hook.split()) > (20 if lesson else 14): should.append(f'Scene 1 has {len(hook.split())} words; the question must land within three seconds.')
+    o = script.get('opening') or {}
+    if not o.get('entity'):
+        (should if lesson else must).append('Scene 1 needs "opening": the exact thing affected and what visibly goes wrong with it.')
+    else:
+        names = {stem(w) for w in content(o['entity'])}
+        for where, text in (('the question', hook), ('the first heading', first['heading'])):
+            if not names & {stem(w) for w in content(text)}: must.append(f'"{o["entity"]}" must be named in {where}, in the same word.')
+        if not o['failure'] and not lesson: must.append('Scene 1\'s "opening" needs "failure": what goes wrong, as the article reports it.')
+        elif len(o['failure']) > STAMP or len(o['failure'].split()) > 2: should.append(f'The failure "{o["failure"]}" must be one or two words, at most {STAMP} letters.')
+        elif o['failure'] and not (RISK.search(hook) or {stem(w) for w in content(o['failure'])} & {stem(w) for w in content(hook)}):
+            should.append('The question must also say how it goes wrong, not only name the thing.')
+    checklist = last.get('checklist')
+    if not isinstance(checklist, list) or not 2 <= len([x for x in checklist if str(x).strip()]) <= 3 or any(len(str(x).split()) > 3 or len(str(x)) > 14 for x in checklist):
+        should.append('The last scene needs "checklist": two or three things to do, one to three words each.')
+    elif gone := [x for x in checklist if said_in(x, last['narration'].split()) is None]:
+        should.append(f'The checklist has "{gone[0]}", which the last scene never says.')
+    opening = {stem(w) for w in content(first['heading'])}
+    cap = next((x for x in str(script.get('caption_hook') or script.get('caption', '')).splitlines() if x.strip()), '')
+    if not opening & {stem(w) for w in content(hook)}: should.append('Scene 1\'s heading and its question must name the same thing.')
+    if not {stem(w) for w in content(cap)} & {stem(w) for w in content(hook)}: should.append('The caption\'s first line must raise the same question as scene 1.')
+    return must, should
+
+
+# ---------- After the voice: when things happen ----------
+
+def times(words, scene_words, k):
+    return words[scene_words[min(k, len(scene_words) - 1)]]['start']
+
+
+def turns(script, words, cuts):
+    """For each scene with two pictures, when the second takes over, as a share of the scene."""
+    out = {}
+    for i, scene in enumerate(script['scenes']):
+        mine = [k for k, w in enumerate(words) if w['scene'] == i]
+        if not scene.get('visual2') or not mine: continue
+        at = times(words, mine, turn_at(scene)) - .12
+        out[i] = min(.8, max(.2, (at - cuts[i])/max(.1, cuts[i + 1] - cuts[i])))
+    return out
+
+
+def reveals(script, words, cuts, shares):
+    """[{scene, start, end, text, kind}]: when each label, badge and checklist line comes on, as it is said, and goes."""
+    out = []
+    for i, scene in enumerate(script['scenes']):
+        mine = [k for k, w in enumerate(words) if w['scene'] == i]
+        if not mine: continue
+        middle = cuts[i] + shares[i]*(cuts[i + 1] - cuts[i]) if i in shares else cuts[i + 1]
+        split = turn_at(scene) if i in shares else len(mine)
+        for key, a, b, start, end in (('visual', 0, split, cuts[i], middle), ('visual2', split, len(mine), middle, cuts[i + 1])):
+            v = scene.get(key)
+            if not isinstance(v, dict) or start >= end: continue
+            part = [words[k]['text'] for k in mine[a:b]]
+            labels = [str(x) for x in v.get('labels') or [] if str(x).strip()]
+            for n, label in enumerate(labels):
+                k = said_in(label, part)
+                # The opening frame already shows what the question is about; elsewhere a label waits for its word.
+                at = start if i == 0 else words[mine[a + k]]['start'] - .1 if k is not None else start + (end - start)*(n + .3)/len(labels)
+                out.append({'scene': i, 'start': max(start, at), 'end': end, 'text': label, 'kind': 'label'})
+        line = [words[k]['text'] for k in mine]
+        for c in scene.get('callouts') or []:
+            k = said_in(c['say'], line)
+            if k is not None: out.append({'scene': i, 'start': max(cuts[i], words[mine[k]]['start'] - .1), 'end': middle if k < split else cuts[i + 1], 'text': c['show'], 'kind': 'badge'})
+        for n, x in enumerate(scene.get('checklist') or []):
+            k = said_in(x, line)
+            at = words[mine[k]]['start'] - .1 if k is not None else cuts[i] + .3 + .5*n
+            out.append({'scene': i, 'start': max(cuts[i], at), 'end': cuts[i + 1], 'text': str(x), 'kind': 'check'})
+    # One badge at a time, and never more than two small texts: the newest stay, and a badge counts as one.
+    for i in {r['scene'] for r in out}:
+        badges = sorted((r for r in out if r['scene'] == i and r['kind'] == 'badge'), key=lambda r: r['start'])
+        for a, b in zip(badges, badges[1:]): a['end'] = min(a['end'], b['start'])
+        for b in badges: b['end'] = min(b['end'], b['start'] + 4)
+    return sorted(out, key=lambda r: r['start'])
+
+
+def visible(plan, scene, ts, kind='label'):
+    """The texts of one kind on screen at a moment, within the budget."""
+    now = [r for r in plan if r['scene'] == scene and r['start'] <= ts + 1e-6 < r['end']]
+    if kind != 'label': return [r for r in now if r['kind'] == kind]
+    room = LABELS - any(r['kind'] == 'badge' for r in now)
+    return [r for r in now if r['kind'] == 'label'][-room:]
+
+
+def shots(cuts, swaps, seconds):
+    """[(start, end, move, new picture)]: the framing changes at every new picture, and inside any that stays longer than five seconds."""
+    marks = sorted({round(t, 3) for t in [*cuts[:-1], *swaps]}) + [seconds]
+    out = []
+    for a, b in zip(marks, marks[1:]):
+        parts = max(1, math.ceil((b - a)/LONGEST_SHOT - .02))
+        for k in range(parts): out.append((a + (b - a)*k/parts, a + (b - a)*(k + 1)/parts, len(out) % 4, k == 0))
+    return out
+
+
+def resets(cuts, swaps):
+    """Scenes whose second picture gets another shade of wall, because no new scene starts in a window where attention drops."""
+    out = set()
+    for a, b in WINDOWS:
+        if cuts[-1] <= a or any(a - .5 <= c <= b + .5 for c in cuts[1:-1]): continue
+        near = [s for s in swaps if a - 1.5 <= s <= b + 1.5]
+        if near:
+            s = min(near, key=lambda s: abs(s - (a + b)/2)); out.add(next(i for i in range(len(cuts) - 1) if cuts[i] <= s < cuts[i + 1]))
+    return out
+
+
+SHOWS = {'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
+         'numbers': 'a thing becomes numbers', 'bars': 'bars rise', 'loop': 'the ball goes round', 'grid': 'the odd ones are found', 'layers': 'something rises through the layers',
+         'target': 'tries land closer', 'hill': 'it rolls to the lowest point', 'lens': 'the glass moves over it', 'line': 'the marker moves along', 'scale': 'the balance tips',
+         'bridge': 'it is carried across', 'heap': 'the heap grows', 'blank': 'the hidden word is found', 'gate': 'one passes, one is stopped', 'spotlight': 'the light finds it'}
+
+
+def sheet(script, words, cuts, shares, plan, soft):
+    """The beat sheet: every picture with its start, end, line, idea, one action and exit."""
+    rows = []
+    for i, scene in enumerate(script['scenes']):
+        mine = [w for w in words if w['scene'] == i]
+        share = cuts[i] + shares[i]*(cuts[i + 1] - cuts[i]) if i in shares else None
+        spans = [('visual', cuts[i], share or cuts[i + 1])] + ([('visual2', share, cuts[i + 1])] if share else [])
+        for key, a, b in spans:
+            v = scene.get(key)
+            check = scene.get('checklist') and i == len(cuts) - 2
+            rows.append({'scene': i + 1, 'start_s': round(a, 2), 'end_s': round(b, 2), 'says': ' '.join(w['text'] for w in mine if a - .13 <= w['start'] < b - .12),
+                         'idea': 'checklist' if check else ' + '.join(v['items']) if isinstance(v, dict) else str(v or ''),
+                         'action': 'each line is ticked as it is said' if check else SHOWS.get(v.get('show'), '') if isinstance(v, dict) else 'the drawing moves',
+                         'exit': 'ends on a whole sentence' if b >= cuts[-1] - .01 else ('soft fade' if soft else 'whip to the next scene' if b == cuts[i + 1] else 'quick dissolve'),
+                         'text': [f'{r["text"]} @{r["start"]:.1f}' for r in plan if r['scene'] == i and a - .01 <= r['start'] < b]})
+    return rows
+
+
+SAFE = (24, 658, 236, 900)   # Left, right, top and bottom of the 682 by 1213 picture that apps' buttons and the captions leave free.
+
+
+def clashes(reel):
+    """Labels that touch each other, a badge or the edge of the safe area, found by drawing every picture without a video. The
+    later label of a pair is taken off the plan, so nothing overlaps on screen."""
+    from motion import STAGE, BADGE_Y
+    notes = []
+    for _ in range(12):
+        found = None
+        for i in range(len(reel.timeline) - 1):
+            marks = sorted({r[k] for r in reel.plan if r['scene'] == i for k in ('start', 'end')} | {reel.timeline[i], reel.timeline[i + 1]})
+            for a, b in zip(marks, marks[1:]):
+                if b - a < .1 or found: continue
+                ts = (a + b)/2; STAGE['boxes'] = boxes = []
+                reel.dry(i, ts)
+                STAGE['boxes'] = None
+                if visible(reel.plan, i, ts, 'badge'): boxes.append((150, BADGE_Y - 48, 532, BADGE_Y + 48, ''))
+                for n, (x0, y0, x1, y1, text) in enumerate(boxes):
+                    if not text: continue
+                    if x0 < SAFE[0] or x1 > SAFE[1] or y0 < SAFE[2] or y1 > SAFE[3]: found = (i, text, 'outside the safe area'); break
+                    other = next((o for m, o in enumerate(boxes) if m != n and min(x1, o[2]) - max(x0, o[0]) > 6 and min(y1, o[3]) - max(y0, o[1]) > 6), None)
+                    if other: found = (i, text, f'over "{other[4] or "the badge"}"'); break
+        if not found: break
+        i, text, why = found
+        keep = [r for r in reel.plan if not (r['scene'] == i and r['text'] == text and r['kind'] == 'label')]
+        notes.append(f'scene {i + 1}: "{text}" was {why}' + (', so it was taken off' if len(keep) < len(reel.plan) else ''))
+        if len(keep) == len(reel.plan): break
+        reel.plan = keep
+    return notes
+
+
+# ---------- What the writers are told ----------
+
+def prompt(lesson):
+    who = 'lesson' if lesson else 'news Reel'
+    return f'''
+HOLD THEM: these rules come from the account's owner and win over anything above that differs.
+- First three seconds: the question itself names the exact risk, thing or number at stake, for example {'"What is AI hallucination, and why can it invent a book that never existed?"' if lesson else '"Can a coding agent install malware without asking you?"'}. No warm-up words, at most {'18' if lesson else '13'} words. Scene 1's heading and first picture show that same thing, never an abstract target, and the caption's first line raises the same question. Promise only what the {who} answers.
+- The opening is a tension gap: something people take to be safe, and how it quietly goes wrong. Add "opening": {{"entity": the exact thing affected, one to three words, such as "coding agent" or "shell"; "failure": what visibly goes wrong, one or two words of at most {STAMP} letters, such as "NO PROMPT", "UNVERIFIED" or "FAKE SOURCE"}}. The question says both, and scene 1's heading uses the entity's own word, not a general one. {'The failure is what goes wrong when people misread or trust the term too far. If this term has no honest failure, leave "failure" empty rather than invent one.' if lesson else 'The failure must be one the article itself reports, in no stronger word than its own: never "malware" if it says "apps".'}
+- Scene 1's picture shows that failure from its first frame: show is one of steps, versus, bridge, lens, line or space; its LAST item is the thing that goes wrong and gets a red ring with the failure on it. For example steps with webpage, robot, box: a page tells an agent, which installs without a prompt. Give it one label, the entity. No other scene has this mark.
+- No fillers or throat-clearing anywhere: no "so", "well", "now", "actually", "basically", "let's". Sentences of 6 to 14 words, each one idea, finished before the picture changes.
+- Never end a scene, and above all the last one, on half a sentence such as "Only if you let it". Write whole sentences.
+- One idea a picture: a picture shows either the real thing or the everyday comparison, never both. Change from one to the other only when the picture changes. Things in one picture belong to the same world. A thing stands only for itself.
+- For every scene with "visual2", add "turn": the two or three words, copied exactly from its narration, at which visual2 takes over, near the middle. Labels: at most three a picture, one to three words each, and each must use a word said while that picture is on screen, because it appears as it is said.
+- Every name, number or scale that is said must be seen. Add "callouts": [{{"say": the words as said, "show": the badge, at most 16 letters, such as "FORTUNE 500" or "91%"}}] to that scene, or leave the name or number out. At most two names or numbers a scene.
+- Use early what is useful: the scene before the last says what this means for the viewer and what to do about it. The last scene is the rule to keep: one short whole sentence that tells the viewer what to do, naming every item of its "checklist", two or three things to do of one to three words and at most 14 letters each, such as ["sandbox", "read the diff", "approve"]. It should also answer the opening question, so the Reel can start again without a jolt.
+- One header line on screen: every heading at most {HEADER} letters, only scene 1's may have {42}. The last heading may be "Save this check".
+- Say how sure it is: "researchers found", "the company says", "in one test". Never make one test or one company's figure sound general.
+- Add "theme", the one that fits best: {', '.join(SET_PIECES)}.
+'''

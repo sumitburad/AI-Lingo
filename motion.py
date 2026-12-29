@@ -45,13 +45,22 @@ PATTERNS = ('rings', 'dots', 'stripes', 'waves')
 LAYOUTS = ('classic', 'centred', 'sticker', 'card')
 
 
+def other_shade(colour):
+    # The same family of colour, clearly lighter on a dark wall and clearly deeper on a light one.
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*(int(colour[k:k + 2], 16)/255 for k in (1, 3, 5)))
+    dim = l < .5
+    r, g, b = colorsys.hls_to_rgb((h + (.09 if dim else -.05)) % 1, l + (.07 if dim else -.09), min(1, s*1.15))
+    return '#' + ''.join(f'{round(255*v):02x}' for v in (r, g, b))
+
+
 class Look:
     """One Reel's colours, background pattern, heading layout and ending. The logo, word tag and caption band stay."""
 
     def __init__(self, n):
         # n is the day times two, plus one for a lesson. Each kind steps through every theme, layout, pattern and
         # ending on consecutive days, and the news and the lesson on the same day never share one.
-        self.n, self.scenes = n, 5
+        self.n, self.scenes, self.turned = n, 5, False
         day, lesson = divmod(n, 2)
         self.theme = THEMES[(day + 3*lesson) % len(THEMES)]
         self.layout = LAYOUTS[(day + 2*lesson) % len(LAYOUTS)]
@@ -61,7 +70,9 @@ class Look:
     def palette(self, i):
         # A sixth scene goes before the last one, on the middle scene's dark wall, so light and dark still take turns.
         if self.scenes == 6: i = (0, 1, 2, 3, 2, 4)[i % 6]
-        return self.theme[i % len(self.theme)]
+        colours = self.theme[i % len(self.theme)]
+        # Halfway through a scene the wall may change its shade, to catch the eye again (reach.resets).
+        return colours if not self.turned else (*(other_shade(c) for c in colours[:2]), *colours[2:])
 
 
 def choose_look(script, day=None):
@@ -595,17 +606,17 @@ def bright(color):
     return .299*r+.587*g+.114*b>140
 
 
-def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False,step=False):
+def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False,compact=False):
     look=look or STAGE['look']
     if clay and clay!='source':
         # The same heading, made of clay letters with their own soft shadow.
         from clay import clayify
-        return clayify(title_layer(lines,i,brand,tag,most,look,kicker,'source',step),4.2,contact=(3,6,4.,.55))
+        return clayify(title_layer(lines,i,brand,tag,most,look,kicker,'source',compact),4.2,contact=(3,6,4.,.55))
     source=clay=='source'  # Drawn to be made into clay: no printed outlines or hard shadows.
     base,_,fg,accent=look.palette(i)
     im=Image.new('RGBA',(W,404));d=ImageDraw.Draw(im)
     mark=Ink(d,69,95,.62)
-    for j in range(3):
+    for j in range(3 if brand else 0):
         mark.poly([(-26+j*15,9),(-17+j*15,-12),(-4+j*15,-12),(-13+j*15,9)],accent,0)
     d.text((102,94),brand,font=face('mono',21),anchor='lm',fill=fg)
     if tag:
@@ -622,13 +633,7 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False,step=
         # own dark label instead.
         layout,centred='sticker',False
     top=156
-    if kicker and step:
-        # The name of this step in a news Reel's shape, such as BEFORE and NOW, large enough to read on a phone.
-        f=face('mono',31);width=f.getlength(kicker);x=W/2-width/2 if centred else 50;top-=8
-        d.rounded_rectangle((x-16,top-4,x+width+16,top+42),radius=23,fill=accent)
-        d.text((x,top+19),kicker,font=f,anchor='lm',fill=INK if bright(accent) else PAPER)
-        top+=64
-    elif kicker:
+    if kicker:
         # A small label above the heading, such as WORD OF THE DAY over a lesson's hook.
         d.text((W/2 if centred else 48,top),kicker,font=face('mono',19),anchor='mt' if centred else 'lt',fill=accent)
         top+=36
@@ -638,7 +643,8 @@ def title_layer(lines,i,brand,tag='',most=3,look=None,kicker='',clay=False,step=
     gap,below={'sticker':(18,16),'card':(6,30)}.get(layout,(4,0))
     # Tall condensed capitals read at a glance on a phone, like the hooks people stop scrolling for.
     lines=tuple(x.upper() for x in lines) if isinstance(lines,tuple) else lines.upper()
-    size=98
+    if compact: top=120
+    size=66 if compact else 98
     while size>34:
         f=face('headline',size)
         rows=lines if isinstance(lines,tuple) else wrap(lines,f,room)
@@ -771,10 +777,30 @@ def punch_words(script, words):
     return marked
 
 
+def pairs(chunks, together):
+    # Two or three words a caption: a word on its own joins its neighbour where that leaves at most three.
+    out = []
+    for ks in chunks:
+        if out and (len(ks) == 1 or len(out[-1]) == 1) and len(out[-1]) + len(ks) <= 3 and not (
+                any(k in together for k in out[-1]) and any(k in together for k in ks)):
+            out[-1] = out[-1] + ks
+        else:
+            out.append(list(ks))
+    return out
+
+
+def key_word(texts):
+    # The word that carries a caption: its longest word that isn't a small one. None in a caption of small words.
+    from reach import SMALL, plain
+    best = [t for t in texts if len(plain(t)) >= 5 and plain(t) not in SMALL or any(c.isdigit() for c in t)]
+    return max(best, key=len) if best else None
+
+
 class WordCaptions:
     """Big captions, one to three words at a time, the spoken word lit up and the scene's key word boxed."""
 
-    def __init__(self, words, cuts, punch):
+    def __init__(self, words, cuts, punch, one=False):
+        self.one = one  # One lit word a caption, chosen for its meaning, instead of the word being said.
         self.words, self.punch = words, {k for group in punch for k in group}
         self.group_of = {k: tuple(group) for group in punch for k in group}
         self.cache, self.chunks = {}, []
@@ -797,6 +823,7 @@ class WordCaptions:
                     bounds.append(cut)
                 for a, b in zip([0] + bounds, bounds + [len(clause)]):
                     if b > a: scene.append(clause[a:b])
+            if one: scene = pairs(scene, together)
             for n, ks in enumerate(scene):
                 start = cuts[i] if n == 0 else words[ks[0]]['start']
                 self.chunks.append({'words': ks, 'start': start, 'end': cuts[i + 1]})
@@ -813,6 +840,11 @@ class WordCaptions:
         f = face('caption', size); space = f.getlength(' ') + 6; pad = round(size * .22)
         stroke = max(4, size // 10)
         lit = self.group_of.get(active, ())  # A key phrase lights up as one, in its box.
+        bright_ = active
+        if self.one:
+            lit = next((self.group_of[k] for k in ks if k in self.group_of), ())
+            best = None if lit else key_word(texts)
+            bright_ = next((k for k, t in zip(ks, texts) if t == best), None)
         im = Image.new('RGBA', (W, LAYER)); shadow = Image.new('RGBA', (W, LAYER))
         d, s = ImageDraw.Draw(im), ImageDraw.Draw(shadow)
         step = round(size * 1.18)
@@ -835,7 +867,7 @@ class WordCaptions:
                 if ks[i] in lit:
                     d.text((x, base), texts[i], font=f, anchor='ls', fill=INK)
                 else:
-                    d.text((x, base), texts[i], font=f, anchor='ls', fill=YELLOW if ks[i] == active else WHITE,
+                    d.text((x, base), texts[i], font=f, anchor='ls', fill=YELLOW if ks[i] == bright_ else WHITE,
                            stroke_width=stroke, stroke_fill='#111111')
         out = shadow.filter(ImageFilter.GaussianBlur(5))
         out.alpha_composite(im)
@@ -876,7 +908,7 @@ class WordCaptions:
         ks = chunk['words']
         # Light the word being said, a moment early so it never looks late.
         active = next((k for k in reversed(ks) if self.words[k]['start'] <= ts + .04), ks[0])
-        im = self.layer(chunk, active)
+        im = self.layer(chunk, ks[0] if self.one else active)
         age = ts - chunk['start']
         # Each new group of words pops in, except the very first, which is already there in the opening frame.
         if age < .1 and chunk['start'] > 0:
@@ -900,6 +932,8 @@ def scene_times(audio, seconds, scenes):
     return timeline+[seconds]
 
 
+WHIP,DISSOLVE=.26,.2  # Seconds of the move into a new scene, and into a scene's second picture.
+BADGE_Y=322  # Under the one-line header and above the board.
 HEADLINE_END=2.3  # Seconds the big hook headline stays up.
 FADE=.45  # Seconds of each soft fade between pictures.
 
@@ -935,6 +969,20 @@ class Reel:
             from lesson_art import second_picture
             self.swaps=[self.timeline[i]+.5*(self.timeline[i+1]-self.timeline[i])
                         for i in range(1,len(scenes)-1) if second_picture(script,i)]
+        # Sumit's 29 Dec rules (reach.py): pictures and labels follow the words, and the framing keeps changing.
+        self.reach=extras.on('reach') and not demo and not hindi and not self.hinglish and bool(self.words)
+        self.plan,self.shots,self.alt,self.turns,self.badges,self.sheet=[],[],set(),{},{},[]
+        STAGE['heard'],STAGE['turns']=None,{}
+        # What goes wrong in the first picture (Sumit's opening rule of 29 Dec), drawn by board.wrong.
+        STAGE['wrong']=str((script.get('opening') or {}).get('failure') or '') if self.reach else ''
+        if self.reach:
+            import reach
+            script['scenes'][-1].get('checklist') or script['scenes'][-1].pop('checklist',None)
+            self.turns=STAGE['turns']=reach.turns(script,self.words,self.timeline)
+            self.swaps=[self.timeline[i]+self.turns[i]*(self.timeline[i+1]-self.timeline[i]) for i in sorted(self.turns)]
+            self.plan=reach.reveals(script,self.words,self.timeline,self.turns)
+            self.shots=reach.shots(self.timeline,self.swaps,seconds)
+            self.alt=reach.resets(self.timeline,self.swaps)
         self.interop=not lesson and script.get('term','').strip().lower()=='interoperability' and 'cable' in scenes[2]['narration'].lower()
         self.look=STAGE['look']=look or choose_look(script)
         self.look.scenes=len(scenes)
@@ -960,15 +1008,22 @@ class Reel:
             hook_first=bool(scenes[0].get('visual'))
             self.tags=[name if hook_first else 'WORD OF THE DAY']+[name]*(len(scenes)-1)
             if hook_first: self.kickers[0]='WORD OF THE DAY'
-            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS',self.clay),len(scenes)-1:note_layer(scenes[-1]['body'],'REMEMBER THIS',self.clay)}
+            self.notes={2:note_layer(scenes[2]['body'],'IN PLAIN WORDS',self.clay)}
+            if self.reach:
+                # One header, and the card stands in for the labels of its scene.
+                self.tags,self.kickers=['']*len(scenes),['']*len(scenes)
+                self.plan=[r for r in self.plan if r['scene']!=2 or r['kind']!='label']
+            if not (self.reach and scenes[-1].get('checklist')): self.notes[len(scenes)-1]=note_layer(scenes[-1]['body'],'REMEMBER THIS',self.clay)
             self.art=lambda d,i,u:lesson_scene(d,script,i,u)
         else:
             from lesson_art import news_scene
-            if script.get('format'):
-                # The Reel's shape, in a small label over each heading, such as BEFORE and NOW.
-                import formats
-                self.kickers=formats.labels(script)
             self.art=(lambda d,i,u:news_scene(d,script,i,u)) if extras.on('deep') else (lambda d,i,u:picture(d,scenes[i],u,news=True))
+        if self.reach:
+            # Before anything slow is drawn: no label may touch another, a badge or the edge of the safe area.
+            notes=reach.clashes(self)
+            for note in notes: print('  Label check:',note)
+            if not notes: print('  Label check: no overlaps, all inside the safe area.')
+            self.sheet=reach.sheet(script,self.words,self.timeline,self.turns,self.plan,self.soft)
         if self.style=='3d':
             try:
                 self.poses3d=self.render3d()
@@ -981,25 +1036,46 @@ class Reel:
                 self.backs=[library(i) for i in range(len(scenes))]
             else:
                 self.backs=[background(i,self.look,self.clay) for i in range(len(scenes))]
-        if lesson and extras.on('headline'):
+                self.look.turned=True
+                self.backs2={i:background(i,self.look,self.clay) for i in self.alt}
+                self.look.turned=False
+        if lesson and extras.on('headline') and not self.reach:
+            # With the reach extra the first frame belongs to the picture of what goes wrong.
             first=scenes[0]
             self.headline=headline_layer(first['heading'],first.get('punch'),'#ffd23f')
         # Two-line headings leave a lesson's taller pictures clear.
-        self.titles=[title_layer(h,i,self.brand,self.tags[i],2 if lesson or (self.kickers[i] and script.get('format')) else 3,self.look,self.kickers[i],self.clay,bool(script.get('format')))
+        self.titles=[title_layer(h,i,'' if self.reach else self.brand,self.tags[i],1 if self.reach and i else 2 if lesson or self.reach else 3,self.look,self.kickers[i],self.clay,compact=self.reach and i>0)
                      for i,h in enumerate(self.headings)]
         if hindi:
             self.subs=[captions(s['subtitle_hi'],caption_face) for s in scenes]
         else:
-            self.captions=WordCaptions(self.words,self.timeline,self.punch)
+            self.captions=WordCaptions(self.words,self.timeline,self.punch,one=self.reach)
             # A soft dark fade behind the captions and Instagram's own text at the bottom, for contrast on any look.
             self.shade=Image.new('RGBA',(W,H-760))
             sd=ImageDraw.Draw(self.shade)
             for y in range(self.shade.height):
                 sd.line([(0,y),(W,y)],fill=(16,24,26,round(165*smooth(y/self.shade.height))))
 
-    def draw(self,d,i,u):
+    def listen(self,i,ts):
+        # What has been said by now decides which labels show.
+        STAGE['turns']=self.turns if self.reach else {}
+        if not self.reach: STAGE['heard']=None; return
+        import reach
+        STAGE['heard']={r['text'] for kind in ('label','check') for r in reach.visible(self.plan,i,ts,kind)}
+
+    def dry(self,i,ts):
+        # Draws a moment nowhere, to learn where its small texts stand.
+        img=Image.new('RGB',(W,H))
+        a,b=self.timeline[i],self.timeline[i+1]
+        self.draw(ImageDraw.Draw(img),i,(ts-a)/max(.1,b-a),ts)
+
+    def second_half(self,i,ts):
+        return i in self.alt and ts>=self.timeline[i]+self.turns[i]*(self.timeline[i+1]-self.timeline[i])
+
+    def draw(self,d,i,u,ts=None):
         # One scene's picture at moment u, on any canvas: flat, clay, or the recorder that hands it to 3D.
         STAGE['look']=self.look
+        self.listen(i,self.timeline[i]+u*(self.timeline[i+1]-self.timeline[i]) if ts is None else ts)
         # With the learner, the opening belongs to the learner's question and the robot answers at the end.
         STAGE['mascot']=self.demo or self.interop or i==len(self.scenes)-1 or (i==0 and not self.learner)
         # The learner takes the place of any chef in the opening picture.
@@ -1012,14 +1088,14 @@ class Reel:
         if self.learner and i==0:
             learner(Ink(d,168,724,1.36),u*4)
 
-    def scene_art(self,img,i,u):
+    def scene_art(self,img,i,u,ts=None):
         if self.demo and not self.clay: return demo_art(img,i,u)
         if self.clay:
             from clay import Clay
             d=Clay(img)
         else:
             d=ImageDraw.Draw(img)
-        self.draw(d,i,u)
+        self.draw(d,i,u,ts)
         if self.clay: d.flush()
 
     def moment(self,i,ts):
@@ -1043,8 +1119,8 @@ class Reel:
         if self.style=='3d':
             img=self.pose3d(i,u)
         else:
-            img=self.backs[i].copy()
-            self.scene_art(img,i,u)
+            img=(self.backs2 if self.second_half(i,ts) else self.backs)[i].copy()
+            self.scene_art(img,i,u,ts)
         if self.clay: self.held=((i,u),img.copy())
         return img
 
@@ -1065,6 +1141,11 @@ class Reel:
         from lipsync import cues,shape_at
         # Hinglish isn't English, so Rhubarb listens without the text then.
         mouths=[] if self.demo else cues(self.audio,None if self.hinglish else ' '.join(sc['narration'] for sc in self.scenes))
+        others={}
+        for i in self.alt:
+            # The same set with its wall in another shade, for the second half of the scene.
+            self.look.turned=True; base,ink,_,_=self.look.palette(i); self.look.turned=False
+            others[i]=len(scenes); scenes.append({**scenes[i],'wall':base,'ink':ink})
         def add(i,u,ts=None):
             if (i,u) in keys: return
             ops=[]
@@ -1076,26 +1157,26 @@ class Reel:
                 STAGE['mouth']=None if asking else shape
                 STAGE['learner_mouth']=shape if asking else None
                 try:
-                    self.draw(rec,i,u)
+                    self.draw(rec,i,u,ts)
                 finally:
                     STAGE['mouth']=STAGE['learner_mouth']=None
                 rec.flush()
                 ops=rec.ops
             keys[(i,u)]=f'p{len(frames):04d}'
-            frames.append({'key':keys[(i,u)],'scene':i,'u':u,'ops':ops})
+            frames.append({'key':keys[(i,u)],'scene':others[i] if ts is not None and self.second_half(i,ts) else i,'u':u,'ops':ops})
         for frame in range(math.ceil(self.seconds*FPS)):
             ts=frame/FPS
             i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
             add(i,self.moment(i,ts),ts)
         add(0,.8)  # The cover.
         plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
-        # News in shapes and spare Reels keep the board to themselves: kettles and lamps at the sides drew the eye away from it.
-        if not self.demo and not self.script.get('format') and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
+        if not self.demo and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
             # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
             import tempfile
             from props3d import fetch
             # The morning and evening Reels used to share the day's props; now each takes the next ones in line.
-            plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None)
+            plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None,
+                                theme=self.script.get('theme','study') if self.reach else None)
             plan['props_seed']=self.look.n if extras.on('deep') else dt.date.today().toordinal()
         print(f'3D poses to render: {len(frames)}')
         folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','32'))*60)
@@ -1148,9 +1229,14 @@ class Reel:
                 if 0<=ts-beat<.16: z+=.035*(1-(ts-beat)/.16)
             for swap in self.swaps:
                 if 0<=ts-swap<.3: z+=.08*(1-smooth((ts-swap)/.3))
-        img=zoom(img,z)
+        if self.reach:
+            img=self.framed(img,i,ts)
+        else:
+            img=zoom(img,z)
         d=ImageDraw.Draw(img)
         title=self.titles[i]
+        if self.reach:
+            self.badge(img,i,ts)
         if self.soft and i and since<FADE:
             # The old heading fades out as the new one fades in.
             # Old heading out over the first half, new one in over the second, so the two never overlap.
@@ -1183,11 +1269,11 @@ class Reel:
             if shown:
                 cap,at=shown
                 img.paste(cap,at,cap)
-        if i and since<.12 and not self.soft:
+        if i and since<.12 and not self.soft and not self.reach:
             # A quick flash on each cut.
             img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.42*(1-since/.12))
             d=ImageDraw.Draw(img)
-        for swap in self.swaps*(not self.soft):
+        for swap in self.swaps*(not self.soft and not self.reach):
             if 0<=ts-swap<.1:
                 img=Image.blend(img,Image.new('RGB',(W,H),'#ffffff'),.3*(1-(ts-swap)/.1))
                 d=ImageDraw.Draw(img)
@@ -1196,6 +1282,54 @@ class Reel:
         d.rectangle((0,0,W,7),fill=INK)
         d.rectangle((0,0,round(W*clamp(ts/self.seconds)),7),fill=accent if not bright(self.look.palette(i)[0]) else ORANGE)
         return img
+
+    def framed(self,img,i,ts):
+        # Four framings take turns: a push in, a pull back, a closer view and a slow move sideways. They change with every new
+        # picture and inside any picture that stays longer than five seconds; then the old framing eases into the new one.
+        def view(n,at):
+            a,b,move,_=self.shots[n]; p=clamp((at-a)/max(.1,b-a))
+            return ((1+.075*smooth(p),W/2),(1.085-.07*smooth(p),W/2),(1.1+.02*p,W/2),(1.06,W/2+44*(p-.5)*(1 if n%8<4 else -1)))[move]
+        n=max(0,bisect.bisect_right([a for a,_,_,_ in self.shots],ts+1e-6)-1)
+        z,cx=view(n,ts); a,_,_,new=self.shots[n]
+        if n and not new and ts-a<.5:
+            z0,c0=view(n-1,a); p=smooth((ts-a)/.5); z,cx=z0+(z-z0)*p,c0+(cx-c0)*p
+        for beat in self.beats:
+            # A small nudge on the key word of a news scene.
+            if not self.soft and 0<=ts-beat<.16: z+=.03*(1-(ts-beat)/.16)
+        img=zoom(img,z,cx)
+        since=ts-self.timeline[i]
+        if self.soft: return img  # Lessons keep the soft fades Sumit asked for on 23 Dec.
+        if i and since<WHIP:
+            # A whip pan into each new scene, blurred along its way.
+            p=1-(1-since/WHIP)**3
+            before=zoom(self.pose(i-1,(math.ceil(self.timeline[i]*FPS)-1)/FPS),view(n-1,self.timeline[i])[0])
+            strip=Image.new('RGB',(2*W,H)); strip.paste(before,(0,0)); strip.paste(img,(W,0))
+            img=strip.crop((round(W*p),0,round(W*p)+W,H))
+            blur=1+round(26*(1-p))
+            if blur>1: img=img.resize((max(8,W//blur),H),Image.Resampling.BOX).resize((W,H),Image.Resampling.BILINEAR)
+        for swap in self.swaps:
+            if 0<=ts-swap<DISSOLVE and self.timeline[i]<swap<self.timeline[i+1]:
+                k=max(0,bisect.bisect_right([a for a,_,_,_ in self.shots],swap-1e-3)-1); z0,c0=view(k,swap)
+                img=Image.blend(zoom(self.pose(i,(math.ceil(swap*FPS)-1)/FPS),z0,c0),img,smooth((ts-swap)/DISSOLVE))
+        return img
+
+    def badge(self,img,i,ts):
+        # The name or figure being said, as a badge under the header.
+        import reach
+        for r in reach.visible(self.plan,i,ts,'badge')[:1]:
+            key=(r['text'],i)
+            if key not in self.badges:
+                text=r['text'].upper(); size=54; f=face('headline',size)
+                while f.getlength(text)>420 and size>30: size-=2; f=face('headline',size)
+                w=round(f.getlength(text))+56; layer=Image.new('RGBA',(w+12,size+44)); b=ImageDraw.Draw(layer)
+                b.rounded_rectangle((6,10,w+6,size+40),radius=18,fill=(0,0,0,90))
+                b.rounded_rectangle((3,3,w,size+32),radius=18,fill=ORANGE,outline=INK,width=4)
+                b.text((w/2+1,size/2+17),text,font=f,anchor='mm',fill=INK)
+                self.badges[key]=layer
+            layer=self.badges[key]; age=ts-r['start']
+            if age<.14:
+                k=.75+.25*ease_back(age/.14); layer=layer.resize((max(1,round(layer.width*k)),max(1,round(layer.height*k))),Image.Resampling.BILINEAR)
+            img.paste(layer,(round(341-layer.width/2),round(BADGE_Y-layer.height/2)),layer)
 
     def effects(self):
         # A whoosh into each cut and a pop on each scene's key word, unless it lands right on a cut.

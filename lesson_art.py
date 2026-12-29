@@ -685,10 +685,11 @@ def scene_pictures(script):
 
 def shown(script):
     scenes = [s for s in script.get('scenes') or [] if isinstance(s, dict)]
+    if scenes and scenes[-1].get('checklist') and script.get('kind') != 'lesson': scenes = scenes[:-1] + [None]
     if script.get('kind') == 'lesson':
         return [lesson_visual(s) for k, s in enumerate(scenes[:-1]) if k or s.get('visual')] + \
                [v for k in range(len(scenes)) if (v := second_picture(script, k))]
-    return [news_visual(s) for s in scenes] + [v for k in range(len(scenes)) if (v := second_picture(script, k))]
+    return [news_visual(s) for s in scenes if s] + [v for k in range(len(scenes)) if (v := second_picture(script, k))]
 
 
 def second_picture(script, i):
@@ -705,19 +706,30 @@ def second_picture(script, i):
     return None
 
 
+def closing(draw, script, i, u):
+    # With the reach extra the last scene is a checklist beside the robot instead of an ending of its own.
+    words = script['scenes'][i].get('checklist') if i == len(script['scenes']) - 1 else None
+    if not words or STAGE.get('heard') is None: return False
+    board.checklist(Ink(draw, 418, 600, 1.12), u, [str(x) for x in words][:3])
+    robot(Ink(draw, 118, 720, .98), u*4, 1)
+    return True
+
+
 def news_scene(draw, script, i, u):
     # News with the board: the robot presents from the left in the first and last scenes, and the middle scenes change
     # picture halfway, as in lessons.
     scene, second = script['scenes'][i], second_picture(script, i)
-    STAGE['scene'] = 2*i + (second is not None and u >= .5)
-    if STAGE['mascot'] and isinstance(news_visual(scene), dict):
+    turn = STAGE.get('turns', {}).get(i, .5)  # Where the second picture takes over, as a share of the scene.
+    STAGE['scene'] = 2*i + (second is not None and u >= turn)
+    if closing(draw, script, i, u): return
+    if STAGE['mascot'] and isinstance(news_visual(scene), dict) and not (i == 0 and STAGE.get('wrong')):
         picture(draw, scene, u, 448, 640, .76, news=True)
         robot(Ink(draw, 142, 730, 1.04), u*4, 1)
     else:
-        late = second and u >= .5
+        late = second and u >= turn
         shows = {**scene, 'visual': second} if late else scene
-        y, zoom = (628, .95) if isinstance(news_visual(shows), dict) else (659, 1)
-        picture(draw, shows, (u - .5)*2 if late else u*2 if second else u, 341, y, zoom, news=True)
+        y, zoom = (640, 1.1) if i == 0 and STAGE.get('wrong') else (628, .95) if isinstance(news_visual(shows), dict) else (659, 1)
+        picture(draw, shows, (u - turn)/(1 - turn) if late else u/turn if second else u, 341, y, zoom, news=True)
 
 
 def lesson_scene(draw, script, i, u):
@@ -726,15 +738,17 @@ def lesson_scene(draw, script, i, u):
     scene, last = script['scenes'][i], len(script['scenes']) - 1
     x, y, zoom = (341, 527, .72) if i == 2 else (341, 549, .75) if i == last else (341, 659, 1)
     second = second_picture(script, i)
-    STAGE['scene'] = 2*i + (second is not None and u >= .5)
+    turn = STAGE.get('turns', {}).get(i, .5)
+    STAGE['scene'] = 2*i + (second is not None and u >= turn)
+    if closing(draw, script, i, u): return
     if i == 0 and isinstance(lesson_visual(scene) if scene.get('visual') else None, dict):
         # The learner asks from the left; the board stands to the right.
-        x, y, zoom = 436, 640, .8
-    elif isinstance(second if second and u >= .5 else lesson_visual(scene), dict):
+        x, y, zoom = (428, 640, .85) if STAGE.get('wrong') else (436, 640, .8)
+    elif isinstance(second if second and u >= turn else lesson_visual(scene), dict):
         # Boards carry labels at the bottom, so they sit a little higher, clear of the card and the captions.
         y, zoom = (502, .7) if i == 2 else (y, zoom) if i == last else (628, .95)
     if i == 0 and not scene.get('visual'): word_card(Ink(draw, 338, 676, 1.16), u, script['term'])
     elif i == last: ending(Ink(draw, x, y, 1.21*zoom), u, script['term'])
-    elif second and u >= .5: picture(draw, {**scene, 'visual': second}, (u - .5)*2, x, y, zoom)
-    elif second: picture(draw, scene, u*2, x, y, zoom)
+    elif second and u >= turn: picture(draw, {**scene, 'visual': second}, (u - turn)/(1 - turn), x, y, zoom)
+    elif second: picture(draw, scene, u/turn, x, y, zoom)
     else: picture(draw, scene, u, x, y, zoom)

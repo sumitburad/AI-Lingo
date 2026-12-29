@@ -34,8 +34,19 @@ def side():
     return -1 if (STAGE['look'].n + STAGE.get('scene', 0)) % 2 else 1
 
 
+def heard(text):
+    # With the reach extra a label waits until its word is said, and only the newest stay (reach.visible).
+    now = STAGE.get('heard')
+    return bool(text) and (now is None or str(text) in now)
+
+
+def boxed(o, x, y, w, h, text):
+    # Where each small text stands, for the check that none overlap (reach.clashes).
+    if STAGE.get('boxes') is not None: STAGE['boxes'].append((o.x + (x - w)*o.s, o.y + (y - h)*o.s, o.x + (x + w)*o.s, o.y + (y + h)*o.s, str(text)))
+
+
 def tag(o, x, y, text, color=PAPER, size=25, most=190):
-    if not text: return
+    if not heard(text): return
     text = str(text)
     f = face('bold', 100)
     # `most` is the whole label's width, edges included, so neighbours never touch.
@@ -46,11 +57,13 @@ def tag(o, x, y, text, color=PAPER, size=25, most=190):
         rows = min(((' '.join(words[:k]), ' '.join(words[k:])) for k in range(1, len(words))), key=lambda r: max(map(f.getlength, r)))
         size = min(size, 21, (most - 22)/(max(map(f.getlength, rows))/100))
         w = max(map(f.getlength, rows))*size/200 + 11; y += size*.35
+        boxed(o, x, y, w, size*1.25, text)
         o.box(x - w, y - size*1.25, x + w, y + size*1.25, color, 9, 3)
         o.text(x, y - size*.55, rows[0], size); o.text(x, y + size*.55, rows[1], size)
         return
     size = fits
     w = f.getlength(text)*size/200 + 11
+    boxed(o, x, y, w, size*.78, text)
     o.box(x - w, y - size*.78, x + w, y + size*.78, color, 9, 3)
     o.text(x, y, text, size)
 
@@ -108,12 +121,12 @@ def steps(o, u, it, la):
     n = min(3, len(it)); gap = 142 if n == 3 else 200
     xs = [(k - (n - 1)/2)*gap for k in range(n)]
     lift = [26, -8, -42] if side() > 0 else [-6, -6, -6]
-    for k in range(n - 1): arrow(o, (xs[k] + 58, lift[k] - 6), (xs[k + 1] - 66, lift[k + 1] - 6), GOLD, 9, ramp(u, .1 + .3*k, .35 + .3*k))
+    for k in range(n - 1): arrow(o, (xs[k] + 58, lift[k] - 6), (xs[k + 1] - 66, lift[k + 1] - 6), RED if k == n - 2 and STAGE.get('wrong') and STAGE.get('scene') == 0 else GOLD, 9, ramp(u, .1 + .3*k, .35 + .3*k))
     for k in range(n):
         on = 1 if k == 0 else .55 + .45*ramp(u, .3*k, .15 + .3*k)
         o.box(xs[k] - 58, lift[k] - 64, xs[k] + 58, lift[k] + 60, shade(k), 18)
         thing(o, it[k], xs[k], lift[k] - 4, .88*on, u)
-        tag(o, xs[k], lift[k] + 92, pick(la, k), size=23, most=122)
+        tag(o, xs[k], lift[k] + 92, pick(la, k), size=23, most=gap - 20)
 
 
 def versus(o, u, it, la):
@@ -200,7 +213,7 @@ def layers(o, u, it, la):
     for k in range(3):
         y = 60 - 62*k; lit = abs(p*3.4 - .5 - k) < .6
         o.poly([(-150 + 18*k, y + 22), (150 - 18*k, y + 22), (128 - 18*k, y - 22), (-128 + 18*k, y - 22)], GOLD if lit else shade(k))
-        o.text(0, y, pick(la, k) or '', 23)
+        if heard(pick(la, k)): o.text(0, y, la[k], 23)
     y = 132 - 250*p
     thing(o, it[0] if p < .82 else it[-1], side()*(172 - 172*ramp(p, .82, .95)), y if p < .82 else -118, .58 + .22*ramp(p, .82, 1), u)
 
@@ -237,7 +250,8 @@ def lens_view(o, u, it, la):
     for k in range(min(3, len(la))):
         p = ramp(u, .06 + .24*k, .2 + .24*k)
         y = -92 + 86*k
-        if p > .05 or k == 0:
+        if STAGE.get('heard') is not None: p = 1 if heard(la[k]) else 0
+        if p > .05 or k == 0 and STAGE.get('heard') is None:
             o.line([(-s*20, y*.6), (s*48, y)], GOLD, 6); tag(o, s*122, y, la[k], shade(k), 25*max(p, .6), 150)
 
 
@@ -307,7 +321,8 @@ def gate(o, u, it, la):
     # Checked at the gate: the first gets through, the second is stopped.
     s = side()
     for k in (-1, 1): o.box(k*62 - 13, -120, k*62 + 13, 96, shade(0), 6)
-    o.box(-92, -146, 92, -104, ORANGE, 10); word = pick(la, 0) or 'CHECK'; o.text(0, -125, word, min(24, 250/max(1, len(word))))
+    o.box(-92, -146, 92, -104, ORANGE, 10); word = pick(la, 0) or 'CHECK'
+    if heard(word) or not pick(la, 0): o.text(0, -125, word, min(24, 250/max(1, len(word))))
     first = u < .5; v = u*2 if first else u*2 - 1
     lift = ramp(v, .3, .5) if first else 0
     o.line([(-52, 40 - 110*lift), (52, 40 - 110*lift)], RED, 12)
@@ -331,6 +346,19 @@ def spotlight(o, u, it, la):
         big = 1.12 if k == now else .8
         thing(o, names[k], (k - (n - 1)/2)*gap, 60 - 50*big, big*min(1, gap/112), u)
         tag(o, (k - (n - 1)/2)*gap, 104, labels[k], GOLD if k == now else PAPER, 22, gap - 12)
+
+
+def checklist(o, u, words):
+    # The closing frame: what to do, each line ticked as it is said.
+    n = len(words); gap = 86
+    for k, word in enumerate(words):
+        y = (k - (n - 1)/2)*gap; on = heard(word)
+        o.box(-150, y - 34, 170, y + 34, PAPER if on else shade(k), 14)
+        o.oval(-112, y, 24, 24, LEAF if on else CREAM)
+        if on:
+            o.line([(-122, y), (-114, y + 9), (-100, y - 10)], PAPER, 7)
+            f = face('bold', 100); size = min(33, 212/max(1, f.getlength(word)/100))
+            o.text(42, y, word, size)
 
 
 LAYOUTS = {'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
@@ -394,11 +422,12 @@ def name_of(spec):
     return spec['show'] + ':' + '+'.join(spec['items'])
 
 
-def swap(spec, avoid, last_used):
+def swap(spec, avoid, last_used, anyway=()):
     """The same things in another layout of the same kind, the one that has rested longest. None if there is none."""
     options = []
     for kind in KINDS:
         if spec['show'] in kind: options += [x for x in kind if x != spec['show'] and x not in avoid and x not in options]
+    options += [x for x in anyway if x != spec['show'] and x not in avoid and x not in options]
     ones = len(spec['items'])
     same = spec['show'] not in OWN_LABELS
     options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('blank', 'layers', 'gate', 'sort', 'grid')]
@@ -407,7 +436,7 @@ def swap(spec, avoid, last_used):
     return {'show': show, 'items': spec['items'], 'labels': spec['labels'] if same and show not in OWN_LABELS else []}
 
 
-def freshen(pictures, history, opening=True):
+def freshen(pictures, history, opening=True, opens=()):
     """Pictures for one Reel, in the order they appear: old drawings' names and clean board pictures. `history` holds
     recent Reels' picture names, oldest first. Returns the pictures with every repeat replaced, and a list of notes."""
     recent = [[v for v in reel if isinstance(v, str)] for reel in history]
@@ -416,22 +445,24 @@ def freshen(pictures, history, opening=True):
         for v in reel: last_used[v.split(':')[0]] = n
     for reel in recent[-MEMORY:]: seen.update(v for v in reel if ':' in v)
     resting = {v for reel in recent[-REST:] for v in reel if ':' not in v}
-    opened = {reel[0].split(':')[0] for reel in recent[-OPENING_REST:] if reel}
+    opened = {reel[0].split(':')[0] for reel in recent[-(OPENING_TURN if opens else OPENING_REST):] if reel}
+    if opens: opened |= {x for x in LAYOUTS if x not in opens}  # Only these can show something going wrong.
     out, used, notes = [], set(), []
     for n, p in enumerate(pictures):
         board = isinstance(p, dict); show = p['show'] if board else p
         why = ('already in this Reel' if show in used else
                'the same picture was on screen before' if board and name_of(p) in seen else
                'shown in the last week' if not board and show in resting else
+               'cannot open a Reel' if n == 0 and opens and show not in opens else
                'opened a recent Reel' if n == 0 and opening and show in opened else '')
         if why:
             new = None
             if board:
                 avoid = used | (opened if n == 0 and opening else set())
-                new = swap(p, avoid, last_used)
+                new = swap(p, avoid, last_used, opens if n == 0 else ())
                 while new and name_of(new) in seen:
                     avoid = avoid | {new['show']}  # Each layout is tried once, so this always ends.
-                    new = swap(p, avoid, last_used)
+                    new = swap(p, avoid, last_used, opens if n == 0 else ())
             notes.append(f"{name_of(p) if board else p}: {why}" + (f", now {name_of(new)}" if new else ', left out'))
             p = new
         if p: used.add(p['show'] if isinstance(p, dict) else p)
@@ -451,5 +482,26 @@ def fallback(scene, used, history, old):
     return min((x for x in old if x not in used), key=lambda x: last.get(x, -1))
 
 
+# Pictures that can open a Reel with something going wrong: where the last item stands, the one that fails, and how big it is.
+OPENS = {'steps': lambda n: (142 if n > 2 else 100, -46 if side() > 0 else -10, 62), 'versus': lambda n: (106, -18, 92), 'bridge': lambda n: (150, -2, 62),
+         'lens': lambda n: (-side()*86, 0, 108), 'line': lambda n: (150, -28 - 8.4*(n - 1), 58 + 5*n), 'space': lambda n: (side()*120, 60, 58)}
+OPENING_TURN = 3   # With so few of them, an opening layout rests three Reels.
+
+
+def wrong(o, spec, u, text):
+    # What goes wrong, on screen from the very first frame: a red ring round the thing that fails and a red plate that names it.
+    x, y, r = OPENS[spec['show']](min(3, len(spec['items'])))
+    r *= 1 + .05*abs(math.sin(u*14))
+    o.oval(x, y, r, r, None, RED, 10)
+    f = face('bold', 100); size = min(31, 190/max(1, f.getlength(text)/100)); w = f.getlength(text)*size/200 + 15
+    x = max(-222 + w, min(222 - w, x)); top = y - r - (16 if spec['show'] in ('steps', 'bridge', 'line') else 2)
+    boxed(o, x, top, w, size*.86, text)
+    o.box(x - w, top - size*.86, x + w, top + size*.86, RED, 10); o.text(x, top, text, size, PAPER)
+
+
 def draw(o, spec, u):
+    bad = STAGE.get('wrong') if STAGE.get('scene') == 0 and spec['show'] in OPENS else None
+    # The opening picture is complete in its first frame; after that only its small movements go on.
+    if bad: u = .62 + .38*u
     LAYOUTS[spec['show']](o, u, spec['items'], spec['labels'])
+    if bad: wrong(o, spec, u, bad)
