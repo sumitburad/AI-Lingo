@@ -1672,18 +1672,20 @@
       "hook": "How does your smartwatch hear a doorbell you miss? The Apple Watch Series 12 introduces the S11 chip, powering",
       "seconds": null,
       "youtube_id": "Y_Pe3UYX5Hk"
+    },
+    {
+      "video_sha256": "29d8f64b47770042434134f2283b9535629ea426a1a65d4b045373b164dfd11a",
+      "date": "2026-12-29",
+      "kind": "lesson",
+      "topic": "Token",
+      "term": "Token",
+      "sources": [],
+      "hook": "What is a token, and how does AI cut up a sentence?",
+      "seconds": null,
+      "youtube_id": "XHLUiKJM7c4"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "29d8f64b47770042434134f2283b9535629ea426a1a65d4b045373b164dfd11a",
-    "date": "2026-12-29",
-    "kind": "lesson",
-    "topic": "Token",
-    "term": "Token",
-    "sources": [],
-    "hook": "What is a token, and how does AI cut up a sentence?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
