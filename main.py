@@ -369,7 +369,7 @@ def draft(items,history,hindi_subtitles=False,notes=None):
     if extras.on('formats') and extras.on('deep'):
         import formats
         shapes=formats.offer(history)
-    news=deep.news_prompt(NEWS_PROMPT,history,old_drawings('news'),formats.plan(shapes,deep.NEWS_LENGTHS) if shapes else '') if extras.on('deep') else NEWS_PROMPT
+    news=deep.news_prompt(NEWS_PROMPT,history,old_drawings('news'),formats.plan(shapes,deep.news_lengths()) if shapes else '') if extras.on('deep') else NEWS_PROMPT
     if shapes: news=news.replace('{"topic":"..."','{"format":"...","topic":"..."',1)
     if extras.on('articles'):
         import articles
@@ -685,7 +685,7 @@ TEACH_LENGTHS = ('Scene 1\'s narration has 6 to 14 spoken words; scenes 2 to 5 h
 
 def lengths(d=None):
     import deep,extras
-    if extras.on('deep'): return deep.LESSON_LENGTHS if (d or {}).get('kind')=='lesson' else deep.NEWS_LENGTHS
+    if extras.on('deep'): return deep.LESSON_LENGTHS if (d or {}).get('kind')=='lesson' else deep.news_lengths()
     return TEACH_LENGTHS if extras.teaching(d) and (d is None or d.get('kind')=='lesson') else LENGTHS
 
 def teach_prompt(prompt):
@@ -942,7 +942,7 @@ def validate(d,items,history):
     if not isinstance(scenes,list) or len(scenes)!=extras.scenes(d) or not all(isinstance(x,dict) for x in scenes): raise DraftError('Unexpected number of scenes')
     deep=extras.on('deep')
     # (words in a scene, words in all): what a deep lesson, a deep news Reel, a teach lesson and the others allow.
-    most,(least,total_most)=((36,(100,150)) if d.get('kind')=='lesson' else (32,(70,115))) if deep else (28,(60,112)) if teach else (24,(45,85))
+    most,(least,total_most)=((36,(100,150)) if d.get('kind')=='lesson' else (32,(60,100) if extras.on('reach') else (70,115))) if deep else (28,(60,112)) if teach else (24,(45,85))
     total=0
     for s in scenes:
         for key,limit in [('heading',42),('body',100),('narration',260)]:
@@ -1021,7 +1021,7 @@ def tts(text,path,demo=False,voice=None,style=None,short=False,natural=False):
     trimmed=path.with_name('voice-trimmed.wav')
     run(['ffmpeg','-loglevel','error','-y','-i',path,'-af',
          'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04:'
-         f'stop_periods=-1:stop_duration=0.4:stop_threshold=-45dB:stop_silence={0.4 if extras.on('reach') else 0.55 if deep else 0.42 if calm else 0.28}',
+         f'stop_periods=-1:stop_duration=0.4:stop_threshold=-45dB:stop_silence={0.32 if extras.on('reach') else 0.55 if deep else 0.42 if calm else 0.28}',
          '-ar','48000','-ac','1','-c:a','pcm_s16le',trimmed])
     # Check plausible pacing; this cannot guarantee transcript fidelity.
     seconds=duration(trimmed); words=len(text.split())
@@ -1034,8 +1034,8 @@ def tts(text,path,demo=False,voice=None,style=None,short=False,natural=False):
         tempo=1.0 # An audition keeps the voice's own pace.
     elif calm:
         # A teach lesson aims for about 155 words a minute: a slow read is sped up a little, a rushed one slowed down.
-        low,high=(136,158) if extras.on('reach') else (130 if deep else 135,165)
-        tempo=min(1.2,(145 if extras.on('reach') else 142 if deep else 150)/pace) if pace<low else max(.85,(152 if extras.on('reach') else 158)/pace) if pace>high else 1.0
+        low,high=(142,158) if extras.on('reach') else (130 if deep else 135,165)
+        tempo=min(1.2,(149 if extras.on('reach') else 142 if deep else 150)/pace) if pace<low else max(.85,(152 if extras.on('reach') else 158)/pace) if pace>high else 1.0
     elif short:
         # The learner's question keeps its own natural pace unless it drags.
         tempo=min(1.2,140/pace) if pace<115 else 1.0
@@ -1098,6 +1098,11 @@ def kokoro_voice(text,path):
 def duration(path):
     return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',str(path)],text=True).strip())
 
+def rings(d):
+    import extras
+    v=d['scenes'][0].get('visual')
+    return extras.on('reach') and isinstance(v,dict) and v.get('show')=='call'
+
 def show_beats(reel):
     # The beat sheet in the log, and what the framing and the wall do.
     for b in reel.sheet: print(f"  {b['start_s']:5.1f} to {b['end_s']:5.1f} s  {one_line(b['idea'],50)} | {b['action']} | {b['exit']}"+(' | '+one_line(', '.join(b['text']),110) if b['text'] else ''))
@@ -1122,6 +1127,10 @@ def render(d,demo=False,hindi_subtitles=False):
         # A quiet moment after the last word: Instagram starts a Reel again the moment it ends.
         padded=OUT/'voice-padded.wav'
         run(['ffmpeg','-loglevel','error','-y','-i',audio,'-af',f'afade=t=out:st={max(0,duration(audio)-.04):.3f}:d=0.04,apad=pad_dur={0.45 if extras.on("reach") else 0.9}','-c:a','pcm_s16le',padded]); padded.replace(audio)
+    if rings(d):
+        # The phone rings for a moment before anyone speaks (motion.effects adds the sound).
+        early=OUT/'voice-early.wav'
+        run(['ffmpeg','-loglevel','error','-y','-i',audio,'-af','adelay=800:all=1','-c:a','pcm_s16le',early]); early.replace(audio)
     seconds = duration(audio)
     if not 12 <= seconds <= 100:
         raise RuntimeError('Unexpected voiceover duration')
@@ -1469,6 +1478,10 @@ def main():
         # Read-only: finds the trending song Instagram will add when the Reel is posted.
         t,ig=os.getenv('IG_ACCESS_TOKEN',''),os.getenv('IG_USER_ID','')
         found=music.pick(graph,t,ig,state['published'],os.getenv('MUSIC_QUERY','').strip()) if t and ig else {'none':'the Instagram secrets are not available to this run'}
+        if t and ig:
+            # Trial Reels need a professional account with at least 200 followers, so the log says where the account stands.
+            try: print('Followers:',graph('GET',ig,t,{'fields':'followers_count'}).get('followers_count'))
+            except (RuntimeError,AttributeError) as e: print('Followers not read:',one_line(e,80))
         line=json.dumps(found,ensure_ascii=False)
         song=music.chosen(line)
         print('Trending song for this Reel:',music.describe(song) if song else 'none ('+one_line(found.get('none',''),160)+')')

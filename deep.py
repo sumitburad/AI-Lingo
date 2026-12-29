@@ -23,6 +23,16 @@ NEWS_LENGTHS = ('Scene 1\'s narration has 6 to 12 spoken words, scene 2 has 16 t
                 'and scene 5 has 12 to 18; 80 to 104 spoken words in total. Short sentences that are easy to say aloud.')
 
 
+# With the reach extra (Sumit's 29 Dec plan): people watch these Reels for 4 to 11 seconds on average, so a shorter one is finished more often.
+SHORT_NEWS = ('Scene 1\'s narration has 6 to 12 spoken words, scene 2 has 14 to 20, scene 3 has 16 to 22, scene 4 has 14 to 20 and scene 5 has 12 to 18; '
+              '68 to 86 spoken words in total. Short sentences that are easy to say aloud.')
+
+
+def news_lengths():
+    import extras
+    return SHORT_NEWS if extras.on('reach') else NEWS_LENGTHS
+
+
 def notes_for(term):
     """The teacher's notes on a word: facts read in named sources beforehand. None for a word without notes yet."""
     try:
@@ -145,7 +155,7 @@ def news_prompt(prompt, history, old, shape=''):
          shape or ('Use exactly five scenes: 1 hook; 2 the news: who did what, attributed, with the one or two details from the sources that '
          'matter most; 3 the term: what it means and how it works, through one everyday comparison; 4 look closer: the reason behind '
          'the news, the trade-off or the limit, as far as the sources and general knowledge support it; 5 the takeaway: one line '
-         'worth remembering that echoes the hook. ' + NEWS_LENGTHS + ' ')),
+         'worth remembering that echoes the hook. ' + news_lengths() + ' ')),
         (prompt[prompt.index('For each scene choose the picture'):prompt.index('The caption <= 800')],
          '\n' + pictures(history, old) + '\nPictures that fit their lines, from another Reel: '
          + json.dumps([{k: x[k] for k in ('narration', 'turn', 'visual', 'visual2') if k in x} for x in example()['scenes'][1:4]], ensure_ascii=False)
@@ -155,6 +165,8 @@ def news_prompt(prompt, history, old, shape=''):
          'from the everyday comparison while it is being told.\n'),
         ('"visual":"..."}', '"visual":{"show":"...","items":["..."],"labels":["..."]},"visual2":{"show":"...","items":["..."],"labels":["..."]}}'),
     ]
+    if extras.on('reach'):
+        swaps[0] = (swaps[0][0], 'Make a 28 to 36 second English Reel, told by a senior professor,')
     for a, b in swaps:
         if a not in prompt: raise RuntimeError('The news prompt changed; update deep.news_prompt')
         prompt = prompt.replace(a, b, 1)
@@ -172,6 +184,8 @@ def refresh(script, history, old):
     # A lesson's last scene has its own ending, and so has any Reel that closes on a checklist.
     scenes = script['scenes']; lesson = script.get('kind') == 'lesson' or bool(scenes[-1].get('checklist'))
     slots = [(k, 'visual') for k in range(len(scenes) - lesson)] + [(k, 'visual2') for k in range(1, len(scenes) - 1)]
+    from lesson_art import two_openings
+    if two_openings(scenes[0]): slots.append((0, 'visual2'))
     slots.sort(key=lambda s: (s[0], s[1]))
     recent = [p['visuals'] for p in history if isinstance(p.get('visuals'), list)]
     asked = []

@@ -971,6 +971,8 @@ class Reel:
                         for i in range(1,len(scenes)-1) if second_picture(script,i)]
         # Sumit's 29 Dec rules (reach.py): pictures and labels follow the words, and the framing keeps changing.
         self.reach=extras.on('reach') and not demo and not hindi and not self.hinglish and bool(self.words)
+        v=scenes[0].get('visual')
+        self.cover_u=.45 if isinstance(v,dict) and v.get('show')=='call' else .8  # A ringing phone gives way to a second picture later on.
         self.plan,self.shots,self.alt,self.turns,self.badges,self.sheet=[],[],set(),{},{},[]
         STAGE['heard'],STAGE['turns']=None,{}
         # What goes wrong in the first picture (Sumit's opening rule of 29 Dec), drawn by board.wrong.
@@ -1058,7 +1060,8 @@ class Reel:
 
     def listen(self,i,ts):
         # What has been said by now decides which labels show.
-        STAGE['turns']=self.turns if self.reach else {}
+        # The first scene's clock runs from .3 to 1 (see moment), so its turn is put on the same clock.
+        STAGE['turns']={k:.3+.7*v if k==0 and not self.demo else v for k,v in self.turns.items()} if self.reach else {}
         if not self.reach: STAGE['heard']=None; return
         import reach
         STAGE['heard']={r['text'] for kind in ('label','check') for r in reach.visible(self.plan,i,ts,kind)}
@@ -1067,7 +1070,8 @@ class Reel:
         # Draws a moment nowhere, to learn where its small texts stand.
         img=Image.new('RGB',(W,H))
         a,b=self.timeline[i],self.timeline[i+1]
-        self.draw(ImageDraw.Draw(img),i,(ts-a)/max(.1,b-a),ts)
+        u=(ts-a)/max(.1,b-a)
+        self.draw(ImageDraw.Draw(img),i,u if i or self.demo else .3+.7*u,ts)
 
     def second_half(self,i,ts):
         return i in self.alt and ts>=self.timeline[i]+self.turns[i]*(self.timeline[i+1]-self.timeline[i])
@@ -1168,7 +1172,7 @@ class Reel:
             ts=frame/FPS
             i=min(len(self.scenes)-1,bisect.bisect_right(self.timeline,ts)-1)
             add(i,self.moment(i,ts),ts)
-        add(0,.8)  # The cover.
+        add(0,self.cover_u)
         plan={'size':list(SIZE),'samples':int(os.getenv('REEL_3D_SAMPLES','3')),'frames':frames,'scenes':scenes}
         if not self.demo and os.getenv('REEL_3D_PROPS','on').strip().lower() not in ('off','false','no','0'):
             # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
@@ -1342,16 +1346,26 @@ class Reel:
         events=[(max(0.,c-.17),'whoosh') for c in self.timeline[1:-1]]+[(max(0.,c-.12),'whoosh') for c in self.swaps]
         for beat in self.beats:
             if all(abs(beat-c)>.35 for c in self.timeline[1:-1]): events.append((max(0.,beat-.02),'pop'))
+        if self.reach:
+            v=self.script['scenes'][0].get('visual')
+            if isinstance(v,dict) and v.get('show')=='call': events.append((0.,'ring'))
+            busy=[t for t,_ in events]
+            for r in self.plan:
+                # A soft tap as each label, badge or tick comes on, unless another sound is there already.
+                if r['start']>.1 and all(abs(r['start']-t)>.3 for t in busy): events.append((r['start'],'click')); busy.append(r['start'])
         return sorted(events)
 
     def cover(self,path):
         # The profile grid shows the middle three quarters of the height, so the hook and the picture sit inside it.
         if self.style=='3d':
-            img=self.pose3d(0,.8)
+            img=self.pose3d(0,self.cover_u)
         else:
             img=self.backs[0].copy()
-            self.scene_art(img,0,.8)
+            self.scene_art(img,0,self.cover_u)
         title=self.titles[0] if self.headline is None else self.headline
+        if self.reach and self.script.get('cover'):
+            # A cover of its own, for the person who might send the Reel to someone they care about.
+            title=title_layer(str(self.script['cover'])[:60],0,'','',3,self.look,'',self.clay)
         img.paste(title,(0,40 if self.headline is None else 0),title)
         d=ImageDraw.Draw(img)
         label=('WORD OF THE DAY' if self.lesson else 'WORTH KNOWING' if self.script.get('spare') else 'TODAY IN AI')

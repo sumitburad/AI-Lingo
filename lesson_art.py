@@ -692,13 +692,20 @@ def shown(script):
     return [news_visual(s) for s in scenes if s] + [v for k in range(len(scenes)) if (v := second_picture(script, k))]
 
 
+def two_openings(scene):
+    # A ringing phone may give way to a second picture inside the hook; every other opening keeps its one picture.
+    import extras
+    v = scene.get('visual')
+    return extras.on('reach') and isinstance(v, dict) and v.get('show') == 'call' and bool(scene.get('visual2'))
+
+
 def second_picture(script, i):
     # With the pictures extra (extras.py), scenes 2 to 4 change picture halfway to the one the script names in
     # "visual2", so something new shows every two or three seconds. None when the scene keeps one picture.
     import extras
     scenes = script.get('scenes') or []
     lesson = script.get('kind') == 'lesson'
-    if not (extras.on('pictures') and lesson or extras.on('deep')) or not 0 < i < len(scenes) - 1: return None
+    if not (extras.on('pictures') and lesson or extras.on('deep')) or not (0 < i or two_openings(scenes[0])) or i >= len(scenes) - 1: return None
     second = scenes[i].get('visual2')
     first = lesson_visual(scenes[i]) if lesson else news_visual(scenes[i])
     if built := board.clean(second): return built if built != first else None
@@ -710,7 +717,12 @@ def closing(draw, script, i, u):
     # With the reach extra the last scene is a checklist beside the robot instead of an ending of its own.
     words = script['scenes'][i].get('checklist') if i == len(script['scenes']) - 1 else None
     if not words or STAGE.get('heard') is None: return False
-    board.checklist(Ink(draw, 418, 600, 1.12), u, [str(x) for x in words][:3])
+    words = [str(x) for x in words][:3]
+    if max(map(len, words)) > 14:
+        # Longer rows take the whole width, and the robot leaves the stage to them.
+        board.big_checklist(Ink(draw, 341, 600, 1.2), u, words)
+        return True
+    board.checklist(Ink(draw, 418, 600, 1.12), u, words)
     robot(Ink(draw, 118, 720, .98), u*4, 1)
     return True
 

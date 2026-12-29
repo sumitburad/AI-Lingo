@@ -31,7 +31,7 @@ SMALL = set('the a an and or but of to in on at for with by from is are was were
             'into out up over about before after all any some each every other another same new own like there here them us me too also now still because something someone than don often usually very where while below above under around always almost every though '
             'another through first themselves yourself really things thing isn doesn until already whether together'.split())
 SCALE = r'(?:percent|hundred|thousand|million|billion|trillion|lakh|crore|times)'
-COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi', 'US', 'UK', 'EU', 'America', 'American', 'India', 'Indian', 'Hindi', 'English', 'China', 'Chinese', 'Europe', 'European'}
+COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi', 'US', 'UK', 'EU', 'America', 'American', 'Canada', 'Canadian', 'Singapore', 'Australia', 'Japan', 'India', 'Indian', 'Hindi', 'English', 'China', 'Chinese', 'Europe', 'European'}
 
 # Things that belong together in one picture. Anything not listed goes with everything.
 WORLDS = {
@@ -197,7 +197,7 @@ def open_on_trouble(script):
     import board
     o = script.get('opening'); first = script['scenes'][0]
     if not isinstance(o, dict) or not str(o.get('entity', '')).strip(): script.pop('opening', None); return
-    o = script['opening'] = {'entity': ' '.join(str(o['entity']).split()), 'failure': re.sub(r'[^A-Z0-9 %\'’-]', '', ' '.join(str(o.get('failure') or '').split()).upper())[:STAMP + 4].strip()}
+    o = script['opening'] = {'entity': ' '.join(str(o['entity']).split()), 'failure': re.sub(r'[^A-Z0-9 %?\'’-]', '', ' '.join(str(o.get('failure') or '').split()).upper())[:STAMP + 4].strip()}
     v = board.clean(first.get('visual'))
     if not o['failure'] or not v: return
     if v['show'] not in board.OPENS:
@@ -212,6 +212,7 @@ def open_on_trouble(script):
         from things import known
         at = next((k for k, x in enumerate(v['items']) if x == known(o['entity'])), max(0, len(v['items']) - 2))
     name = o['entity'] if len(o['entity']) <= 13 else max(o['entity'].split(), key=len)
+    if v['show'] == 'call': name = name[0].upper() + name[1:]  # The name on a phone's screen.
     v['labels'] = [name[:16] if k == (at or 0) else '' for k in range(len(v['items']) if v['show'] != 'lens' else 1)]
     first['visual'] = v
 
@@ -298,8 +299,8 @@ def problems(script):
         elif o['failure'] and not (RISK.search(hook) or {stem(w) for w in content(o['failure'])} & {stem(w) for w in content(hook)}):
             should.append('The question must also say how it goes wrong, not only name the thing.')
     checklist = last.get('checklist')
-    if not isinstance(checklist, list) or not 2 <= len([x for x in checklist if str(x).strip()]) <= 3 or any(len(str(x).split()) > 3 or len(str(x)) > 14 for x in checklist):
-        should.append('The last scene needs "checklist": two or three things to do, one to three words each.')
+    if not isinstance(checklist, list) or not 2 <= len([x for x in checklist if str(x).strip()]) <= 3 or any(len(str(x).split()) > 5 or len(str(x)) > 26 for x in checklist):
+        should.append('The last scene needs "checklist": two or three things to do, one to five words each.')
     elif gone := [x for x in checklist if said_in(x, last['narration'].split()) is None]:
         should.append(f'The checklist has "{gone[0]}", which the last scene never says.')
     opening = {stem(w) for w in content(first['heading'])}
@@ -389,7 +390,7 @@ def resets(cuts, swaps):
     return out
 
 
-SHOWS = {'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
+SHOWS = {'call': 'the phone rings', 'waves': 'two voices move alike', 'locked': 'the money is stopped at the door', 'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
          'numbers': 'a thing becomes numbers', 'bars': 'bars rise', 'loop': 'the ball goes round', 'grid': 'the odd ones are found', 'layers': 'something rises through the layers',
          'target': 'tries land closer', 'hill': 'it rolls to the lowest point', 'lens': 'the glass moves over it', 'line': 'the marker moves along', 'scale': 'the balance tips',
          'bridge': 'it is carried across', 'heap': 'the heap grows', 'blank': 'the hidden word is found', 'gate': 'one passes, one is stopped', 'spotlight': 'the light finds it'}
@@ -459,8 +460,10 @@ HOLD THEM: these rules come from the account's owner and win over anything above
 - One idea a picture: a picture shows either the real thing or the everyday comparison, never both. Change from one to the other only when the picture changes. Things in one picture belong to the same world. A thing stands only for itself.
 - For every scene with "visual2", add "turn": the two or three words, copied exactly from its narration, at which visual2 takes over, near the middle. Labels: at most three a picture, one to three words each, and each must use a word said while that picture is on screen, because it appears as it is said.
 - Every name, number or scale that is said must be seen. Add "callouts": [{{"say": the words as said, "show": the badge, at most 16 letters, such as "FORTUNE 500" or "91%"}}] to that scene, or leave the name or number out. At most two names or numbers a scene.
-- Use early what is useful: the scene before the last says what this means for the viewer and what to do about it. The last scene is the rule to keep: one short whole sentence that tells the viewer what to do, naming every item of its "checklist", two or three things to do of one to three words and at most 14 letters each, such as ["sandbox", "read the diff", "approve"]. It should also answer the opening question, so the Reel can start again without a jolt.
+- Use early what is useful: the scene before the last says what this means for the viewer and what to do about it. The last scene is the rule to keep: one short whole sentence that tells the viewer what to do, naming every item of its "checklist", two or three things to do of one to five words and at most 26 letters each, such as ["sandbox", "read the diff", "approve"]. It should also answer the opening question, so the Reel can start again without a jolt.
 - One header line on screen: every heading at most {HEADER} letters, only scene 1's may have {42}. The last heading may be "Save this check".
+- For viewers anywhere in the world: no currency signs, no idioms, nothing that only one country knows unless the story is about it. Money is cash or vault. Everyday comparisons use things found everywhere.
+- Where the story lets the viewer protect or help someone, such as a parent, a friend or a classmate, say so in scene 4 or 5 and in the caption's second sentence. {'' if lesson else 'End the caption with one short open question about the viewer’s own experience, never one that asks for a set word, a tag or a share.'}
 - Say how sure it is: "researchers found", "the company says", "in one test". Never make one test or one company's figure sound general.
 - Add "theme", the one that fits best: {', '.join(SET_PIECES)}.
 '''

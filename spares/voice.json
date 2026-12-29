@@ -6,9 +6,11 @@
   "topic": "How a cloned voice call works",
   "term": "Voice cloning",
   "source_ids": [
-    1
+    1,
+    2,
+    3
   ],
-  "caption": "Could a phone call in your brother’s voice be fake?\n\nYes. The FTC, the US consumer protection agency, warns that a short clip from a video posted online can be enough to copy a voice. Hang up, call the person on the number you already have, and be careful when someone wants money in a way that’s hard to get back.\n\n#AI #VoiceCloning #OnlineSafety #Deepfake #AILingo\n\nSources (AI-assisted explainer):\nUS Federal Trade Commission | 2023-03-20 | https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
+  "caption": "Would your parents spot this call, or trust a cloned voice?\n\nThe FTC, the FBI and Canada’s RCMP all warn about calls in which a relative seems to need money fast. One short clip posted online can be enough to copy a voice. So make a rule at home: hang up, call back on a saved number, and agree on a secret word that only your family knows.\n\nWhat’s the strangest scam call you’ve ever had? (Keep your family’s word to yourself.)\n\n#AI #VoiceCloning #OnlineSafety #Deepfake #AILingo\n\nSources (AI-assisted explainer):\nUS Federal Trade Commission | 2023-03-20 | https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes\nFBI, Internet Crime Complaint Center | 2024-12-03 | https://www.ic3.gov/PSA/2024/PSA241203\nRCMP in British Columbia | 2024-08-28 | https://rcmp.ca/en/bc/safety-tips/frauds-and-scams/fraudulent-call-help-family-members",
   "sources": [
     {
       "source": "US Federal Trade Commission",
@@ -17,62 +19,95 @@
       "url": "https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
       "id": 1,
       "summary": ""
+    },
+    {
+      "source": "FBI, Internet Crime Complaint Center",
+      "title": "Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud",
+      "date": "2024-12-03",
+      "url": "https://www.ic3.gov/PSA/2024/PSA241203",
+      "id": 2,
+      "summary": ""
+    },
+    {
+      "source": "RCMP in British Columbia",
+      "title": "Fraudulent call for help from family members",
+      "date": "2024-08-28",
+      "url": "https://rcmp.ca/en/bc/safety-tips/frauds-and-scams/fraudulent-call-help-family-members",
+      "id": 3,
+      "summary": ""
     }
   ],
   "facts": [
     {
       "source": 1,
-      "claim": "A short clip and cloning software are enough.",
+      "claim": "One short clip posted online and cloning software are enough.",
       "quote": "All he needs is a short audio clip of your family member's voice"
     },
     {
       "source": 1,
-      "claim": "Do not trust the voice; call the person.",
-      "quote": "Don't trust the voice. Call the person who supposedly contacted you and verify the story."
+      "claim": "Call the person on a number you know.",
+      "quote": "Use a phone number you know is theirs"
     },
     {
       "source": 1,
-      "claim": "Scammers ask for payment that is hard to reverse.",
+      "claim": "Scammers ask for payment that is hard to get back.",
       "quote": "Scammers ask you to pay or send money in ways that make it hard to get your money back"
+    },
+    {
+      "source": 2,
+      "claim": "The FBI warns that criminals copy a relative’s voice in a made-up crisis.",
+      "quote": "Criminals generate short audio clips containing a loved one's voice to impersonate a close relative in a crisis situation"
+    },
+    {
+      "source": 2,
+      "claim": "A secret family word helps to check who is calling.",
+      "quote": "Create a secret word or phrase with your family to verify their identity"
+    },
+    {
+      "source": 3,
+      "claim": "Police in Canada warn that the voice in such calls may be altered.",
+      "quote": "the voice used in the phone call may be altered to sound real"
     }
   ],
   "scenes": [
     {
-      "heading": "Is this phone call fake?",
+      "heading": "Your brother, or a clone?",
       "body": "The voice sounds exactly right.",
-      "narration": "Could a phone call in your brother’s voice be fake?",
-      "punch": "fake",
+      "narration": "Is this your brother calling, or a cloned voice?",
+      "punch": "cloned voice",
+      "turn": "or a cloned",
       "visual": {
-        "show": "steps",
+        "show": "call",
         "items": [
-          "person",
-          "phone",
-          "speaker"
+          "person"
         ],
         "labels": [
-          "",
-          "phone call",
-          ""
+          "Brother"
+        ]
+      },
+      "visual2": {
+        "show": "waves",
+        "items": [
+          "mic"
+        ],
+        "labels": [
+          "REAL",
+          "CLONED"
         ]
       }
     },
     {
-      "heading": "A voice you love",
-      "body": "Money, right now, no questions.",
-      "narration": "Someone calls, crying, in a voice you love. They need money now. The FTC, America’s consumer agency, warns that such a voice can be cloned.",
-      "punch": "cloned",
+      "heading": "Three agencies warn",
+      "body": "The same warning in two countries.",
+      "narration": "The FTC, the FBI and Canada’s police all warn about calls like this.",
+      "punch": "warn",
+      "callouts": [
+        {
+          "say": "FTC",
+          "show": "FTC · FBI · RCMP"
+        }
+      ],
       "visual": {
-        "show": "bridge",
-        "items": [
-          "phone",
-          "wallet"
-        ],
-        "labels": [
-          "calls",
-          "money"
-        ]
-      },
-      "visual2": {
         "show": "versus",
         "items": [
           "person",
@@ -80,90 +115,67 @@
         ],
         "labels": [
           "",
-          "cloned"
+          "calls"
         ]
-      },
-      "callouts": [
-        {
-          "say": "FTC",
-          "show": "FTC WARNING"
-        }
-      ],
-      "turn": "The FTC"
+      }
     },
     {
-      "heading": "A mimic made of software",
-      "body": "It copies how someone sounds.",
-      "narration": "Voice cloning software learns how someone sounds from a short clip. Think of a mimic studying a film star. Then it speaks any sentence in that voice.",
+      "heading": "How a voice is copied",
+      "body": "One short clip, one model, any script.",
+      "narration": "A scammer takes one short clip posted online. A voice model copies it, then reads any script they type.",
       "punch": "short clip",
       "visual": {
-        "show": "funnel",
+        "show": "steps",
         "items": [
-          "note",
-          "tv",
-          "mic"
+          "phone",
+          "chip",
+          "paper"
         ],
         "labels": [
-          "short clip"
+          "short clip",
+          "voice model",
+          "any script"
         ]
-      },
-      "visual2": {
-        "show": "line",
-        "items": [
-          "person",
-          "mic",
-          "speaker"
-        ],
-        "labels": [
-          "",
-          "mimic",
-          "any sentence"
-        ]
-      },
-      "turn": "Think of"
+      }
     },
     {
-      "heading": "The hurry gives it away",
-      "body": "A familiar voice proves nothing.",
-      "narration": "That clip can come from a video posted online, so the voice proves nothing. Watch for the hurry, and for payment that is hard to get back.",
-      "punch": "hurry",
+      "heading": "Rushed? Check first",
+      "body": "Money sent in a hurry is hard to get back.",
+      "narration": "Rushed for money? Check first. Scammers want payments you can’t get back.",
+      "punch": "Check first",
       "visual": {
-        "show": "lens",
+        "show": "locked",
         "items": [
-          "tv"
+          "cash"
         ],
         "labels": [
-          "posted online"
+          "money",
+          "check first"
         ]
-      },
-      "visual2": {
-        "show": "scale",
-        "items": [
-          "clock",
-          "coin"
-        ],
-        "labels": [
-          "hurry",
-          "payment"
-        ]
-      },
-      "turn": "Watch for"
+      }
     },
     {
-      "heading": "Hang up and call back",
-      "body": "Use the number you already have.",
-      "narration": "Hang up. Call back on the number you already have. Send no money until you have talked.",
-      "punch": "Call back",
+      "heading": "Save this for your family",
+      "body": "Agree on it tonight.",
+      "narration": "Hang up, then call back on a saved number. Send no money until you verify. Tonight, pick a safe word with your family.",
+      "punch": "safe word",
       "checklist": [
-        "hang up",
-        "call back",
-        "no money yet"
+        "Hang up",
+        "Call back, saved number",
+        "No money until verified"
+      ],
+      "callouts": [
+        {
+          "say": "safe word",
+          "show": "+ FAMILY WORD"
+        }
       ]
     }
   ],
   "theme": "security",
   "opening": {
-    "entity": "phone call",
-    "failure": "CLONED VOICE"
-  }
+    "entity": "brother",
+    "failure": "AI CLONE?"
+  },
+  "cover": "Would your parents spot this call?"
 }

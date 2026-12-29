@@ -34,7 +34,25 @@ def pop(seconds=.12):
     return out
 
 
-SOUNDS = {'whoosh': (whoosh, .17), 'pop': (pop, .28)}
+def click(seconds=.035):
+    # A soft tap as a small card appears.
+    n, rng, out = int(seconds * RATE), random.Random(3), []
+    for i in range(n):
+        p = i / n
+        out.append((.7 * math.sin(2 * math.pi * 1750 * i / RATE) + .3 * rng.uniform(-1, 1)) * math.exp(-p * 7) * min(1., i / (.001 * RATE)))
+    return out
+
+
+def ring(seconds=1.):
+    # A phone's ring: two tones, trembling twenty times a second, with soft ends.
+    n, out = int(seconds * RATE), []
+    for i in range(n):
+        t = i / RATE; tremble = .55 + .45 * math.sin(2 * math.pi * 20 * t)
+        out.append(.5 * (math.sin(2 * math.pi * 880 * t) + math.sin(2 * math.pi * 1108 * t)) * tremble * min(1., t / .02, (seconds - t) / .12))
+    return out
+
+
+SOUNDS = {'whoosh': (whoosh, .17), 'pop': (pop, .28), 'click': (click, .12), 'ring': (ring, .16)}
 
 
 def add_effects(voice, out, events):

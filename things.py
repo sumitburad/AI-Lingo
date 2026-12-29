@@ -408,8 +408,29 @@ def flag(o, t):
     o.poly(curve((-22, -46), (0, -56), (18, -32), (46, -42)) + curve((46, 0), (18, 10), (0, -14), (-22, -4)), LEAF)
 
 
+def star_points(x, y, r):
+    return [(x + (r if k % 2 == 0 else r*.45)*math.sin(k*math.pi/5), y - (r if k % 2 == 0 else r*.45)*math.cos(k*math.pi/5)) for k in range(10)]
+
+
+def cash(o, t):
+    # A stack of notes with no currency on them.
+    for k in range(3): o.box(-46, 14 - 15*k, 46, 30 - 15*k, shade_of_green(k), 4)
+    o.box(-46, -34, 46, -10, LEAF, 5); o.oval(0, -22, 9, 9, '#e8f4dc', w=0); o.box(-9, -34, 9, 30, PAPER, 2)
+
+
+def shade_of_green(k):
+    return ('#5f9a56', '#7cb26f', '#6ea562')[k % 3]
+
+
+def vault(o, t):
+    o.box(-46, -44, 46, 44, STEEL, 9); o.box(-36, -34, 36, 34, GREY, 7)
+    o.oval(0, 0, 21, 21, STEEL); o.oval(0, 0, 8, 8, GOLD)
+    for k in range(4):
+        a = k*math.pi/2 + .6; o.line([(9*math.cos(a), 9*math.sin(a)), (27*math.cos(a), 27*math.sin(a))], GOLD, 6)
+
+
 def coin(o, t):
-    o.oval(0, 2, 40, 40, GOLD); o.oval(0, 2, 30, 30, None, '#d99f2b', 4); o.text(0, 2, '₹', 40, '#8a5a12')
+    o.oval(0, 2, 40, 40, GOLD); o.oval(0, 2, 30, 30, None, '#d99f2b', 4); o.poly(star_points(0, 2, 17), '#d99f2b', 0)  # No country's sign: the channel is for everyone.
 
 
 def wallet(o, t):
@@ -558,7 +579,7 @@ THINGS = {f.__name__: f for f in (
     chai, coffee, lemon, honey, apple, mango, banana, pizza, icecream, samosa, chilli, salt, bread, book, books, pencil,
     paper, laptop, robot, terminal, webpage, calculator, gradcap, ruler, bulb, trophy, medal, dice, puzzle, scissors, hammer, car, bus, auto, bike,
     plane, rocket, person, teacher, cat, dog, fish, bird, elephant, phone, chip, camera, headphones, battery, gear, cloud,
-    database, lock, key, wifi, mic, speaker, tv, ball, bat, football, guitar, drum, note, clock, calendar, pin, flag, coin,
+    database, lock, key, wifi, mic, speaker, tv, ball, bat, football, guitar, drum, note, clock, calendar, pin, flag, coin, cash, vault,
     wallet, bag, shoe, umbrella, sun, rain, moon, tree, flower, house, shop, hospital, envelope, chat, heart, tick, cross,
     question, magnet, thermometer, box, gift, fire, drop, ladder, medicine, brush, glasses, mirror)}
 THINGS['star'] = starry
@@ -571,7 +592,7 @@ ALSO = {'tea': 'chai', 'cup': 'coffee', 'mug': 'coffee', 'jar': 'honey', 'fruit'
         'bicycle': 'bike', 'aeroplane': 'plane', 'airplane': 'plane', 'puppy': 'dog', 'kitten': 'cat', 'smartphone': 'phone',
         'mobile': 'phone', 'photo': 'camera', 'headset': 'headphones', 'earphones': 'headphones', 'settings': 'gear',
         'server': 'database', 'data': 'database', 'cricket': 'bat', 'cricket ball': 'ball', 'cricket bat': 'bat', 'song': 'note',
-        'music': 'note', 'watch': 'clock', 'time': 'clock', 'date': 'calendar', 'map': 'pin', 'location': 'pin', 'money': 'coin',
+        'music': 'note', 'watch': 'clock', 'time': 'clock', 'date': 'calendar', 'map': 'pin', 'location': 'pin', 'money': 'cash', 'notes': 'cash', 'bills': 'cash', 'bank': 'vault', 'safe': 'vault',
         'rupee': 'coin', 'purse': 'wallet', 'schoolbag': 'bag', 'backpack': 'bag', 'shoes': 'shoe', 'weather': 'sun', 'plant': 'flower',
         'home': 'house', 'store': 'shop', 'doctor': 'hospital', 'clinic': 'hospital', 'message': 'chat', 'speech': 'chat', 'like': 'heart',
         'love': 'heart', 'right': 'tick', 'yes': 'tick', 'correct': 'tick', 'wrong': 'cross', 'no': 'cross', 'unknown': 'question',
