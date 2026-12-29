@@ -251,6 +251,9 @@ def fix(script, last_look=False):
         if not scene['callouts']: scene.pop('callouts')
         if i == 0 and (script.get('opening') or {}).get('failure'): scene.pop('callouts', None)  # The red plate has that place.
         if last_look and i == 0: name_it(script)
+        if last_look and isinstance(scene.get('checklist'), list):
+            said = [x for x in scene['checklist'] if said_in(x, scene['narration'].split()) is not None]
+            if len(said) >= 2: scene['checklist'] = said
         if last_look and i and len(scene['heading']) > HEADER: scene['heading'] = PLAIN_HEADERS[min(i, 4) if i < len(script['scenes']) - 1 else 4]
         if last_look:
             for key, part in zip(('visual', 'visual2'), halves(scene)):
@@ -326,7 +329,8 @@ def problems(script):
     if not isinstance(checklist, list) or not 2 <= len([x for x in checklist if str(x).strip()]) <= 3 or any(len(str(x).split()) > 5 or len(str(x)) > 26 for x in checklist):
         should.append('The last scene needs "checklist": two or three things to do, one to five words each.')
     elif gone := [x for x in checklist if said_in(x, last['narration'].split()) is None]:
-        should.append(f'The checklist has "{gone[0]}", which the last scene never says.')
+        # A row is ticked when the voice says it, so rows nobody says would tick at random.
+        (must if script.get('kind') != 'lesson' and len(checklist) - len(gone) < 2 else should).append(f'The checklist has "{gone[0]}", which the last scene never says. Say each row, in its own words, in the last scene.')
     opening = {stem(w) for w in content(first['heading'])}
     cap = next((x for x in str(script.get('caption_hook') or script.get('caption', '')).splitlines() if x.strip()), '')
     if not opening & {stem(w) for w in content(hook)}: should.append('Scene 1\'s heading and its question must name the same thing.')
