@@ -479,7 +479,7 @@ def clean(spec):
     pairs = [(known(x), k) for k, x in enumerate(items[:6])]
     kept = [(x, k) for x, k in pairs if x]
     if not kept or len(kept) < FEWEST.get(show, 1): return None
-    labels = [re.sub(r'[^\w\s.,?!+\-\'%₹]', '', ' '.join(str(x).split()))[:WIDE.get(show, MOST_LABEL)].strip() for x in labels[:6]]
+    labels = [re.sub(r'[^\w\s.,?!+\-\'’%₹]', '', ' '.join(str(x).split()))[:WIDE.get(show, MOST_LABEL)].strip() for x in labels[:6]]
     if show not in OWN_LABELS and len(kept) < len(pairs): labels = [pick(labels, k) for _, k in kept]
     return {'show': show, 'items': [x for x, _ in kept], 'labels': labels}
 
