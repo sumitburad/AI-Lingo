@@ -800,11 +800,8 @@
         "artist": "Tony Dark Eyes"
       },
       "media_id": "18175948735471458"
-    }
-  ],
-  "pending": {
-    "container": "17938866858423983",
-    "record": {
+    },
+    {
       "video_sha256": "d56c92f551de1a0c09b8fd4cc89cccd5d409bd7604353099cd89b47adea7dd05",
       "date": "2026-12-29",
       "kind": "news",
@@ -834,11 +831,11 @@
         "audio_id": "983561466214319",
         "title": "Bloom Again (Instrumental)",
         "artist": "Alex G"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-29-1798515006",
-    "cover_id": "tech-reels/2026-12-29-1798515006-cover"
-  },
+      },
+      "media_id": "18148087522615352"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
