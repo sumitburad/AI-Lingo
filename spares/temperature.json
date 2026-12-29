@@ -8,7 +8,7 @@
   "source_ids": [
     1
   ],
-  "caption": "Why can a chatbot change its answer to the very same question?\n\nIt gives every possible next word a probability, then draws one. A setting called temperature decides how strictly it keeps to the likeliest word. Low suits technical writing, higher suits brainstorming, and neither one checks the facts for you.\n\n#AI #Chatbots #Temperature #GenerativeAI #AILingo\n\nSources (AI-assisted explainer):\nIBM | 2026-04-02 | https://www.ibm.com/think/topics/llm-temperature",
+  "caption": "Why can a chatbot change its answer to the very same question?\n\nIt gives every possible next word a probability, then draws one. A setting called temperature decides how strictly it keeps to the likeliest word. Low suits technical writing, higher suits brainstorming, and neither one checks the facts for you.\n\nWhat’s the strangest pair of answers a chatbot has given you?\n\n#AI #Chatbots #Temperature #GenerativeAI #AILingo\n\nSources (AI-assisted explainer):\nIBM | 2026-04-02 | https://www.ibm.com/think/topics/llm-temperature",
   "sources": [
     {
       "source": "IBM",
@@ -56,8 +56,8 @@
     },
     {
       "heading": "A friend with favourites",
-      "body": "Mostly chai. Now and then, coffee.",
-      "narration": "Ask a friend, chai or something else? Mostly they pick chai. Now and then they pick coffee. A chatbot also has favourites.",
+      "body": "Mostly tea. Now and then, coffee.",
+      "narration": "Ask a friend, tea or something else? Mostly they pick tea. Now and then, coffee. A chatbot also has favourites.",
       "punch": "favourites",
       "visual": {
         "show": "sort",
@@ -68,7 +68,7 @@
           "coffee"
         ],
         "labels": [
-          "chai",
+          "tea",
           "coffee"
         ]
       },
@@ -90,7 +90,7 @@
     {
       "heading": "A dial for surprise",
       "body": "Temperature: how strictly it sticks to the likeliest word.",
-      "narration": "A model gives every possible next word a probability. Temperature is the setting that decides how strictly it keeps to the likeliest one.",
+      "narration": "A model gives every possible next word a probability. Temperature decides how strictly it keeps to the likeliest one.",
       "punch": "Temperature",
       "visual": {
         "show": "numbers",
@@ -119,7 +119,7 @@
     {
       "heading": "Low or high?",
       "body": "Neither one checks if it’s true.",
-      "narration": "Low temperature suits technical writing, because the likely word wins almost every time. Higher temperature suits brainstorming. Neither one checks whether the answer is true.",
+      "narration": "Low suits technical writing. High suits brainstorming. Neither one checks whether the answer is true.",
       "punch": "Neither",
       "visual": {
         "show": "gate",
@@ -150,9 +150,9 @@
       "narration": "A new answer is not a second opinion. Ask twice, compare the two, then check a source.",
       "punch": "second opinion",
       "checklist": [
-        "ask twice",
-        "compare",
-        "check a source"
+        "Ask twice",
+        "Compare the two",
+        "Check a source"
       ]
     }
   ],

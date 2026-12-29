@@ -8,7 +8,7 @@
   "source_ids": [
     1
   ],
-  "caption": "How does face unlock work in the dark, and who can fool it?\n\nApple’s Face ID projects thousands of invisible dots and measures how they land, which gives a depth map: your face as heights, not only as a picture. Apple says false matches are likelier for twins, lookalike siblings and children under 13.\n\n#AI #FaceID #DepthMap #ComputerVision #AILingo\n\nSources (AI-assisted explainer):\nApple Support | 2026-09-18 | https://support.apple.com/102381",
+  "caption": "How does face unlock work in the dark, and who can fool it?\n\nApple’s Face ID projects thousands of invisible dots and measures how they land, which gives a depth map: your face as heights, not only as a picture. Apple says false matches are likelier for twins, lookalike siblings and children under 13.\n\nHas someone else’s face ever opened your phone?\n\n#AI #FaceID #DepthMap #ComputerVision #AILingo\n\nSources (AI-assisted explainer):\nApple Support | 2026-09-18 | https://support.apple.com/102381",
   "sources": [
     {
       "source": "Apple Support",
@@ -62,7 +62,7 @@
     {
       "heading": "It brings its own light",
       "body": "Thousands of dots you can’t see.",
-      "narration": "An ordinary photo needs light. Apple’s Face ID brings its own. It projects thousands of invisible dots onto your face.",
+      "narration": "A photo needs light. Apple’s Face ID brings its own. It projects thousands of invisible dots onto your face.",
       "punch": "invisible dots",
       "visual": {
         "show": "bridge",
@@ -101,7 +101,7 @@
     {
       "heading": "A map of hills",
       "body": "A depth map: heights instead of colours.",
-      "narration": "The dots land differently on a nose than on a cheek. That pattern becomes a depth map, like a map of hills. The phone compares it as numbers.",
+      "narration": "The dots land differently on a nose than on a cheek. That pattern becomes a depth map, like a map of hills.",
       "punch": "depth map",
       "visual": {
         "show": "hill",
@@ -119,15 +119,15 @@
           "person"
         ],
         "labels": [
-          "numbers"
+          "depth map"
         ]
       },
-      "turn": "The phone"
+      "turn": "That pattern"
     },
     {
       "heading": "Who can still fool it",
       "body": "Twins, siblings, young children.",
-      "narration": "Apple puts a random stranger’s chance below one in a million. It says the chance is higher for twins, lookalike siblings and children under thirteen.",
+      "narration": "Apple puts a stranger’s chance below one in a million. It says the chance is higher for twins, lookalike siblings and children under thirteen.",
       "punch": "twins",
       "visual": {
         "show": "gate",
@@ -169,11 +169,11 @@
     {
       "heading": "Save this check",
       "body": "It measures your shape.",
-      "narration": "Face unlock measures your shape. Set a strong passcode too, and keep it private, even from a lookalike.",
+      "narration": "Set a strong passcode too, and keep it private, even from a lookalike.",
       "punch": "passcode",
       "checklist": [
-        "passcode",
-        "private"
+        "Set a strong passcode",
+        "Keep it private"
       ]
     }
   ],

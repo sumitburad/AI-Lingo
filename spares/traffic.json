@@ -9,7 +9,7 @@
     1,
     2
   ],
-  "caption": "How does your map predict a jam, and when does it guess wrong?\n\nIt compares how fast phones are moving on a road now with how that road usually behaves, and machine learning predicts the next half hour. Google says old patterns stopped fitting in early 2020, so its models began to favour recent weeks.\n\n#AI #GoogleMaps #TrafficPrediction #MachineLearning #AILingo\n\nSources (AI-assisted explainer):\nGoogle | 2020-09-03 | https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/\nGoogle DeepMind | 2020-09-03 | https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
+  "caption": "How does your map predict a jam, and when does it guess wrong?\n\nIt compares how fast phones are moving on a road now with how that road usually behaves, and machine learning predicts the next half hour. Google says old patterns stopped fitting in early 2020, so its models began to favour recent weeks.\n\nWhen did your map last get it wrong?\n\n#AI #GoogleMaps #TrafficPrediction #MachineLearning #AILingo\n\nSources (AI-assisted explainer):\nGoogle | 2020-09-03 | https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/\nGoogle DeepMind | 2020-09-03 | https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
   "sources": [
     {
       "source": "Google",
@@ -68,7 +68,7 @@
     {
       "heading": "A road full of phones",
       "body": "Added together, they show the speed.",
-      "narration": "Picture phones in pockets and on dashboards along one road. Added together, their movement shows how fast that road is flowing right now.",
+      "narration": "Picture phones in cars along one road. Added together, their movement shows how fast it is flowing right now.",
       "punch": "movement",
       "visual": {
         "show": "heap",
@@ -99,7 +99,7 @@
     {
       "heading": "Live, plus the past",
       "body": "Live movement meets past patterns.",
-      "narration": "But you arrive in thirty minutes, not now. Google says it compares live movement with that road’s past patterns. Machine learning then predicts what comes next.",
+      "narration": "Google says it compares that with the road’s past patterns. Machine learning then predicts what comes next.",
       "punch": "predicts",
       "visual": {
         "show": "versus",
@@ -130,7 +130,7 @@
     {
       "heading": "When the past misleads",
       "body": "In early 2020 old patterns stopped fitting.",
-      "narration": "In early 2020 travel changed suddenly, and old patterns stopped fitting. Google says its models began to favour recent weeks. An odd day can still surprise a forecast.",
+      "narration": "In early 2020 old patterns stopped fitting, so its models favoured recent weeks. An odd day can still surprise a forecast.",
       "punch": "recent weeks",
       "visual": {
         "show": "scale",
@@ -164,9 +164,9 @@
       "narration": "Treat the arrival time as a forecast. Leave a margin, and check again before you turn.",
       "punch": "forecast",
       "checklist": [
-        "forecast",
-        "margin",
-        "check again"
+        "Treat it as a forecast",
+        "Leave a margin",
+        "Check again before turning"
       ]
     }
   ],

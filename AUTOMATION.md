@@ -163,3 +163,10 @@ repeat. Lessons and news both use it. `REEL_EXTRAS` without `deep` (or `none`) b
   The writer gets one chance to fix what it finds; an unfinished last line, a filler or a missing failure stops that draft.
 - The beat sheet (start, end, words, picture, action, exit) is in `script.json` under `beats` and in the run's log.
 - Back to before: leave `reach` out of `REEL_EXTRAS`.
+- From Sumit's plan of 29 Dec for the cloned-voice spare, for every news and spare Reel: 68 to 86 words (about 28 to 36 seconds), pauses of at most 0.32 seconds, money with no
+  currency sign, comparisons that work in any country, soft taps as cards appear, checklist rows of up to 26 letters across the whole width, a line about protecting or
+  helping someone where the story has one, and an open question at the end of the caption. Lessons keep their length.
+- A script may set `cover`, a headline for the cover image only. The layouts `call` (a ringing phone, with a ring before the first word), `waves` (a real voice and its copy) and
+  `locked` (money stopped at a safe) can be named in a script.
+- No spoken or written request to share, tag or comment a set word: Instagram said in June 2024 that it doesn't recommend content that explicitly asks for that. Open questions are fine.
+- Trial Reels (`trial_reel`) need a professional account with 200 followers; each run's log shows the count (12 on 29 Dec). Pinning a comment isn't in Instagram's API, so it is done in the app.
