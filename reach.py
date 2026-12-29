@@ -20,7 +20,7 @@ FILLER = re.compile(r'(?:(?<=\w),\s*)?\b(?:u+m+|u+h+|e+r+m*|h+m+|you know|basica
                     r'needless to say|it is important to note that|at the end of the day)\b,?\s*', re.I)
 OPENERS = re.compile(r'^(?:so|well|okay|and so),?\s+(?=\w)', re.I)
 RISK = re.compile(r'\b(?:fak\w+|steal\w*|stole|leak\w*|scam\w*|wrong\w*|fail\w*|los(?:e|es|ing|t)|hack\w*|unsafe|delet\w+|install\w*|spy\w*|cop(?:y|ies|ied)|cheat\w*|ban\w*|'
-                  r'crash\w*|miss\w*|invent\w*|li(?:e|es|ed|ar)|trick\w*|fool\w*|expos\w+|break\w*|broke\w*|block\w*|cost\w*|pay\w*|money|jam|dark\w*|stuck|'
+                  r'crash\w*|miss\w*|invent\w*|chang\w*|guess\w*|li(?:e|es|ed|ar)|trick\w*|fool\w*|expos\w+|break\w*|broke\w*|block\w*|cost\w*|pay\w*|money|jam|dark\w*|stuck|'
                   r'forget\w*|mistak\w+|danger\w*|risk\w*|attack\w*|clon\w+|without asking|secret\w*|replac\w+|reject\w*|marks|job|password\w*|biased?|unfair\w*|'
                   r'late|slow\w*|drain\w*|die[sd]?|kill\w*|worse|never|can\'t|won\'t|doesn\'t|isn\'t)\b', re.I)
 # A sentence that starts like this and has no main clause is half a sentence.
@@ -31,7 +31,7 @@ SMALL = set('the a an and or but of to in on at for with by from is are was were
             'i as if so than then not no do does did can could will would may might have has had just only more most very what how why when who which where one '
             'into out up over about before after all any some each every other another same new own like there here them us me too also now still'.split())
 SCALE = r'(?:percent|hundred|thousand|million|billion|trillion|lakh|crore|times)'
-COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi'}
+COMMON_CAPS = {'AI', 'I', 'OK', 'TV', 'PC', 'USB', 'WiFi', 'Wi-Fi', 'US', 'UK', 'EU', 'America', 'American', 'India', 'Indian', 'Hindi', 'English', 'China', 'Chinese', 'Europe', 'European'}
 
 # Things that belong together in one picture. Anything not listed goes with everything.
 WORLDS = {
@@ -220,7 +220,8 @@ def fix(script, last_look=False):
 def mixed(v):
     if not isinstance(v, dict) or v.get('show') in MORPHS: return ''
     found = {WORLD_OF[x] for x in map(str, v.get('items') or []) if x in WORLD_OF}
-    return ' and '.join(sorted(found)) if len(found) > 1 else ''
+    # A phone may stand beside a car or a school bag; food, sport, animals and music are only ever comparisons.
+    return ' and '.join(sorted(found)) if len(found) > 1 and found & {'food', 'sport', 'nature', 'music'} else ''
 
 
 def unfinished(text):

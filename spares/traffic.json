@@ -1,175 +1,178 @@
 {
- "order": 1,
- "kind": "news",
- "spare": "traffic",
- "format": "spare",
- "topic": "How maps predict traffic",
- "term": "Traffic prediction",
- "source_ids": [
-  1,
-  2
- ],
- "caption": "How does your map know there’s a jam before you reach it?\n\nIt compares how fast phones are moving on a road now with how that road usually behaves, and machine learning predicts the next half hour. Google says old patterns stopped fitting in early 2020, so its models began to favour recent weeks.\n\n#AI #GoogleMaps #TrafficPrediction #MachineLearning #AILingo\n\nSources (AI-assisted explainer):\nGoogle | 2020-09-03 | https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/\nGoogle DeepMind | 2020-09-03 | https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
- "sources": [
-  {
-   "source": "Google",
-   "title": "Google Maps 101: How AI helps predict traffic and determine routes",
-   "date": "2020-09-03",
-   "url": "https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/",
-   "id": 1,
-   "summary": ""
-  },
-  {
-   "source": "Google DeepMind",
-   "title": "Traffic prediction with advanced Graph Neural Networks",
-   "date": "2020-09-03",
-   "url": "https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
-   "id": 2,
-   "summary": ""
+  "order": 1,
+  "kind": "news",
+  "spare": "traffic",
+  "format": "spare",
+  "topic": "How maps predict traffic",
+  "term": "Traffic prediction",
+  "source_ids": [
+    1,
+    2
+  ],
+  "caption": "How does your map predict a jam, and when does it guess wrong?\n\nIt compares how fast phones are moving on a road now with how that road usually behaves, and machine learning predicts the next half hour. Google says old patterns stopped fitting in early 2020, so its models began to favour recent weeks.\n\n#AI #GoogleMaps #TrafficPrediction #MachineLearning #AILingo\n\nSources (AI-assisted explainer):\nGoogle | 2020-09-03 | https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/\nGoogle DeepMind | 2020-09-03 | https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
+  "sources": [
+    {
+      "source": "Google",
+      "title": "Google Maps 101: How AI helps predict traffic and determine routes",
+      "date": "2020-09-03",
+      "url": "https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/",
+      "id": 1,
+      "summary": ""
+    },
+    {
+      "source": "Google DeepMind",
+      "title": "Traffic prediction with advanced Graph Neural Networks",
+      "date": "2020-09-03",
+      "url": "https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
+      "id": 2,
+      "summary": ""
+    }
+  ],
+  "facts": [
+    {
+      "source": 1,
+      "claim": "Movement added together from many places shows traffic conditions.",
+      "quote": "aggregate location data can be used to understand traffic conditions on roads all over the world"
+    },
+    {
+      "source": 2,
+      "claim": "Live conditions are combined with past patterns by machine learning.",
+      "quote": "Google Maps uses machine learning to combine live traffic conditions with historical traffic patterns for roads worldwide."
+    },
+    {
+      "source": 1,
+      "claim": "After the pandemic began, recent weeks were given priority.",
+      "quote": "automatically prioritizing historical traffic patterns from the last two to four weeks"
+    }
+  ],
+  "scenes": [
+    {
+      "heading": "How does your map guess wrong?",
+      "body": "A forecast, not a view of the road.",
+      "narration": "How does your map predict a jam, and when does it guess wrong?",
+      "punch": "guess wrong",
+      "visual": {
+        "show": "steps",
+        "items": [
+          "phone",
+          "pin",
+          "car"
+        ],
+        "labels": [
+          "",
+          "map",
+          ""
+        ]
+      }
+    },
+    {
+      "heading": "A road full of phones",
+      "body": "Added together, they show the speed.",
+      "narration": "Picture phones in pockets and on dashboards along one road. Added together, their movement shows how fast that road is flowing right now.",
+      "punch": "movement",
+      "visual": {
+        "show": "heap",
+        "items": [
+          "phone",
+          "phone"
+        ],
+        "labels": [
+          "",
+          "phones"
+        ]
+      },
+      "visual2": {
+        "show": "line",
+        "items": [
+          "bus",
+          "auto",
+          "bike"
+        ],
+        "labels": [
+          "",
+          "",
+          "flowing"
+        ]
+      },
+      "turn": "Added together"
+    },
+    {
+      "heading": "Live, plus the past",
+      "body": "Live movement meets past patterns.",
+      "narration": "But you arrive in thirty minutes, not now. Google says it compares live movement with that road’s past patterns. Machine learning then predicts what comes next.",
+      "punch": "predicts",
+      "visual": {
+        "show": "versus",
+        "items": [
+          "clock",
+          "calendar"
+        ],
+        "labels": [
+          "live",
+          "past patterns"
+        ]
+      },
+      "visual2": {
+        "show": "bars",
+        "items": [
+          "car",
+          "bus",
+          "bike"
+        ],
+        "labels": [
+          "predicts",
+          "",
+          ""
+        ]
+      },
+      "turn": "Machine learning"
+    },
+    {
+      "heading": "When the past misleads",
+      "body": "In early 2020 old patterns stopped fitting.",
+      "narration": "In early 2020 travel changed suddenly, and old patterns stopped fitting. Google says its models began to favour recent weeks. An odd day can still surprise a forecast.",
+      "punch": "recent weeks",
+      "visual": {
+        "show": "scale",
+        "items": [
+          "calendar",
+          "book"
+        ],
+        "labels": [
+          "recent weeks",
+          "old patterns"
+        ]
+      },
+      "visual2": {
+        "show": "spotlight",
+        "items": [
+          "sun",
+          "sun",
+          "rain"
+        ],
+        "labels": [
+          "",
+          "",
+          "odd day"
+        ]
+      },
+      "turn": "An odd day"
+    },
+    {
+      "heading": "Save this check",
+      "body": "The arrival time is a forecast.",
+      "narration": "Treat the arrival time as a forecast. Leave a margin, and check again before you turn.",
+      "punch": "forecast",
+      "checklist": [
+        "forecast",
+        "margin",
+        "check again"
+      ]
+    }
+  ],
+  "theme": "travel",
+  "opening": {
+    "entity": "map",
+    "failure": "WRONG GUESS"
   }
- ],
- "facts": [
-  {
-   "source": 1,
-   "claim": "Movement added together from many places shows traffic conditions.",
-   "quote": "aggregate location data can be used to understand traffic conditions on roads all over the world"
-  },
-  {
-   "source": 2,
-   "claim": "Live conditions are combined with past patterns by machine learning.",
-   "quote": "Google Maps uses machine learning to combine live traffic conditions with historical traffic patterns for roads worldwide."
-  },
-  {
-   "source": 1,
-   "claim": "After the pandemic began, recent weeks were given priority.",
-   "quote": "automatically prioritizing historical traffic patterns from the last two to four weeks"
-  }
- ],
- "scenes": [
-  {
-   "heading": "How does your map see jams?",
-   "body": "Before you even reach them.",
-   "narration": "How does your map know there’s a jam before you reach it?",
-   "punch": "jam",
-   "visual": {
-    "show": "gate",
-    "items": [
-     "car",
-     "clock"
-    ],
-    "labels": [
-     "JAM AHEAD?",
-     "clear",
-     "slow"
-    ]
-   }
-  },
-  {
-   "heading": "A road full of phones",
-   "body": "Added together, they show the speed.",
-   "narration": "Picture a road full of phones, in pockets and on dashboards. Added together, their movement shows how fast that road is flowing right now.",
-   "punch": "phones",
-   "visual": {
-    "show": "heap",
-    "items": [
-     "phone",
-     "phone"
-    ],
-    "labels": [
-     "a few phones",
-     "all of them"
-    ]
-   },
-   "visual2": {
-    "show": "line",
-    "items": [
-     "bus",
-     "auto",
-     "bike"
-    ],
-    "labels": [
-     "jammed",
-     "slow",
-     "flowing"
-    ]
-   }
-  },
-  {
-   "heading": "Now plus every other day",
-   "body": "Live movement meets past patterns.",
-   "narration": "But you arrive in thirty minutes, not now. So Google says it compares live movement with that road’s past patterns, and machine learning predicts what comes next.",
-   "punch": "predicts",
-   "visual": {
-    "show": "versus",
-    "items": [
-     "clock",
-     "calendar"
-    ],
-    "labels": [
-     "live now",
-     "past weeks"
-    ]
-   },
-   "visual2": {
-    "show": "bars",
-    "items": [
-     "car",
-     "bus",
-     "bike"
-    ],
-    "labels": [
-     "likely slow",
-     "maybe",
-     "clear"
-    ]
-   }
-  },
-  {
-   "heading": "When old habits misled it",
-   "body": "In early 2020 the past stopped fitting.",
-   "narration": "Look closer. In early 2020 old patterns stopped fitting, because travel changed suddenly. Google says it made its models favour recent weeks over older ones.",
-   "punch": "recent weeks",
-   "visual": {
-    "show": "scale",
-    "items": [
-     "calendar",
-     "book"
-    ],
-    "labels": [
-     "recent weeks",
-     "older months"
-    ]
-   },
-   "visual2": {
-    "show": "spotlight",
-    "items": [
-     "paper",
-     "book",
-     "calendar"
-    ],
-    "labels": [
-     "older",
-     "old",
-     "recent"
-    ]
-   }
-  },
-  {
-   "heading": "It remembers the road",
-   "body": "It compares. It doesn’t see ahead.",
-   "narration": "So your map doesn’t see the future. It remembers the road, and compares.",
-   "punch": "remembers",
-   "visual": {
-    "show": "lens",
-    "items": [
-     "pin"
-    ],
-    "labels": [
-     "now",
-     "before",
-     "next"
-    ]
-   }
-  }
- ]
 }

@@ -1,163 +1,169 @@
 {
- "order": 3,
- "kind": "news",
- "spare": "voice",
- "format": "spare",
- "topic": "How a cloned voice call works",
- "term": "Voice cloning",
- "source_ids": [
-  1
- ],
- "caption": "Could a phone call in your brother’s voice be fake?\n\nYes. The FTC, the US consumer protection agency, warns that a short clip from a video posted online can be enough to copy a voice. Hang up, call the person on the number you already have, and be careful when someone wants money in a way that’s hard to get back.\n\n#AI #VoiceCloning #OnlineSafety #Deepfake #AILingo\n\nSources (AI-assisted explainer):\nUS Federal Trade Commission | 2023-03-20 | https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
- "sources": [
-  {
-   "source": "US Federal Trade Commission",
-   "title": "Scammers use AI to enhance their family emergency schemes",
-   "date": "2023-03-20",
-   "url": "https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
-   "id": 1,
-   "summary": ""
+  "order": 3,
+  "kind": "news",
+  "spare": "voice",
+  "format": "spare",
+  "topic": "How a cloned voice call works",
+  "term": "Voice cloning",
+  "source_ids": [
+    1
+  ],
+  "caption": "Could a phone call in your brother’s voice be fake?\n\nYes. The FTC, the US consumer protection agency, warns that a short clip from a video posted online can be enough to copy a voice. Hang up, call the person on the number you already have, and be careful when someone wants money in a way that’s hard to get back.\n\n#AI #VoiceCloning #OnlineSafety #Deepfake #AILingo\n\nSources (AI-assisted explainer):\nUS Federal Trade Commission | 2023-03-20 | https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
+  "sources": [
+    {
+      "source": "US Federal Trade Commission",
+      "title": "Scammers use AI to enhance their family emergency schemes",
+      "date": "2023-03-20",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes",
+      "id": 1,
+      "summary": ""
+    }
+  ],
+  "facts": [
+    {
+      "source": 1,
+      "claim": "A short clip and cloning software are enough.",
+      "quote": "All he needs is a short audio clip of your family member's voice"
+    },
+    {
+      "source": 1,
+      "claim": "Do not trust the voice; call the person.",
+      "quote": "Don't trust the voice. Call the person who supposedly contacted you and verify the story."
+    },
+    {
+      "source": 1,
+      "claim": "Scammers ask for payment that is hard to reverse.",
+      "quote": "Scammers ask you to pay or send money in ways that make it hard to get your money back"
+    }
+  ],
+  "scenes": [
+    {
+      "heading": "Is this phone call fake?",
+      "body": "The voice sounds exactly right.",
+      "narration": "Could a phone call in your brother’s voice be fake?",
+      "punch": "fake",
+      "visual": {
+        "show": "steps",
+        "items": [
+          "person",
+          "phone",
+          "speaker"
+        ],
+        "labels": [
+          "",
+          "phone call",
+          ""
+        ]
+      }
+    },
+    {
+      "heading": "A voice you love",
+      "body": "Money, right now, no questions.",
+      "narration": "Someone calls, crying, in a voice you love. They need money now. The FTC, America’s consumer agency, warns that such a voice can be cloned.",
+      "punch": "cloned",
+      "visual": {
+        "show": "bridge",
+        "items": [
+          "phone",
+          "wallet"
+        ],
+        "labels": [
+          "calls",
+          "money"
+        ]
+      },
+      "visual2": {
+        "show": "versus",
+        "items": [
+          "person",
+          "speaker"
+        ],
+        "labels": [
+          "",
+          "cloned"
+        ]
+      },
+      "callouts": [
+        {
+          "say": "FTC",
+          "show": "FTC WARNING"
+        }
+      ],
+      "turn": "The FTC"
+    },
+    {
+      "heading": "A mimic made of software",
+      "body": "It copies how someone sounds.",
+      "narration": "Voice cloning software learns how someone sounds from a short clip. Think of a mimic studying a film star. Then it speaks any sentence in that voice.",
+      "punch": "short clip",
+      "visual": {
+        "show": "funnel",
+        "items": [
+          "note",
+          "tv",
+          "mic"
+        ],
+        "labels": [
+          "short clip"
+        ]
+      },
+      "visual2": {
+        "show": "line",
+        "items": [
+          "person",
+          "mic",
+          "speaker"
+        ],
+        "labels": [
+          "",
+          "mimic",
+          "any sentence"
+        ]
+      },
+      "turn": "Think of"
+    },
+    {
+      "heading": "The hurry gives it away",
+      "body": "A familiar voice proves nothing.",
+      "narration": "That clip can come from a video posted online, so the voice proves nothing. Watch for the hurry, and for payment that is hard to get back.",
+      "punch": "hurry",
+      "visual": {
+        "show": "lens",
+        "items": [
+          "tv"
+        ],
+        "labels": [
+          "posted online"
+        ]
+      },
+      "visual2": {
+        "show": "scale",
+        "items": [
+          "clock",
+          "coin"
+        ],
+        "labels": [
+          "hurry",
+          "payment"
+        ]
+      },
+      "turn": "Watch for"
+    },
+    {
+      "heading": "Hang up and call back",
+      "body": "Use the number you already have.",
+      "narration": "Hang up. Call back on the number you already have. Send no money until you have talked.",
+      "punch": "Call back",
+      "checklist": [
+        "hang up",
+        "call back",
+        "no money yet"
+      ]
+    }
+  ],
+  "theme": "security",
+  "opening": {
+    "entity": "phone call",
+    "failure": "CLONED VOICE"
   }
- ],
- "facts": [
-  {
-   "source": 1,
-   "claim": "A short clip and cloning software are enough.",
-   "quote": "All he needs is a short audio clip of your family member's voice"
-  },
-  {
-   "source": 1,
-   "claim": "Do not trust the voice; call the person.",
-   "quote": "Don't trust the voice. Call the person who supposedly contacted you and verify the story."
-  },
-  {
-   "source": 1,
-   "claim": "Scammers ask for payment that is hard to reverse.",
-   "quote": "Scammers ask you to pay or send money in ways that make it hard to get your money back"
-  }
- ],
- "scenes": [
-  {
-   "heading": "Is that really your brother?",
-   "body": "The voice sounds exactly right.",
-   "narration": "Could a phone call in your brother’s voice be fake?",
-   "punch": "fake",
-   "visual": {
-    "show": "gate",
-    "items": [
-     "phone",
-     "mic"
-    ],
-    "labels": [
-     "REALLY HIM?",
-     "brother",
-     "a copy"
-    ]
-   }
-  },
-  {
-   "heading": "A voice you love, crying",
-   "body": "Money, right now, no questions.",
-   "narration": "Someone calls, crying, in a voice you love. They need money now. The FTC, America’s consumer agency, warns that such a voice can be cloned.",
-   "punch": "cloned",
-   "visual": {
-    "show": "steps",
-    "items": [
-     "phone",
-     "heart",
-     "wallet"
-    ],
-    "labels": [
-     "the call",
-     "the panic",
-     "the money"
-    ]
-   },
-   "visual2": {
-    "show": "versus",
-    "items": [
-     "person",
-     "speaker"
-    ],
-    "labels": [
-     "real",
-     "cloned"
-    ]
-   }
-  },
-  {
-   "heading": "A mimic made of software",
-   "body": "It copies how someone sounds.",
-   "narration": "Voice cloning software picks up how someone sounds from a short clip, like a mimic studying a film star. Then it speaks any sentence in that voice.",
-   "punch": "short clip",
-   "visual": {
-    "show": "layers",
-    "items": [
-     "mic",
-     "speaker"
-    ],
-    "labels": [
-     "tone",
-     "pace",
-     "accent"
-    ]
-   },
-   "visual2": {
-    "show": "funnel",
-    "items": [
-     "note",
-     "chat",
-     "mic"
-    ],
-    "labels": [
-     "any sentence"
-    ]
-   }
-  },
-  {
-   "heading": "The voice proves nothing",
-   "body": "The hurry gives it away.",
-   "narration": "Look closer. The clip can come from a video posted online. The voice proves nothing. The hurry does, and payment that’s hard to get back.",
-   "punch": "hurry",
-   "visual": {
-    "show": "lens",
-    "items": [
-     "tv"
-    ],
-    "labels": [
-     "your video",
-     "your voice",
-     "public"
-    ]
-   },
-   "visual2": {
-    "show": "scale",
-    "items": [
-     "clock",
-     "heart"
-    ],
-    "labels": [
-     "the hurry",
-     "the voice"
-    ]
-   }
-  },
-  {
-   "heading": "Hang up and call back",
-   "body": "Use the number you already have.",
-   "narration": "So hang up, and call that person on the number you already have.",
-   "punch": "call",
-   "visual": {
-    "show": "bridge",
-    "items": [
-     "phone",
-     "person"
-    ],
-    "labels": [
-     "hang up",
-     "call back"
-    ]
-   }
-  }
- ]
 }
