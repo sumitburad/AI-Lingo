@@ -246,11 +246,11 @@ def ask_json(prompt,checking=False):
     body={'contents':[{'parts':[{'text':prompt}]}], 'generationConfig':{'responseMimeType':'application/json'}}
     models=[os.getenv('GEMINI_MODEL','gemini-3.1-flash-lite'),*[m.strip() for m in os.getenv('GEMINI_BACKUP_MODEL','gemini-3.5-flash-lite').split(',') if m.strip()]]
     parts=first=None
-    for n,model in enumerate([*models,None,*models]):
+    for n,model in enumerate([*models,None,*models,None,*models]):
         if model is None:
-            # Every model failed. The ones that were only busy get one more try after a pause.
+            # Every model failed. The ones that were only busy get two more rounds, each after a pause.
             if parts is not None or not BUSY_NOW: break
-            OUT_OF_USE.difference_update(BUSY_NOW); BUSY_NOW.clear(); time.sleep(90); continue
+            OUT_OF_USE.difference_update(BUSY_NOW); BUSY_NOW.clear(); time.sleep(90 if n<=len(models) else 180); continue
         if model in OUT_OF_USE: continue
         try:
             parts=gemini(model,body,(15,45)); break
