@@ -244,7 +244,7 @@ jobs:
         timeout-minutes: 42
         run: |
           # A test from another branch may name other models, so the daily Reels keep their own free limits.
-          if [ -n "$TEST_MODELS" ]; then export GEMINI_MODEL="${TEST_MODELS%%,*}" GEMINI_BACKUP_MODEL=gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash; [[ "$TEST_MODELS" != *,* ]] || export TTS_MODEL="${TEST_MODELS##*,}"; fi
+          if [ -n "$TEST_MODELS" ]; then export GEMINI_MODEL="${TEST_MODELS%%,*}" GEMINI_BACKUP_MODEL=gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash,gemini-3.1-flash-lite; [[ "$TEST_MODELS" != *,* ]] || export TTS_MODEL="${TEST_MODELS##*,}"; fi
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo
           elif [ "$REEL_TYPE" = "lesson" ]; then
