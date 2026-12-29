@@ -696,7 +696,7 @@ def two_openings(scene):
     # A ringing phone may give way to a second picture inside the hook; every other opening keeps its one picture.
     import extras
     v = scene.get('visual')
-    return extras.on('reach') and isinstance(v, dict) and v.get('show') == 'call' and bool(scene.get('visual2'))
+    return extras.on('reach') and isinstance(v, dict) and v.get('show') in ('call', 'screen') and bool(scene.get('visual2'))
 
 
 def second_picture(script, i):

@@ -364,6 +364,20 @@ def call(o, u, it, la):
             for s in (-1, 1): o.line(arc(s*(112 + 13*r), -78, 13, 26 + 9*r, 90 if s < 0 else -90, 270 if s < 0 else 90), GOLD, 6)
 
 
+def screen(o, u, it, la):
+    # A computer screen where somebody else is at work: the name on top, the thing it takes, and a bar that fills by itself.
+    o = o.at(0, 30, .95)
+    o.box(-204, -160, 204, 128, INK, 22); o.box(-190, -108, 190, 114, '#2f4a6d', 12, 0)
+    for k, c in enumerate((RED, GOLD, LEAF)): o.oval(-176 + 25*k, -134, 8, 8, c, w=0)
+    if heard(pick(la, 0)): boxed(o, 32, -134, 120, 17, la[0]); o.text(32, -134, la[0], 29, PAPER)
+    thing(o, it[0], -112, 2 - 7*abs(math.sin(u*16)), .98, u)
+    if pick(la, 1): boxed(o, 72, -70, 112, 15, la[1]); o.text(72, -70, la[1] + '.'*(1 + int(u*23) % 3), 25, '#dbe6f2')
+    o.box(-34, -42, 178, -16, '#1c2f45', 12, 0)
+    # The opening runs from .62 to 1 (draw, below); the bar reaches its end just before the cut.
+    o.box(-30, -38, -30 + 204*(.3 + .7*ramp(u, .62, .95)), -20, LEAF, 9, 0)
+    o.poly([(-34, 128), (34, 128), (44, 152), (-44, 152)], STEEL)
+
+
 def waves(o, u, it, la):
     # Two voices as waveforms, one real and one copied, so alike that nobody could tell.
     for r, (y, c) in enumerate(((-74, LEAF), (74, RED))):
@@ -412,7 +426,7 @@ def checklist(o, u, words):
 
 LAYOUTS = {'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
            'loop': loop, 'grid': grid, 'layers': layers, 'target': target, 'hill': hill, 'lens': lens_view, 'line': line,
-           'scale': scale, 'bridge': bridge, 'heap': heap, 'blank': blank, 'gate': gate, 'spotlight': spotlight, 'call': call, 'waves': waves, 'locked': locked}
+           'scale': scale, 'bridge': bridge, 'heap': heap, 'blank': blank, 'gate': gate, 'spotlight': spotlight, 'call': call, 'screen': screen, 'waves': waves, 'locked': locked}
 # How each layout is described to the script's writer: what it shows, and what its items and labels mean.
 GUIDE = {
     'space': 'a map of meaning: things alike sit close, the last item far away (3 or 4 items, a label for each)',
@@ -436,6 +450,7 @@ GUIDE = {
     'gate': 'a check that lets one through and stops the other (2 items; 3 labels: the check, let through, stopped)',
     'spotlight': 'attention moves along a row and stops at the last item, the one that matters (3 or 4 items, a label for each)',
     'call': 'a phone ringing with a name on it (1 item: who seems to call; 1 label: the name on the screen)',
+    'screen': 'a computer screen where something is being done without the viewer (1 item: what is taken, sent or deleted, such as box, envelope, paper or lock; 2 labels: who does it, and the action, such as "installing app")',
     'waves': 'two voices as waveforms, a real one and its copy (1 item: mic; 2 labels)',
     'locked': 'something held back at a locked safe (1 item, such as cash; 2 labels: the thing, the check)'}
 # Layouts that can stand in for each other when one would repeat.
@@ -444,9 +459,9 @@ KINDS = (('steps', 'bridge', 'loop', 'layers', 'line'), ('versus', 'scale', 'hea
 FEWEST = {'space': 3, 'sort': 4, 'steps': 2, 'versus': 2, 'funnel': 2, 'bars': 3, 'loop': 2, 'grid': 2, 'layers': 1, 'line': 3, 'scale': 2,
           'bridge': 2, 'heap': 1, 'gate': 2, 'spotlight': 3}
 # Layouts whose labels mean something of their own, so only a script that wrote them for that layout may use them.
-OWN_LABELS = {'call', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
+OWN_LABELS = {'call', 'screen', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
 MOST_LABEL = 16   # Letters on a label, or a few more where a picture has only one.
-WIDE = {'grid': 24, 'funnel': 20, 'gate': 18}
+WIDE = {'screen': 18, 'grid': 24, 'funnel': 20, 'gate': 18}
 REST = 14          # Reels an old fixed drawing rests before it may return: a week.
 OPENING_REST = 6   # Reels before an opening layout may open another one: three days.
 MEMORY = 120       # Reels in which the very same picture never returns: two months.
@@ -488,7 +503,7 @@ def swap(spec, avoid, last_used, anyway=()):
     plain = ('lens',) if ones == 1 else ('versus', 'bridge') if ones == 2 else ('steps', 'line', 'spotlight')
     if spec['show'] in PLAIN: options += [x for x in plain if x != spec['show'] and x not in avoid and x not in options]
     same = spec['show'] not in OWN_LABELS
-    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('call', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
+    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('call', 'screen', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
     if not options: return None
     show = min(options, key=lambda x: (x not in PLAIN, last_used.get(x, -1)))
     return {'show': show, 'items': spec['items'], 'labels': spec['labels'] if same and show not in OWN_LABELS else []}
@@ -541,7 +556,7 @@ def fallback(scene, used, history, old):
 
 
 # Pictures that can open a Reel with something going wrong: where the last item stands, the one that fails, and how big it is.
-OPENS = {'call': lambda n: (0, -43, 48), 'steps': lambda n: (142 if n > 2 else 100, -46 if side() > 0 else -10, 62), 'versus': lambda n: (106, -18, 92), 'bridge': lambda n: (150, -2, 62),
+OPENS = {'call': lambda n: (0, -43, 48), 'screen': lambda n: (-106, 32, 62), 'steps': lambda n: (142 if n > 2 else 100, -46 if side() > 0 else -10, 62), 'versus': lambda n: (106, -18, 92), 'bridge': lambda n: (150, -2, 62),
          'lens': lambda n: (-side()*86, 0, 108), 'line': lambda n: (150, -28 - 8.4*(n - 1), 58 + 5*n), 'space': lambda n: (side()*120, 60, 58)}
 OPENING_TURN = 3   # With so few of them, an opening layout rests three Reels.
 
@@ -553,6 +568,7 @@ def wrong(o, spec, u, text):
     o.oval(x, y, r, r, None, RED, 10)
     f = face('bold', 100); size = min(31, 190/max(1, f.getlength(text)/100)); w = f.getlength(text)*size/200 + 15
     x = max(-206 + w, min(206 - w, x)); top = y - r - (16 if spec['show'] in ('steps', 'bridge', 'line') else 30 if spec['show'] == 'call' else 2)
+    if spec['show'] == 'screen': x, top = 68, 82  # Under the bar, so that the name on top stays free.
     boxed(o, x, top, w, size*.86, text)
     o.box(x - w, top - size*.86, x + w, top + size*.86, RED, 10); o.text(x, top, text, size, PAPER)
 

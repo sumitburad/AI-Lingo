@@ -9,6 +9,7 @@
 import math
 import re
 
+BADGE = 24           # Letters on the badge under the header.
 HEADER = 26          # Letters in the one header line.
 SENTENCE = 18        # Words in the longest sentence; most should have 6 to 14.
 LABELS = 2           # Labels on screen at once, a badge included.
@@ -218,11 +219,20 @@ def open_on_trouble(script):
         at = next((k for k, x in enumerate(v['items']) if x == known(o['entity'])), max(0, len(v['items']) - 2))
     name = o['entity'] if len(o['entity']) <= 13 else max(o['entity'].split(), key=len)
     if v['show'] == 'call': name = name[0].upper() + name[1:]  # The name on a phone's screen.
-    v['labels'] = [name[:16] if k == (at or 0) else '' for k in range(len(v['items']) if v['show'] != 'lens' else 1)]
+    if v['show'] == 'screen': v['labels'] = [name[:16], str(v['labels'][1])[:18] if len(v['labels']) > 1 else '']
+    else: v['labels'] = [name[:16] if k == (at or 0) else '' for k in range(len(v['items']) if v['show'] != 'lens' else 1)]
     first['visual'] = v
 
 
 PLAIN_HEADERS = ('', 'What happened', 'How it works', 'Should you care?', 'Save this check')
+
+
+def one_badge(callouts):
+    # Several names read out together stand on one badge, instead of each chasing the last off the screen.
+    names = [c for c in callouts if not re.search(r'\d', c['show']) and '·' not in c['show']]
+    joined = ' · '.join(c['show'].upper() for c in names)
+    if len(names) < 2 or len(joined) > BADGE: return callouts
+    return [{'say': c['say'], 'show': joined} if c is names[0] else c for c in callouts if c is names[0] or c not in names]
 
 
 def name_it(script):
@@ -243,11 +253,12 @@ def fix(script, last_look=False):
         if script.get('kind') != 'lesson' or i: scene['narration'] = tidy(scene['narration'])
         given = [c for c in scene.get('callouts') or [] if isinstance(c, dict) and str(c.get('say', '')).strip() and str(c.get('show', '')).strip()]
         words = scene['narration'].split()
-        scene['callouts'] = [{'say': ' '.join(str(c['say']).split()), 'show': ' '.join(str(c['show']).split())[:18]} for c in given
+        scene['callouts'] = [{'say': ' '.join(str(c['say']).split()), 'show': ' '.join(str(c['show']).split())[:BADGE]} for c in given
                              if said_in(c['say'], words) is not None and re.search(r'\d|[A-Z]', str(c['show']))][:3]
         for claim in claims(scene['narration']):
             # Every name and figure that is said is also seen: a badge, unless the heading or a label already has it.
             if not shown_there(claim, scene): scene['callouts'].append({'say': claim, 'show': claim[:18]})
+        scene['callouts'] = one_badge(scene['callouts'])
         if not scene['callouts']: scene.pop('callouts')
         if i == 0 and (script.get('opening') or {}).get('failure'): scene.pop('callouts', None)  # The red plate has that place.
         if last_look and i == 0: name_it(script)
@@ -276,7 +287,7 @@ def mixed(v):
 def loose(v, part):
     """True when none of a picture's things is named, and none of its labels said, in the words spoken over it."""
     from things import known
-    if not isinstance(v, dict) or not v.get('items') or v.get('show') in ('call', 'waves', 'locked'): return False
+    if not isinstance(v, dict) or not v.get('items') or v.get('show') in ('call', 'screen', 'waves', 'locked'): return False
     # Judged kindly: "right" may be a tick, one book stands for many, and a chip, a robot and a chat bubble all stand for an AI.
     said, shown = {known(plain(w)) for w in part}, set(map(str, v['items']))
     for kin in ({'book', 'books'}, {'chip', 'robot', 'chat'}, {'person', 'teacher'}, {'laptop', 'terminal'}):
@@ -441,7 +452,7 @@ def resets(cuts, swaps):
     return out
 
 
-SHOWS = {'call': 'the phone rings', 'waves': 'two voices move alike', 'locked': 'the money is stopped at the door', 'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
+SHOWS = {'call': 'the phone rings', 'screen': 'a bar fills by itself', 'waves': 'two voices move alike', 'locked': 'the money is stopped at the door', 'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
          'numbers': 'a thing becomes numbers', 'bars': 'bars rise', 'loop': 'the ball goes round', 'grid': 'the odd ones are found', 'layers': 'something rises through the layers',
          'target': 'tries land closer', 'hill': 'it rolls to the lowest point', 'lens': 'the glass moves over it', 'line': 'the marker moves along', 'scale': 'the balance tips',
          'bridge': 'it is carried across', 'heap': 'the heap grows', 'blank': 'the hidden word is found', 'gate': 'one passes, one is stopped', 'spotlight': 'the light finds it'}

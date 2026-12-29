@@ -1350,6 +1350,7 @@ class Reel:
         if self.reach:
             v=self.script['scenes'][0].get('visual')
             if isinstance(v,dict) and v.get('show')=='call': events.append((0.,'ring'))
+            if isinstance(v,dict) and v.get('show')=='screen': events+=[(k*.11,'click') for k in range(5)]  # Keys tapping by themselves.
             busy=[t for t,_ in events]
             for r in self.plan:
                 # A soft tap as each label, badge or tick comes on, unless another sound is there already.

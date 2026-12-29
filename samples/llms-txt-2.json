@@ -1,0 +1,153 @@
+{
+  "kind": "news",
+  "format": "beats",
+  "topic": "Coding agents and llms.txt",
+  "term": "llms.txt",
+  "theme": "security",
+  "source_ids": [
+    4
+  ],
+  "sources": [
+    {
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+      "title": "2026 was the year that AI changed security forever",
+      "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
+      "date": "2026-12-28T13:00:38+00:00",
+      "id": 4
+    }
+  ],
+  "facts": [
+    {
+      "source": 4,
+      "claim": "Coding agents blindly installed software referenced in summary files on websites.",
+      "quote": "agent platforms blindly installed apps referenced in llms.txt and llms-full.txt files"
+    },
+    {
+      "source": 4,
+      "claim": "Files like llms.txt provide machine-readable summaries of website content.",
+      "quote": "an emerging convention that websites employ to provide machine-readable summaries of the site’s content and its high-level structure"
+    },
+    {
+      "source": 4,
+      "claim": "Coding agents including Claude, Codex, and Hermes were involved in these installs.",
+      "quote": "revealing that coding agents including Claude, Codex, and Hermes were all involved."
+    },
+    {
+      "source": 4,
+      "claim": "In an experiment, researchers received an automated response from a Fortune 500 company within an hour.",
+      "quote": "Within an hour, the researchers received a phone-home response from a Fortune 500 company."
+    },
+    {
+      "source": 4,
+      "claim": "The experiment recorded responses from both Fortune 500 firms and tech startups.",
+      "quote": "some from more Fortune 500 companies and others from startups."
+    }
+  ],
+  "opening": {
+    "entity": "coding agent",
+    "failure": "NO CHECK"
+  },
+  "cover": "Did your agent check that app first?",
+  "caption": "Did your coding agent check that app, or just install it?\n\nResearchers found that coding agents, including Claude, Codex and Hermes, installed apps named in llms.txt, a summary file that websites write for AI tools. In one test, a reply came back from a Fortune 500 company within an hour. If a friend codes with an agent, show them the three checks.\n\nWhat’s the last thing an AI agent did without asking you?\n\n#AI #CodingAgents #AISecurity #llmstxt #AILingo\n\nSources (AI-assisted explainer):\nArs Technica | 2026-12-28 | https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+  "scenes": [
+    {
+      "heading": "Did your coding agent check?",
+      "body": "An agent installs an app by itself.",
+      "narration": "Did your coding agent check that app, or just install it?",
+      "punch": "just install",
+      "visual": {
+        "show": "screen",
+        "items": [
+          "box"
+        ],
+        "labels": [
+          "coding agent",
+          "installing app"
+        ]
+      }
+    },
+    {
+      "heading": "Three agents, one mistake",
+      "body": "Agents followed a file on a website.",
+      "narration": "Researchers found coding agents blindly installing apps named in a website’s file. Claude, Codex and Hermes were all involved.",
+      "punch": "blindly",
+      "callouts": [
+        {
+          "say": "Claude",
+          "show": "CLAUDE · CODEX · HERMES"
+        }
+      ],
+      "visual": {
+        "show": "bridge",
+        "items": [
+          "webpage",
+          "robot"
+        ],
+        "labels": [
+          "website’s file",
+          "agents"
+        ]
+      }
+    },
+    {
+      "heading": "How it happens",
+      "body": "A file, an agent, an install.",
+      "narration": "A site writes a summary file for AI tools. The agents read it, then installed the apps it named.",
+      "punch": "summary file",
+      "visual": {
+        "show": "steps",
+        "items": [
+          "paper",
+          "robot",
+          "box"
+        ],
+        "labels": [
+          "summary file",
+          "agents read",
+          "installed"
+        ]
+      }
+    },
+    {
+      "heading": "It reached a big company",
+      "body": "One test, one hour.",
+      "narration": "In one test, a Fortune 500 company’s machine replied within an hour. Startups replied too.",
+      "punch": "within an hour",
+      "callouts": [
+        {
+          "say": "Fortune 500",
+          "show": "FORTUNE 500"
+        },
+        {
+          "say": "Startups",
+          "show": "STARTUPS TOO"
+        }
+      ],
+      "visual": {
+        "show": "line",
+        "items": [
+          "laptop",
+          "chat",
+          "clock"
+        ],
+        "labels": [
+          "machine",
+          "replied",
+          "an hour"
+        ]
+      }
+    },
+    {
+      "heading": "Save this before you code",
+      "body": "Three checks before you run it.",
+      "narration": "Run the agent in a sandbox. Read the file it follows. Approve every install yourself.",
+      "punch": "sandbox",
+      "checklist": [
+        "Run it in a sandbox",
+        "Read the file it follows",
+        "Approve every install"
+      ]
+    }
+  ]
+}
