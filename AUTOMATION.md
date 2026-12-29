@@ -158,7 +158,7 @@ repeat. Lessons and news both use it. `REEL_EXTRAS` without `deep` (or `none`) b
   scene starts at 8 to 12 or 20 to 25 seconds, the wall changes its shade there.
 - Ending: a checklist of two or three things to do, ticked as they are said. The video ends 0.45 seconds after the last word.
 - Pace: the voice is brought to between 136 and 158 words a minute, and no pause is longer than 0.4 seconds.
-- Set: free 3D models at the sides only from the list for the Reel's theme (`SET_PIECES`); nothing fits means an empty set.
+- Set: free 3D models at the sides only from the list for the Reel's theme (`SET_PIECES`), and only if the story itself names that thing (`IN_STORY`); nothing fits means an empty set.
 - Check before recording: fillers, half sentences, long sentences, a missing failure, header and labels, mixed ideas in a picture, the checklist, then overlaps and the safe area.
   The writer gets one chance to fix what it finds; an unfinished last line, a filler or a missing failure stops that draft.
 - The beat sheet (start, end, words, picture, action, exit) is in `script.json` under `beats` and in the run's log.

@@ -81,45 +81,50 @@ def download(session, slug, folder):
     return path
 
 
-def allowed(slug, info, theme):
-    # With a theme, only what its list names, by the whole words of the model's own name (reach.SET_PIECES).
-    from reach import NEVER_ON_SET, SET_PIECES
+def allowed(slug, info, wanted):
+    """Which of the wanted words is in the model's own name, by whole words, or '' (reach.set_pieces)."""
+    from reach import NEVER_ON_SET
     words = set(re.findall(r'[a-z]+', (slug + ' ' + str(info.get('name', ''))).lower().replace('_', ' ')))
     polys = info.get('polycount')
-    return not words & NEVER_ON_SET and bool(words & {w for x in SET_PIECES.get(theme, ()) for w in ([x] if '_' not in x else [x.replace('_', '')])}) and \
-        not (isinstance(polys, (int, float)) and polys > MAX_POLYS)
+    if words & NEVER_ON_SET or isinstance(polys, (int, float)) and polys > MAX_POLYS: return ''
+    return next((w for w in wanted if w in words), '')
 
 
-def choose(models, day, count=PROPS, turn=None, theme=None):
-    slugs = sorted(s for s, info in models.items() if isinstance(info, dict) and (allowed(s, info, theme) if theme else fits(info)))
+def choose(models, day, count=PROPS, turn=None, wanted=None):
+    slugs = sorted(s for s, info in models.items() if isinstance(info, dict) and (allowed(s, info, wanted) if wanted is not None else fits(info)))
     if turn is not None and slugs:
         # Every Reel takes the next few from one long shuffled line, so a prop returns only after all the others.
         random.Random('ai-lingo-props').shuffle(slugs)
         start = turn*count % len(slugs)
-        return (slugs[start:] + slugs[:start])[:count * 3]
+        return (slugs[start:] + slugs[:start])[:count * 3 if wanted is None else None]
     rng = random.Random(f'ai-lingo-props-{day}')
     rng.shuffle(slugs)
-    return slugs[:count * 3]  # Spares, in case some can't be used.
+    return slugs[:count * 3 if wanted is None else None]  # Spares, in case some can't be used.
 
 
-def fetch(folder, day=None, count=PROPS, turn=None, theme=None):
+def fetch(folder, day=None, count=PROPS, turn=None, wanted=None):
     """[{'path', 'name'}] for this Reel's props; empty if none could be had."""
     import requests
     day = day or dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date().isoformat()
     folder = Path(folder)
-    props = []
+    props, kinds = [], set()
+    if wanted is not None and not wanted:
+        print('Nothing on the list for the set belongs to this story, so its sides stay clear.')
+        return props
     try:
         with requests.Session() as session:
             models = session.get(f'{API}/assets', params={'type': 'models'}, headers=HEADERS, timeout=30).json()
-            for slug in choose(models, day, count, turn, theme):
+            for slug in choose(models, day, count, turn, wanted):
                 if len(props) == count: break
                 if not re.fullmatch(r'[a-z0-9_]+', slug): continue
+                kind = allowed(slug, models[slug], wanted) if wanted is not None else slug
+                if kind in kinds: continue  # One of a kind: not two laptops.
                 try:
-                    props.append({'path': str(download(session, slug, folder)), 'name': str(models[slug].get('name') or slug)[:60]})
+                    props.append({'path': str(download(session, slug, folder)), 'name': str(models[slug].get('name') or slug)[:60]}); kinds.add(kind)
                 except Exception as e:
                     print('Prop skipped:', slug, type(e).__name__)
     except Exception as e:
         print('No props from Poly Haven this time:', type(e).__name__)
-    if theme and not props: print(f'No set pieces for the theme {theme}; the set stays clear.')
+    if wanted and not props: print('No free model for:', ', '.join(wanted)+'; the sides of the set stay clear.')
     if props: print('3D props (Poly Haven, CC0):', ', '.join(p['name'] for p in props))
     return props

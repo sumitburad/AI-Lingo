@@ -1174,10 +1174,14 @@ class Reel:
             # Free CC0 props from Poly Haven at the sides of the set, a different few each day.
             import tempfile
             from props3d import fetch
+            wanted=None
+            if self.reach:
+                import reach
+                wanted=reach.set_pieces(self.script)
             # The morning and evening Reels used to share the day's props; now each takes the next ones in line.
             plan['props']=fetch(Path(tempfile.mkdtemp(prefix='props-')),turn=self.look.n if extras.on('deep') else None,
                                 **({'count':2} if self.reach else {}),  # More drew the eye away from the board.
-                                theme=self.script.get('theme','study') if self.reach else None)
+                                wanted=wanted)
             plan['props_seed']=self.look.n if extras.on('deep') else dt.date.today().toordinal()
         print(f'3D poses to render: {len(frames)}')
         folder=render(plan,timeout=float(os.getenv('REEL_3D_MINUTES','32'))*60)

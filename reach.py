@@ -50,16 +50,30 @@ MORPHS = ('bridge',)   # The one layout that may carry a thing from one world in
 # What may stand at the sides of the set, by the Reel's theme: words in the names of Poly Haven's free models. Nothing outside
 # this list is ever used, and a theme with no model that fits gets an empty set.
 SET_PIECES = {
-    'security': ('padlock', 'lock', 'key', 'safe', 'security', 'cctv', 'laptop', 'keyboard'),
-    'devices': ('laptop', 'keyboard', 'monitor', 'computer', 'phone', 'telephone', 'radio', 'television', 'headphones', 'camera', 'boombox', 'cassette', 'calculator'),
-    'study': ('book', 'books', 'notebook', 'binder', 'pencil', 'school', 'globe', 'ruler', 'encyclopedia'),
+    'security': ('padlock', 'lock', 'key', 'safe', 'telephone', 'phone', 'laptop', 'keyboard'),
+    'devices': ('laptop', 'keyboard', 'monitor', 'computer', 'phone', 'telephone', 'radio', 'television', 'headphones', 'camera', 'calculator'),
+    'study': ('book', 'books', 'notebook', 'binder', 'pencil', 'school', 'globe', 'ruler', 'encyclopedia', 'laptop'),
     'work': ('binder', 'notebook', 'typewriter', 'calculator', 'office', 'stapler', 'briefcase', 'laptop'),
-    'science': ('chemistry', 'microscope', 'telescope', 'beaker', 'flask', 'bunsen', 'globe'),
-    'making': ('wrench', 'drill', 'screwdriver', 'hammer', 'pliers', 'vice', 'toolbox', 'tool'),
-    'media': ('camera', 'boombox', 'cassette', 'radio', 'television', 'microphone', 'speaker', 'headphones', 'film'),
-    'travel': ('suitcase', 'globe', 'compass', 'backpack', 'map'),
-    'health': ('stethoscope', 'medical', 'first_aid', 'microscope'),
+    'science': ('chemistry', 'microscope', 'telescope', 'beaker', 'flask', 'globe', 'laptop'),
+    'making': ('wrench', 'drill', 'screwdriver', 'hammer', 'pliers', 'toolbox', 'laptop'),
+    'media': ('camera', 'boombox', 'cassette', 'radio', 'television', 'microphone', 'headphones'),
+    'travel': ('suitcase', 'globe', 'compass', 'backpack', 'phone'),
+    'health': ('stethoscope', 'medical', 'microscope', 'laptop'),
     'money': ('calculator', 'coin', 'coins', 'safe', 'register'),
+}
+# A piece also has to belong to this very story: its lines or headings must hold one of these words. A security camera
+# has no place beside a story about phone calls, although both are about security.
+IN_STORY = {
+    'padlock lock': r'\b(?:un)?lock\w*|passcode|password|encrypt\w*', 'key': r'\bkeys?\b|password', 'safe': r'\bvault|\bbank|savings', 'telephone phone': r'phone|\bcall(?:s|ed|er|ing)?\b',
+    'laptop keyboard computer monitor': r'laptop|computer|software|\bcod(?:e|er|ing)\b|program\w*|website|webpage|browser|terminal|chatbot|install\w*|\bapps?\b',
+    'radio': r'\bradio|broadcast', 'television': r'\btv\b|television|film|movie|video', 'headphones': r'music|song|listen\w*|podcast|headphone', 'camera': r'camera|photo\w*|\bimages?\b|picture taken',
+    'boombox cassette': r'music|song|\baudio', 'microphone': r'\bmic\b|microphone|record\w*|\bvoice', 'calculator': r'calculat\w*|\bsums?\b|\bmaths?\b|percent|price|\bcosts?\b|budget',
+    'book books encyclopedia': r'\bbooks?\b|\bread(?:s|ing)?\b|library|dictionary', 'notebook pencil': r'\bnotes?\b|notebook|homework|assignment|handwriting|exam', 'school': r'school|student|classroom|teacher',
+    'binder stapler office': r'office|document|paperwork|contract|\bfiles?\b', 'typewriter': r'\bwriter|writing|typing|essay|letter', 'briefcase': r'\bjobs?\b|office|business', 'ruler': r'measur\w*|\bruler',
+    'globe': r'countr(?:y|ies)|\bworld|global|languages?|continent', 'chemistry beaker flask': r'chemi\w*|\blab\b|molecul\w*|drug', 'microscope': r'\blab\b|biolog\w*|\bcells?\b|disease|microscope',
+    'telescope': r'\bspace\b|planet|\bstars?\b|telescope', 'wrench screwdriver toolbox pliers': r'repair\w*|\bfix\w*|\btools?\b|\bbuil(?:d|t|ding)\b|robot arm|factory', 'drill hammer': r'\bbuil(?:d|t|ding)\b|factory|hammer',
+    'suitcase backpack': r'\btrip|luggage|flight|airport', 'compass': r'\bmaps?\b|direction|route|navigat\w*', 'stethoscope medical': r'doctor|hospital|patient|clinic|medic\w*',
+    'coin coins register': r'money|\bpay\w*|price|\bcosts?\b|rupee|dollar',
 }
 # Sumit named these as clutter, whatever the theme.
 NEVER_ON_SET = {'light', 'lights', 'lamp', 'lamps', 'lantern', 'candle', 'candles', 'candlestick', 'candelabra', 'chandelier', 'kettle', 'teapot', 'pot', 'planter', 'vase'}
@@ -159,6 +173,13 @@ def theme_of(script):
     counts = {name: len(re.findall(pattern, text)) for name, pattern in THEME_WORDS}
     best = max(counts, key=counts.get)
     return best if counts[best] else 'study'
+
+
+def set_pieces(script):
+    """The words a model's name may hold to stand at the sides: on the theme's list and named in this story. Often none."""
+    text = ' '.join(f"{s.get('narration', '')} {s.get('heading', '')}" for s in script['scenes']).lower()
+    told = {w for words, pattern in IN_STORY.items() if re.search(pattern, text) for w in words.split()}
+    return [w for w in SET_PIECES[theme_of(script)] if w in told]
 
 
 def tidy(text):
