@@ -66,8 +66,8 @@ env:
   # When auto_publish posts the Reel, in India time.
   POST_AT: ${{ inputs.post_at || '19:00' }}
 concurrency:
-  # Test runs from other branches never wait behind, or cancel, the daily Reels.
-  group: ${{ github.ref == 'refs/heads/main' && 'daily-ai-reel' || format('daily-ai-reel-{0}', github.ref_name) }}
+  # Test runs from other branches never wait behind, or cancel, the daily Reels or each other.
+  group: ${{ github.ref == 'refs/heads/main' && 'daily-ai-reel' || format('daily-ai-reel-{0}-{1}', github.ref_name, github.run_id) }}
   cancel-in-progress: false
 jobs:
   voices:
