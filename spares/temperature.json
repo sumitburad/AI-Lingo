@@ -145,7 +145,7 @@
       "turn": "Neither one"
     },
     {
-      "heading": "Save this check",
+      "heading": "Save this before you quote",
       "body": "Another draw from the same odds.",
       "narration": "A new answer is not a second opinion. Ask twice, compare the two, then check a source.",
       "punch": "second opinion",
@@ -160,5 +160,6 @@
   "opening": {
     "entity": "chatbot",
     "failure": "NEW ANSWER"
-  }
+  },
+  "cover": "Why did the chatbot change its answer?"
 }

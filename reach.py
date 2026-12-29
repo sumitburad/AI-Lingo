@@ -224,6 +224,7 @@ def open_on_trouble(script):
     first['visual'] = v
 
 
+GENERIC = re.compile(r'(?:what (?:changed|happened)|how it works|should you care|why it matters|save this(?: check)?|the (?:news|catch|rule|takeaway))\W*', re.I)
 PLAIN_HEADERS = ('', 'What happened', 'How it works', 'Should you care?', 'Save this check')
 
 
@@ -331,6 +332,9 @@ def problems(script):
             elif n > SENTENCE: should.append(f'Scene {i} has a sentence of {n} words; split it so that each idea lands before the picture changes: "{s[:70]}"')
         if i < len(scenes) and (why := unfinished(line)) and i > 1: should.append(f'Scene {i}: {why}. Say whole sentences.')
         if len(scene['heading']) > (HEADER if i > 1 else 42): should.append(f'Scene {i}\'s heading has {len(scene["heading"])} letters; {"the one header line holds" if i > 1 else "the opening header holds"} {HEADER if i > 1 else 42}.')
+        if not lesson and i > 1 and GENERIC.fullmatch(scene['heading'].strip()): should.append(f'Scene {i}\'s heading "{scene["heading"]}" could stand over any story. Say what this scene tells, in at most {HEADER} letters.')
+        if not lesson and i == 3 and isinstance(scene.get('visual'), dict) and not any(str(x).strip() for v in (scene.get('visual'), scene.get('visual2')) if isinstance(v, dict) for x in v.get('labels') or []):
+            should.append('Scene 3\'s picture names none of its steps. Use steps with three things and a label for each, copied from the line in the order they are said.')
         if i == len(scenes): break
         unsaid = []
         for key, part in zip(('visual', 'visual2'), halves(scene)):
@@ -520,14 +524,20 @@ def prompt(lesson):
 HOLD THEM: these rules come from the account's owner and win over anything above that differs.
 - First three seconds: the question itself names the exact risk, thing or number at stake, for example {'"What is AI hallucination, and why can it invent a book that never existed?"' if lesson else '"Can a coding agent install malware without asking you?"'}. No warm-up words, at most {'18' if lesson else '13'} words. Scene 1's heading and first picture show that same thing, never an abstract target, and the caption's first line raises the same question. Promise only what the {who} answers.
 - The opening is a tension gap: something people take to be safe, and how it quietly goes wrong. Add "opening": {{"entity": the exact thing affected, one to three words, such as "coding agent" or "shell"; "failure": what visibly goes wrong, one or two words of at most {STAMP} letters, such as "NO PROMPT", "UNVERIFIED" or "FAKE SOURCE"}}. The question says both, and scene 1's heading uses the entity's own word, not a general one. {'The failure is what goes wrong when people misread or trust the term too far. If this term has no honest failure, leave "failure" empty rather than invent one.' if lesson else 'The failure must be one the article itself reports, in no stronger word than its own: never "malware" if it says "apps".'}
-- Scene 1's picture shows that failure from its first frame: show is one of steps, versus, bridge, lens, line or space; its LAST item is the thing that goes wrong and gets a red ring with the failure on it. For example steps with webpage, robot, box: a page tells an agent, which installs without a prompt. Give it one label, the entity. No other scene has this mark.
+- Open on a moment the viewer knows from their own day, caught while it goes wrong, not on a diagram: a call from family ("call"), or their own computer where an AI is doing something by itself ("screen", with labels ["coding agent", "installing app"]). Use another layout only when neither fits the story. The best questions leave two readings open: "Is this your brother calling, or a cloned voice?", "Did your coding agent check that app, or just install it?"
+- Scene 1's picture shows that failure from its first frame: show is one of call, screen, steps, versus, bridge, lens, line or space; its LAST item is the thing that goes wrong and gets a red ring with the failure on it. For example steps with webpage, robot, box: a page tells an agent, which installs without a prompt. Give it one label, the entity. No other scene has this mark.
 - No fillers or throat-clearing anywhere: no "so", "well", "now", "actually", "basically", "let's". Sentences of 6 to 14 words, each one idea, finished before the picture changes.
 - Never end a scene, and above all the last one, on half a sentence such as "Only if you let it". Write whole sentences.
 - One idea a picture: a picture shows either the real thing or the everyday comparison, never both. Change from one to the other only when the picture changes. Things in one picture belong to the same world, and at least one of them is named in the words spoken over it: no heart for a surprise, no gate or ring that the line does not mention. A thing stands only for itself.
 - For every scene with "visual2", add "turn": the two or three words, copied exactly from its narration, at which visual2 takes over, near the middle. Labels: at most three a picture, one to three words each, and each must use a word said while that picture is on screen, because it appears as it is said.
 - Every name, number or scale that is said must be seen. Add "callouts": [{{"say": the words as said, "show": the badge, at most 16 letters, such as "FORTUNE 500" or "91%"}}] to that scene, or leave the name or number out. At most two names or numbers a scene.
 - Use early what is useful: the scene before the last says what this means for the viewer and what to do about it. The last scene is the rule to keep: one short whole sentence that tells the viewer what to do, naming every item of its "checklist", two or three things to do of one to five words and at most 26 letters each, such as ["sandbox", "read the diff", "approve"]. It should also answer the opening question, so the Reel can start again without a jolt.
-- One header line on screen: every heading at most {HEADER} letters, only scene 1's may have {42}. The last heading may be "Save this check".
+{'' if lesson else '''- Scene 3 explains how it happens in one picture, "steps" with three things in the order they are said: what goes in, who or what handles it, what comes out. Each has a label, and the label comes on as its word is said, for example "short clip", "voice model", "any script". The line walks through the same three. No "visual2" there. Use an everyday comparison only when these three steps would not be clear without it.
+- Every heading says what this scene tells, as a small headline: "How a voice is copied", "It reached a big company". Never "What changed", "How it works" or "Should you care?".
+- Two or three names said together share one callout: {"say": the first name as said, "show": "CLAUDE · CODEX · HERMES"}, at most 24 letters.
+- Add "cover": the question on the cover, at most 40 letters, put to someone the viewer cares about or to the viewer: "Would your parents spot this call?"
+- The last heading says who or when it is for: "Save this for your family", "Save this before you code".
+'''}- One header line on screen: every heading at most {HEADER} letters, only scene 1's may have {42}.
 - For viewers anywhere in the world: no currency signs, no idioms, nothing that only one country knows unless the story is about it. Money is cash or vault. Everyday comparisons use things found everywhere.
 - Where the story lets the viewer protect or help someone, such as a parent, a friend or a classmate, say so in scene 4 or 5 and in the caption's second sentence. {'' if lesson else 'End the caption with one short open question about the viewer’s own experience, never one that asks for a set word, a tag or a share.'}
 - Say how sure it is: "researchers found", "the company says", "in one test". Never make one test or one company's figure sound general.

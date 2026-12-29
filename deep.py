@@ -28,6 +28,21 @@ SHORT_NEWS = ('Scene 1\'s narration has 6 to 12 spoken words, scene 2 has 14 to 
               '68 to 86 spoken words in total. Short sentences that are easy to say aloud.')
 
 
+def worked():
+    """What the news writer copies the manner of: with the reach extra the spare Reel Sumit approved on 29 Dec, else a lesson's pictures."""
+    import extras
+    keep = ('heading', 'narration', 'turn', 'callouts', 'visual', 'visual2', 'checklist')
+    if extras.on('reach'):
+        d = json.loads((NOTES.parent/'spares'/'voice.json').read_text(encoding='utf-8'))
+        return ('A Reel the account\'s owner approved, about another subject. Match its manner: an opening everyone recognises, one plain step-by-step '
+                'explanation, headings that say something, few words, pictures that show what is being said. Never reuse its words, its story or its facts: '
+                + json.dumps({'cover': d.get('cover'), 'opening': d['opening'], 'scenes': [{k: x[k] for k in keep if x.get(k)} for x in d['scenes']]}, ensure_ascii=False)
+                + '\nEvery scene but the last has "visual". Scenes 2 and 4 have "visual2" only when the second half of their line is about something else. ')
+    return ('Pictures that fit their lines, from another Reel: '
+            + json.dumps([{k: x[k] for k in ('narration', 'turn', 'visual', 'visual2') if k in x} for x in example()['scenes'][1:4]], ensure_ascii=False)
+            + '\nEvery scene has "visual"; scenes 2, 3 and 4 also have "visual2" for the second half of their line. ')
+
+
 def news_lengths():
     import extras
     return SHORT_NEWS if extras.on('reach') else NEWS_LENGTHS
@@ -157,10 +172,8 @@ def news_prompt(prompt, history, old, shape=''):
          'the news, the trade-off or the limit, as far as the sources and general knowledge support it; 5 the takeaway: one line '
          'worth remembering that echoes the hook. ' + news_lengths() + ' ')),
         (prompt[prompt.index('For each scene choose the picture'):prompt.index('The caption <= 800')],
-         '\n' + pictures(history, old) + '\nPictures that fit their lines, from another Reel: '
-         + json.dumps([{k: x[k] for k in ('narration', 'turn', 'visual', 'visual2') if k in x} for x in example()['scenes'][1:4]], ensure_ascii=False)
-         + '\nEvery scene has "visual"; scenes 2, 3 and 4 also have "visual2" for the second half of '
-         'their line. No picture may suggest something the sources do not say. A thing stands only for itself: never a hospital for a company, a teacher '
+         '\n' + pictures(history, old) + '\n' + worked()
+         + 'No picture may suggest something the sources do not say. A thing stands only for itself: never a hospital for a company, a teacher '
          'for a user or food for data. When the list has nothing the line talks about, use person, laptop, phone, paper, box, chip or lock, or the things '
          'from the everyday comparison while it is being told.\n'),
         ('"visual":"..."}', '"visual":{"show":"...","items":["..."],"labels":["..."]},"visual2":{"show":"...","items":["..."],"labels":["..."]}}'),

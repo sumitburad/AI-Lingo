@@ -167,7 +167,7 @@
       "turn": "It says"
     },
     {
-      "heading": "Save this check",
+      "heading": "Save this for your phone",
       "body": "It measures your shape.",
       "narration": "Set a strong passcode too, and keep it private, even from a lookalike.",
       "punch": "passcode",
@@ -181,5 +181,6 @@
   "opening": {
     "entity": "face unlock",
     "failure": "LOOKALIKE"
-  }
+  },
+  "cover": "Could your twin open your phone?"
 }
