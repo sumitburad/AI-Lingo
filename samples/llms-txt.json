@@ -155,12 +155,16 @@
         ]
       },
       "visual2": {
-        "show": "numbers",
+        "show": "steps",
         "items": [
-          "laptop"
+          "paper",
+          "laptop",
+          "clock"
         ],
         "labels": [
-          "machine"
+          "",
+          "machine",
+          "an hour"
         ]
       }
     },
