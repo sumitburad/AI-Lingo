@@ -424,11 +424,48 @@ def checklist(o, u, words):
             o.text(42, y, word, size)
 
 
-LAYOUTS = {'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
+FACE = [(x*16.6 + (8.3 if y % 2 else 0), y*14.8) for y in range(-5, 6) for x in range(-5, 5)]
+FACE = [(x, y) for x, y in FACE if (x/75)**2 + (y/86)**2 < .86]
+
+
+def big_face(o, x, y, name):
+    # A face seen from the front, large enough to put dots on.
+    thing(o, name, x, y + 50, 3.1, 0)
+
+
+def dots(o, u, it, la):
+    # A phone sends out dots, and they land one after another on a face.
+    s = side(); fx = s*76
+    thing(o, it[-1] if len(it) > 1 else 'phone', -s*158, 20, .95, 0)
+    big_face(o, fx, -40, it[0])
+    n = max(6, int(len(FACE)*ramp(u, .02, .7)))
+    for k, (x, y) in enumerate(sorted(FACE, key=lambda q: s*q[0])[:n]):
+        if k >= n - 5 and u < .75: o.line([(-s*132, -8), (fx + x, y - 40)], GOLD, 3)
+        o.oval(fx + x, y - 40, 5, 5, GOLD, w=0)
+    tag(o, fx, 100, pick(la, 0), GOLD, 25, 230)
+
+
+def depth(o, u, it, la):
+    # The same face as heights: near parts are big and warm, far parts small and cool.
+    s = side(); fx = -s*40
+    big_face(o, fx, -40, it[0])
+    p = ramp(u, .02, .55)
+    for x, y in FACE:
+        near = max(0., 1 - math.hypot(x/80, y/91)); nose = math.exp(-((x/15)**2 + ((y - 10)/26)**2)); h = clamp(.6*near + .55*nose)
+        r = 5.3 + 4.8*h*p
+        o.oval(fx + x, y - 40, r, r, '#5b8def' if h < .22 else '#4fc3a1' if h < .42 else '#ffd166' if h < .72 else '#ff7a45', w=0)
+    for k, (y, to) in enumerate(((-34, (fx + s*12, -30)), (30, (fx + s*45, 4)))):
+        if k < len(la) and heard(la[k]) and la[k]:
+            o.line([to, (s*112, y - 4)], PAPER, 5); tag(o, s*150, y, la[k], '#ff9d73' if k == 0 else '#8fd9c2', 25, 120)
+
+
+LAYOUTS = {'dots': dots, 'depth': depth, 'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
            'loop': loop, 'grid': grid, 'layers': layers, 'target': target, 'hill': hill, 'lens': lens_view, 'line': line,
            'scale': scale, 'bridge': bridge, 'heap': heap, 'blank': blank, 'gate': gate, 'spotlight': spotlight, 'call': call, 'screen': screen, 'waves': waves, 'locked': locked}
 # How each layout is described to the script's writer: what it shows, and what its items and labels mean.
 GUIDE = {
+    'dots': 'a phone puts dots all over a face (1 item: person; 1 label), only for a line about scanning a face',
+    'depth': 'a face as a depth map, near parts warm and far parts cool (1 item: person; 2 labels: nose, cheek), only for a line about face depth',
     'space': 'a map of meaning: things alike sit close, the last item far away (3 or 4 items, a label for each)',
     'sort': 'things drop into two boxes (4 to 6 items: first half goes left, second half right; 2 labels, the names of the boxes)',
     'steps': 'one thing leads to the next (3 items, 3 labels)',
@@ -459,7 +496,7 @@ KINDS = (('steps', 'bridge', 'loop', 'layers', 'line'), ('versus', 'scale', 'hea
 FEWEST = {'space': 3, 'sort': 4, 'steps': 2, 'versus': 2, 'funnel': 2, 'bars': 3, 'loop': 2, 'grid': 2, 'layers': 1, 'line': 3, 'scale': 2,
           'bridge': 2, 'heap': 1, 'gate': 2, 'spotlight': 3}
 # Layouts whose labels mean something of their own, so only a script that wrote them for that layout may use them.
-OWN_LABELS = {'call', 'screen', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
+OWN_LABELS = {'dots', 'depth', 'call', 'screen', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
 MOST_LABEL = 16   # Letters on a label, or a few more where a picture has only one.
 WIDE = {'screen': 18, 'grid': 24, 'funnel': 20, 'gate': 18}
 REST = 14          # Reels an old fixed drawing rests before it may return: a week.
@@ -503,7 +540,7 @@ def swap(spec, avoid, last_used, anyway=()):
     plain = ('lens',) if ones == 1 else ('versus', 'bridge') if ones == 2 else ('steps', 'line', 'spotlight')
     if spec['show'] in PLAIN: options += [x for x in plain if x != spec['show'] and x not in avoid and x not in options]
     same = spec['show'] not in OWN_LABELS
-    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('call', 'screen', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
+    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('dots', 'depth', 'call', 'screen', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
     if not options: return None
     show = min(options, key=lambda x: (x not in PLAIN, last_used.get(x, -1)))
     return {'show': show, 'items': spec['items'], 'labels': spec['labels'] if same and show not in OWN_LABELS else []}

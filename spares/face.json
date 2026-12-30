@@ -62,7 +62,7 @@
     {
       "heading": "It brings its own light",
       "body": "Thousands of dots you can’t see.",
-      "narration": "A photo needs light. Apple’s Face ID brings its own. It projects thousands of invisible dots onto your face.",
+      "narration": "A photo needs light. Apple’s Face ID brings its own: it puts thousands of invisible dots on your face.",
       "punch": "invisible dots",
       "visual": {
         "show": "bridge",
@@ -76,13 +76,11 @@
         ]
       },
       "visual2": {
-        "show": "heap",
+        "show": "dots",
         "items": [
-          "person",
-          "star"
+          "person"
         ],
         "labels": [
-          "",
           "invisible dots"
         ]
       },
@@ -96,38 +94,28 @@
           "show": "1000s OF DOTS"
         }
       ],
-      "turn": "It projects"
+      "turn": "it puts"
     },
     {
-      "heading": "A map of hills",
+      "heading": "Your face as heights",
       "body": "A depth map: heights instead of colours.",
-      "narration": "The dots land differently on a nose than on a cheek. That pattern becomes a depth map, like a map of hills.",
+      "narration": "The dots land differently on a nose than on a cheek. Together they make a depth map: your face as heights, not colours.",
       "punch": "depth map",
       "visual": {
-        "show": "hill",
+        "show": "depth",
         "items": [
-          "pin"
+          "person"
         ],
         "labels": [
           "nose",
           "cheek"
         ]
-      },
-      "visual2": {
-        "show": "numbers",
-        "items": [
-          "person"
-        ],
-        "labels": [
-          "depth map"
-        ]
-      },
-      "turn": "That pattern"
+      }
     },
     {
       "heading": "Who can still fool it",
       "body": "Twins, siblings, young children.",
-      "narration": "Apple puts a stranger’s chance below one in a million. It says the chance is higher for twins, lookalike siblings and children under thirteen.",
+      "narration": "Apple puts a stranger’s chance below one in a million. It’s higher for twins, lookalike siblings and children under thirteen.",
       "punch": "twins",
       "visual": {
         "show": "gate",
@@ -146,12 +134,12 @@
         "items": [
           "person",
           "person",
-          "mirror"
+          "person"
         ],
         "labels": [
-          "",
+          "twins",
           "siblings",
-          "twins"
+          ""
         ]
       },
       "callouts": [
@@ -164,12 +152,12 @@
           "show": "UNDER 13"
         }
       ],
-      "turn": "It says"
+      "turn": "It’s higher"
     },
     {
       "heading": "Save this for your phone",
       "body": "It measures your shape.",
-      "narration": "Set a strong passcode too, and keep it private, even from a lookalike.",
+      "narration": "So set a strong passcode, and keep it private, even from a lookalike.",
       "punch": "passcode",
       "checklist": [
         "Set a strong passcode",
