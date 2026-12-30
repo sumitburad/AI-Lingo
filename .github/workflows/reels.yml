@@ -112,7 +112,7 @@ jobs:
       # News is written by the stronger free model too: the lighter one kept overstating its sources, so the fact-check
       # rejected every draft on 21 Dec and no news Reel went out.
       GEMINI_MODEL: ${{ inputs.reel_type == 'lesson' && (vars.LESSON_MODEL || 'gemini-3.6-flash') || vars.GEMINI_MODEL || 'gemini-3.6-flash' }}
-      GEMINI_BACKUP_MODEL: ${{ vars.GEMINI_BACKUP_MODEL || 'gemini-3.5-flash-lite' }}
+      GEMINI_BACKUP_MODEL: ${{ vars.GEMINI_BACKUP_MODEL || 'gemini-3.7-flash,gemini-3.8-flash,gemini-3.5-flash-lite' }}
       TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
       TTS_VOICE: ${{ vars.TTS_VOICE || 'Rasalgethi' }}
       # If both Gemini voices fail: a mature British voice instead of Kokoro's young American one.
