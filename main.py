@@ -1066,6 +1066,9 @@ def tts(text,path,demo=False,voice=None,style=None,short=False,natural=False):
         # A teach lesson aims for about 155 words a minute: a slow read is sped up a little, a rushed one slowed down.
         low,high=(142,158) if extras.on('reach') else (130 if deep else 135,165)
         tempo=min(1.2,(149 if extras.on('reach') else 142 if deep else 150)/pace) if pace<low else max(.85,(156 if extras.on('reach') else 158)/pace) if pace>high else 1.0
+        if extras.on('reach') and words<=95 and seconds/tempo>33.6 and pace*tempo<158:
+            # A news Reel stays under 34 seconds where a brisk but clear pace can do it.
+            tempo=min(158/pace,seconds/33.6,1.2)
     elif short:
         # The learner's question keeps its own natural pace unless it drags.
         tempo=min(1.2,140/pace) if pace<115 else 1.0
