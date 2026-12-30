@@ -894,11 +894,8 @@
         "artist": "Global Genius"
       },
       "media_id": "18366625198216588"
-    }
-  ],
-  "pending": {
-    "container": "17939002536423983",
-    "record": {
+    },
+    {
       "video_sha256": "ac5c2572f2885b57b7c91fedf577a07b9cbfe32c2216ec1be412ebe663100a42",
       "date": "2026-12-30",
       "kind": "news",
@@ -926,11 +923,11 @@
         "audio_id": "111592121784382",
         "title": "You (Instrumental)",
         "artist": "Tash"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-30-1798604620",
-    "cover_id": "tech-reels/2026-12-30-1798604620-cover"
-  },
+      },
+      "media_id": "17908736871681398"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
