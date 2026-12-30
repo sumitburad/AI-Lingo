@@ -1798,27 +1798,29 @@
       "hook": "Can hidden code flaws hurt you?",
       "seconds": null,
       "youtube_id": "N35t1c3z9H0"
+    },
+    {
+      "video_sha256": "ac5c2572f2885b57b7c91fedf577a07b9cbfe32c2216ec1be412ebe663100a42",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "Coding agents and llms.txt",
+      "term": "llms.txt",
+      "sources": [
+        {
+          "source": "Ars Technica",
+          "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+          "title": "2026 was the year that AI changed security forever",
+          "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
+          "date": "2026-12-28T13:00:38+00:00",
+          "id": 4
+        }
+      ],
+      "hook": "Did your coding agent check that app, or just install it?",
+      "seconds": null,
+      "youtube_id": "1Bzf5yUvuGU"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "ac5c2572f2885b57b7c91fedf577a07b9cbfe32c2216ec1be412ebe663100a42",
-    "date": "2026-12-30",
-    "kind": "news",
-    "topic": "Coding agents and llms.txt",
-    "term": "llms.txt",
-    "sources": [
-      {
-        "source": "Ars Technica",
-        "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
-        "title": "2026 was the year that AI changed security forever",
-        "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
-        "date": "2026-12-28T13:00:38+00:00",
-        "id": 4
-      }
-    ],
-    "hook": "Did your coding agent check that app, or just install it?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
