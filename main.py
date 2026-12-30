@@ -1483,6 +1483,10 @@ def main():
             # Trial Reels need a professional account with at least 200 followers, so the log says where the account stands.
             try: print('Followers:',graph('GET',ig,t,{'fields':'followers_count'}).get('followers_count'))
             except (RuntimeError,AttributeError) as e: print('Followers not read:',one_line(e,80))
+            # The newest posts with their links, so that a post can be confirmed without opening the app.
+            try:
+                for p in graph('GET',ig+'/media',t,{'fields':'permalink,timestamp,caption','limit':'3'}).get('data') or []: print('On Instagram:',p.get('timestamp'),p.get('permalink'),one_line(p.get('caption') or '',70))
+            except (RuntimeError,AttributeError) as e: print('Posts not read:',one_line(e,80))
         line=json.dumps(found,ensure_ascii=False)
         song=music.chosen(line)
         print('Trending song for this Reel:',music.describe(song) if song else 'none ('+one_line(found.get('none',''),160)+')')
