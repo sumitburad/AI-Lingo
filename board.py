@@ -106,6 +106,8 @@ def close(o, u, it, la):
 def sort(o, u, it, la):
     # Things drop into two boxes: the first half of the items on the left, the rest on the right.
     half = max(1, (len(it) + 1)//2)
+    same = next((k for k, x in enumerate(it) if x != it[0]), 0)
+    if same > half: half = same  # Three teas and a coffee: all the tea goes in one box.
     for k, name in enumerate(it[:6]):
         left = k < half
         slot, room = (k, half) if left else (k - half, max(1, len(it[:6]) - half))
@@ -459,11 +461,60 @@ def depth(o, u, it, la):
             o.line([to, (s*112, y - 4)], PAPER, 5); tag(o, s*150, y, la[k], '#ff9d73' if k == 0 else '#8fd9c2', 25, 120)
 
 
-LAYOUTS = {'dots': dots, 'depth': depth, 'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
+def road(o, u, it, la):
+    # Vehicles on one road, each with its phone sending its place. They bunch up, and the road turns red.
+    s = side(); n = 5; p = ramp(u, .25, .8)
+    o.box(-206, 20, 206, 104, '#4a5058', 14)
+    for k in range(7): o.box(-190 + 58*k, 59, -160 + 58*k, 65, PAPER, 2, 0)
+    colour = LEAF if p < .35 else GOLD if p < .7 else RED
+    o.box(-206, 112, 206, 128, colour, 7)
+    for k in range(n):
+        x = -170 + 85*k; x += p*(72 - x)*.36 + 9*math.sin(u*9 + k)*(1 - p)
+        thing(o, it[k % len(it)], s*x, 34, .72, 0)
+        beat = (u*5 + k*.3) % 1
+        o.oval(s*x, -30, 7 + 9*beat, 7 + 9*beat, None, SKY, 4); o.oval(s*x, -30, 6, 6, SKY, w=0)
+    tag(o, -s*100, -86, pick(la, 0), SKY, 25, 190); tag(o, s*90, -86, pick(la, 1), GOLD, 25, 190)
+
+
+def forecast(o, u, it, la):
+    # A line up to now, then a dotted guess that goes on from it.
+    def level(x): return 34 - 46*math.sin((x + 200)/62) - 16*math.sin((x + 200)/27)
+    o.box(-206, -132, 206, 132, felt(), 18)
+    now = 24; p = ramp(u, .05, .8)
+    pts = [(x, level(x)) for x in range(-186, now + 1, 6)]
+    o.line(pts, SKY, 9)
+    o.line([(now, -112), (now, 112)], PAPER, 3); o.oval(now, level(now), 11, 11, PAPER, w=0)
+    end = now + (186 - now)*max(.12, p)
+    for x in range(now + 18, 187, 20):
+        if x <= end: o.oval(x, level(x), 6.5, 6.5, GOLD, w=0)
+    thing(o, it[0], min(end, 170), level(min(end, 170)) - 30, .52, 0)
+    tag(o, -96, 104, pick(la, 0), SKY, 24, 170); tag(o, 112, 104, pick(la, 1), GOLD, 24, 170)
+
+
+def dial(o, u, it, la):
+    # Every next word has its bar. Turning the dial up lets the shorter bars grow.
+    s = side(); p = ramp(u, .5, .92); n = min(3, len(it))
+    o.box(-206, 84, 206, 98, WOOD, 5)
+    for k, (low, high) in enumerate(((150, 104), (46, 88), (22, 74))[:n]):
+        x = s*(-150 + 82*k); h = (low + (high - low)*p)*(.3 + .7*ramp(u, .02 + .05*k, .22 + .05*k))
+        o.box(x - 27, 84 - h, x + 27, 84, ORANGE if k == 0 else shade(k), 7)
+        thing(o, it[k], x, 48 - h, .5, 0)
+    cx, cy = s*138, 6; a = math.radians(-215 + 250*p)
+    o.oval(cx, cy, 58, 58, PAPER); o.oval(cx, cy, 40, 40, '#cfd8dc', w=0)
+    for k in range(6):
+        t = math.radians(-215 + 50*k); o.oval(cx + 74*math.cos(t), cy + 74*math.sin(t), 5, 5, (SKY, SKY, MINT, GOLD, ORANGE, RED)[k], w=0)
+    o.line([(cx, cy), (cx + 46*math.cos(a), cy + 46*math.sin(a))], RED, 9)
+    tag(o, -s*70, 126, pick(la, 0), size=25, most=200); tag(o, cx, 104, pick(la, 1), GOLD, 24, 150)
+
+
+LAYOUTS = {'road': road, 'forecast': forecast, 'dial': dial, 'dots': dots, 'depth': depth, 'space': close, 'sort': sort, 'steps': steps, 'versus': versus, 'funnel': funnel, 'numbers': numbers, 'bars': bars,
            'loop': loop, 'grid': grid, 'layers': layers, 'target': target, 'hill': hill, 'lens': lens_view, 'line': line,
            'scale': scale, 'bridge': bridge, 'heap': heap, 'blank': blank, 'gate': gate, 'spotlight': spotlight, 'call': call, 'screen': screen, 'waves': waves, 'locked': locked}
 # How each layout is described to the script's writer: what it shows, and what its items and labels mean.
 GUIDE = {
+    'road': 'vehicles on a road that bunch into a jam (1 to 3 vehicles; 2 labels), only for a line about traffic',
+    'forecast': 'a line up to now that goes on as a dotted guess (1 item riding on it; 2 labels: known, predicted)',
+    'dial': 'bars for the possible next words and a dial that evens them out (3 items; 2 labels: the bars, the dial), only for the temperature setting',
     'dots': 'a phone puts dots all over a face (1 item: person; 1 label), only for a line about scanning a face',
     'depth': 'a face as a depth map, near parts warm and far parts cool (1 item: person; 2 labels: nose, cheek), only for a line about face depth',
     'space': 'a map of meaning: things alike sit close, the last item far away (3 or 4 items, a label for each)',
@@ -496,7 +547,7 @@ KINDS = (('steps', 'bridge', 'loop', 'layers', 'line'), ('versus', 'scale', 'hea
 FEWEST = {'space': 3, 'sort': 4, 'steps': 2, 'versus': 2, 'funnel': 2, 'bars': 3, 'loop': 2, 'grid': 2, 'layers': 1, 'line': 3, 'scale': 2,
           'bridge': 2, 'heap': 1, 'gate': 2, 'spotlight': 3}
 # Layouts whose labels mean something of their own, so only a script that wrote them for that layout may use them.
-OWN_LABELS = {'dots', 'depth', 'call', 'screen', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
+OWN_LABELS = {'road', 'forecast', 'dial', 'dots', 'depth', 'call', 'screen', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
 MOST_LABEL = 16   # Letters on a label, or a few more where a picture has only one.
 WIDE = {'screen': 18, 'grid': 24, 'funnel': 20, 'gate': 18}
 REST = 14          # Reels an old fixed drawing rests before it may return: a week.
@@ -540,7 +591,7 @@ def swap(spec, avoid, last_used, anyway=()):
     plain = ('lens',) if ones == 1 else ('versus', 'bridge') if ones == 2 else ('steps', 'line', 'spotlight')
     if spec['show'] in PLAIN: options += [x for x in plain if x != spec['show'] and x not in avoid and x not in options]
     same = spec['show'] not in OWN_LABELS
-    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('dots', 'depth', 'call', 'screen', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
+    options = [x for x in options if ones >= FEWEST.get(x, 1) and x not in ('road', 'forecast', 'dial', 'dots', 'depth', 'call', 'screen', 'waves', 'locked', 'blank', 'layers', 'gate', 'sort', 'grid')]
     if not options: return None
     show = min(options, key=lambda x: (x not in PLAIN, last_used.get(x, -1)))
     return {'show': show, 'items': spec['items'], 'labels': spec['labels'] if same and show not in OWN_LABELS else []}

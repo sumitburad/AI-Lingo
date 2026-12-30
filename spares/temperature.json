@@ -43,12 +43,14 @@
       "narration": "Why can a chatbot change its answer to the very same question?",
       "punch": "change its answer",
       "visual": {
-        "show": "versus",
+        "show": "steps",
         "items": [
+          "question",
           "chat",
           "dice"
         ],
         "labels": [
+          "",
           "chatbot",
           ""
         ]
@@ -93,28 +95,17 @@
       "narration": "A model gives every possible next word a probability. Temperature decides how strictly it keeps to the likeliest one.",
       "punch": "Temperature",
       "visual": {
-        "show": "numbers",
+        "show": "dial",
         "items": [
-          "chat"
+          "chai",
+          "coffee",
+          "lemon"
         ],
         "labels": [
-          "probability"
+          "probability",
+          "temperature"
         ]
-      },
-      "visual2": {
-        "show": "line",
-        "items": [
-          "ruler",
-          "thermometer",
-          "dice"
-        ],
-        "labels": [
-          "",
-          "temperature",
-          ""
-        ]
-      },
-      "turn": "Temperature is"
+      }
     },
     {
       "heading": "Low or high?",
@@ -122,13 +113,12 @@
       "narration": "Low suits technical writing. High suits brainstorming. Neither one checks whether the answer is true.",
       "punch": "Neither",
       "visual": {
-        "show": "gate",
+        "show": "versus",
         "items": [
           "paper",
           "bulb"
         ],
         "labels": [
-          "",
           "writing",
           "brainstorming"
         ]

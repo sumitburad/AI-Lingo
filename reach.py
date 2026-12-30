@@ -298,7 +298,7 @@ def mixed(v):
 def loose(v, part):
     """True when none of a picture's things is named, and none of its labels said, in the words spoken over it."""
     from things import known
-    if not isinstance(v, dict) or not v.get('items') or v.get('show') in ('dots', 'depth', 'call', 'screen', 'waves', 'locked'): return False
+    if not isinstance(v, dict) or not v.get('items') or v.get('show') in ('road', 'forecast', 'dial', 'dots', 'depth', 'call', 'screen', 'waves', 'locked'): return False
     # Judged kindly: "right" may be a tick, one book stands for many, and a chip, a robot and a chat bubble all stand for an AI.
     said, shown = {known(plain(w)) for w in part}, set(map(str, v['items']))
     for kin in ({'book', 'books'}, {'chip', 'robot', 'chat'}, {'person', 'teacher'}, {'laptop', 'terminal'}):
@@ -466,7 +466,7 @@ def resets(cuts, swaps):
     return out
 
 
-SHOWS = {'dots': 'dots land on the face', 'depth': 'the dots turn into heights', 'call': 'the phone rings', 'screen': 'a bar fills by itself', 'waves': 'two voices move alike', 'locked': 'the money is stopped at the door', 'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
+SHOWS = {'road': 'the vehicles bunch up', 'forecast': 'the dotted guess goes on', 'dial': 'the dial turns and the bars even out', 'dots': 'dots land on the face', 'depth': 'the dots turn into heights', 'call': 'the phone rings', 'screen': 'a bar fills by itself', 'waves': 'two voices move alike', 'locked': 'the money is stopped at the door', 'space': 'things settle by likeness', 'sort': 'things drop into two boxes', 'steps': 'one thing leads to the next', 'versus': 'two things side by side', 'funnel': 'many go in, one comes out',
          'numbers': 'a thing becomes numbers', 'bars': 'bars rise', 'loop': 'the ball goes round', 'grid': 'the odd ones are found', 'layers': 'something rises through the layers',
          'target': 'tries land closer', 'hill': 'it rolls to the lowest point', 'lens': 'the glass moves over it', 'line': 'the marker moves along', 'scale': 'the balance tips',
          'bridge': 'it is carried across', 'heap': 'the heap grows', 'blank': 'the hidden word is found', 'gate': 'one passes, one is stopped', 'spotlight': 'the light finds it'}

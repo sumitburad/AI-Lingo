@@ -68,33 +68,20 @@
     {
       "heading": "A road full of phones",
       "body": "Added together, they show the speed.",
-      "narration": "Picture phones in cars along one road. Added together, their movement shows how fast it is flowing right now.",
+      "narration": "Picture phones in cars along one road. Added together, their movement shows how fast it’s flowing right now.",
       "punch": "movement",
       "visual": {
-        "show": "heap",
+        "show": "road",
         "items": [
-          "phone",
-          "phone"
-        ],
-        "labels": [
-          "",
-          "phones"
-        ]
-      },
-      "visual2": {
-        "show": "line",
-        "items": [
+          "car",
           "bus",
-          "auto",
-          "bike"
+          "auto"
         ],
         "labels": [
-          "",
-          "",
-          "flowing"
+          "phones",
+          "how fast"
         ]
-      },
-      "turn": "Added together"
+      }
     },
     {
       "heading": "Live, plus the past",
@@ -108,21 +95,18 @@
           "calendar"
         ],
         "labels": [
-          "live",
+          "",
           "past patterns"
         ]
       },
       "visual2": {
-        "show": "bars",
+        "show": "forecast",
         "items": [
-          "car",
-          "bus",
-          "bike"
+          "car"
         ],
         "labels": [
-          "predicts",
           "",
-          ""
+          "what comes next"
         ]
       },
       "turn": "Machine learning"
