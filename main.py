@@ -533,7 +533,8 @@ def editorial_check(d,sources,translation_check=''):
         import formats
         prompt+=formats.rules(d)
     prompt+=advice()
-    if extras.on('reach'): prompt+='Reject a line that is not correct, natural English or leaves its thought unfinished, such as a verb without the object it needs; quote that line. Reject an explanation that would not let a beginner say afterwards, in their own words, what the term means and how it works; say what is missing. '
+    if extras.on('reach'): prompt+=('Reject a line that is not correct, natural English or leaves its thought unfinished, such as a verb without the object it needs; quote that line. Reject an explanation that would not let a beginner say afterwards, in their own words, what the term means and how it works; say what is missing. A short, plain explanation is enough: do not ask for a longer or more technical one. '
+        'Never reject for these: the closing checklist, whose rows are advice; a label or the red "failure" plate that sums up in one or two words what the source reports; a shortened product name; or a matter of taste. ')
     if extras.on('articles'):
         # Quotes and numbers are looked up in the article by code first: a draft without proven facts goes back unread.
         import articles
@@ -553,6 +554,7 @@ def script(items,history,hindi_subtitles=False):
     # The owner's own topic gets two drafts, both from its own sources.
     owner=owner_items(items)
     rejected_ids=set(); tried=[]; notes=[]; checked=False; last_error=None
+    import extras; extra=extras.on('reach')
     for attempt in ((1,2) if owner else (1,2,3)):
         pool=items if owner else [x for x in items if x['id'] not in rejected_ids]
         if not pool: break
@@ -587,6 +589,14 @@ def script(items,history,hindi_subtitles=False):
                     passed,issues=editorial_check(d,sources,translation_check)
                     passed,issues=passed and not stops,issues+stops
                     if not passed: log_rejection(f'repaired draft {attempt}',d,sources,issues)
+                    if not passed and extra and 0<len(issues)<=3:
+                        # Once a run, a script that is nearly there gets a second repair and a fresh check, instead of a new story.
+                        extra=False; print('Only small things are left, so it is repaired once more.')
+                        d,translation_check=repair(d,issues,sources,pool,history+tried,hindi_subtitles)
+                        stops=lint(d,last_look=True)
+                        passed,issues=editorial_check(d,sources,translation_check)
+                        passed,issues=passed and not stops,issues+stops
+                        if not passed: log_rejection(f'draft {attempt} after a second repair',d,sources,issues)
                 except DraftError as e:
                     print(f'Repair of draft {attempt} could not be used: {one_line(e,120)}')
         if passed:
