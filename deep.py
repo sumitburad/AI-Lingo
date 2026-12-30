@@ -59,7 +59,7 @@ def notes_for(term):
 def pictures(history, old):
     """How to ask for pictures, with what the last Reels showed left out."""
     import extras
-    guide = {k: v for k, v in board.GUIDE.items() if not (extras.on('reach') and k == 'blank')}  # A row of words is too much text beside the captions.
+    guide = {k: v for k, v in board.GUIDE.items() if not (extras.on('reach') and (k == 'blank' or k in board.OWN_STORY))}  # A row of words is too much text beside the captions.
     recent = [[v for v in p['visuals'] if isinstance(v, str)] for p in history if isinstance(p.get('visuals'), list)]
     resting = {v for reel in recent[-board.REST:] for v in reel if ':' not in v}
     rested = [x for x in old if x not in resting]

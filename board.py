@@ -548,6 +548,8 @@ FEWEST = {'space': 3, 'sort': 4, 'steps': 2, 'versus': 2, 'funnel': 2, 'bars': 3
           'bridge': 2, 'heap': 1, 'gate': 2, 'spotlight': 3}
 # Layouts whose labels mean something of their own, so only a script that wrote them for that layout may use them.
 OWN_LABELS = {'road', 'forecast', 'dial', 'dots', 'depth', 'call', 'screen', 'waves', 'locked', 'sort', 'layers', 'gate', 'blank', 'target', 'hill', 'lens', 'funnel', 'grid', 'heap'}
+# Pictures made for one story each: a script written by hand may use them, the daily writer isn't told of them.
+OWN_STORY = {'dots': {'person'}, 'depth': {'person'}, 'road': {'car', 'bus', 'auto', 'bike'}, 'dial': None}
 MOST_LABEL = 16   # Letters on a label, or a few more where a picture has only one.
 WIDE = {'screen': 18, 'grid': 24, 'funnel': 20, 'gate': 18}
 REST = 14          # Reels an old fixed drawing rests before it may return: a week.
@@ -569,6 +571,7 @@ def clean(spec):
     if not kept or len(kept) < FEWEST.get(show, 1): return None
     labels = [re.sub(r'[^\w\s.,?!+\-\'’%₹]', '', ' '.join(str(x).split()))[:WIDE.get(show, MOST_LABEL)].strip() for x in labels[:6]]
     if show not in OWN_LABELS and len(kept) < len(pairs): labels = [pick(labels, k) for _, k in kept]
+    if OWN_STORY.get(show) and not {x for x, _ in kept} <= OWN_STORY[show]: return None  # No dots on a bird.
     return {'show': show, 'items': [x for x, _ in kept], 'labels': labels}
 
 
