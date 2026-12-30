@@ -925,11 +925,8 @@
         "artist": "Tash"
       },
       "media_id": "17908736871681398"
-    }
-  ],
-  "pending": {
-    "container": "17939050392423983",
-    "record": {
+    },
+    {
       "video_sha256": "1f34407de1b739c4bd499283409910297f8fffc222caea7f2bd5b9ff44c0e6a2",
       "date": "2026-12-30",
       "kind": "lesson",
@@ -952,11 +949,11 @@
         "audio_id": "2243880519448914",
         "title": "Monaco (Instrumental)",
         "artist": "Tony Dark Eyes"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-30-1798637406",
-    "cover_id": "tech-reels/2026-12-30-1798637406-cover"
-  },
+      },
+      "media_id": "18665628820035739"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
