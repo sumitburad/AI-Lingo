@@ -800,6 +800,131 @@
         "artist": "Tony Dark Eyes"
       },
       "media_id": "18175948735471458"
+    },
+    {
+      "video_sha256": "d56c92f551de1a0c09b8fd4cc89cccd5d409bd7604353099cd89b47adea7dd05",
+      "date": "2026-12-29",
+      "kind": "news",
+      "topic": "Audio Intelligence",
+      "term": "Audio Intelligence",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/gadgets/1062901/apple-watch-series-12-crunchyroll-deal-sale",
+          "title": "The Apple Watch Series 12 is back to its best price ahead of the new year",
+          "summary": "The Apple Watch Series 12 is on sale in multiple colors and sizes. | Image: The Verge If you didn’t get the Apple Watch you were hoping for this Christmas, you can still treat yourself to one for considerably less ahead of the new year. Right now, Amazon , Best Buy , and Target are once again selling the 42mm, GPS-enabled Apple Watch Series 12 for $299 ($100 off), which is its best price to date. The 46mm version is also on sale for $349 ($100 off) at Amazon , Best Buy , and Target . Apple Watch Series 12 Where to Buy: $399 $299 at Amazon (42mm, GPS) $399 $299 at Best Buy (42mm, GPS) $399 $299.99 at Target (42mm, GPS) If you’re looking to build healthier habits in 2027, Apple’s latest flagship smartwatch offers a number of ways to do so. Along with tracking a wide variety of workouts and providing daily sleep scores, the Series 12 monitors your heart rate more frequently than its predecessor, giving you a better picture of how it fluctuates throughout the day. Its new Readiness app can also help you figure out whether to increase the intensity of your workouts or give your body more time to recover. The watch can even alert you to potential signs of hypertension and sleep apnea, helping you catch health issues you might otherwise overlook. The Series 12 introduces several improvements that make it more useful to use on a daily basis, too. Notably, it now features the S11 chip, which enables Apple’s new AI-powered Audio Intelligence features. The watch can alert you to sounds you might not otherwise hear, such as a doorbell ringing, while new pinch gestures make it easier to control the wearable. If you miss something someone just said, for instance, Live Rewind can retrieve a transcript of the preceding 15 seconds, while Siri Recap can help you recall what was discussed throughout the day. The latter two features are currently in beta, however, as Apple recently delayed their public release. Read our Apple Watch Series 12 review. Three more ways to save If none of the Apple Watch colors on sale appeal to you or you simply want more variety, Woot is also selling Apple’s Sport Band for $14.99 ($34 off) through January 1st. Depending on the size you choose, the soft, durable band is available in a range of colors, including red, black, purple, white, and blue. The bands are also compatible with a range of older Apple Watch models, as well as the Apple Watch Ultra lineup. Crunchyroll is offering up to 60 percent off its premium subscriptions for four months through January 4th. The Fan tier starts at $3.99 ($6 off) a month while the Mega Fan and Ultimate Fan tiers are down to $5.99 ($8 off)) and $8.99 ($9 off) a month, respectively. All three plans offer ad-free access to Crunchyroll’s massive anime library, offline viewing, and access to new episodes shortly after they air in Japan. The pricier tiers also let you stream on more devices simultaneously and offer access to Crunchyroll’s Game Vault. Anker’s Nano Charger Neo is on sale at Amazon and Anker for $15.99 ($10 off), which is its lowest price to date. The tiny USB-C charger delivers up to 65W of power, making it capable of charging everything from a smartphone to a laptop. It also features a foldable plug that rotates up to 180 degrees, making it easier to use outlets in tight spaces, like behind a couch.",
+          "date": "2026-12-28T17:16:06+00:00",
+          "id": 6
+        }
+      ],
+      "visuals": [
+        "lanes",
+        "spice",
+        "bridge:drop+note",
+        "gate:note+clock",
+        "tree",
+        "lens:speaker"
+      ],
+      "hook": "How does your smartwatch hear a doorbell you miss? The Apple Watch Series 12 introduces the S11 chip, powering",
+      "seconds": null,
+      "music": {
+        "audio_id": "983561466214319",
+        "title": "Bloom Again (Instrumental)",
+        "artist": "Alex G"
+      },
+      "media_id": "18148087522615352"
+    },
+    {
+      "video_sha256": "29d8f64b47770042434134f2283b9535629ea426a1a65d4b045373b164dfd11a",
+      "date": "2026-12-29",
+      "kind": "lesson",
+      "topic": "Token",
+      "term": "Token",
+      "sources": [],
+      "visuals": [
+        "spotlight:paper+scissors+pencil+book",
+        "steps:paper+scissors+pencil",
+        "heap:paper+book",
+        "lens:paper",
+        "gate:book+paper",
+        "versus:banana+dice",
+        "layers:paper+book",
+        "bars:pencil+pencil+ruler"
+      ],
+      "hook": "What is a token, and how does AI cut up a sentence?",
+      "seconds": null,
+      "music": {
+        "audio_id": "1504661446894951",
+        "title": "Secrets (Instrumental)",
+        "artist": "GEEZ"
+      },
+      "media_id": "18053750360684489"
+    },
+    {
+      "video_sha256": "3f885f64eec832bf57a01838e9a98d6b41b8d9cdaabb3883cc7da43820f047fb",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "AI Security Auditing",
+      "term": "Legacy Code",
+      "sources": [
+        {
+          "source": "GitHub Blog",
+          "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/",
+          "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
+          "summary": "In April 2026, Anthropic announced that its Mythos model had found a serious vulnerability in OpenBSD, the security-focused open source operating system. When Niels Provos heard about it, he did what any curious engineer would do: he downloaded the Git repo and started reading through old commit messages. There, from November 1998, was his own commit adding TCP selective and forward acknowledgements. A key vulnerability that they found with this great new Mythos model was something that I was responsible for. That is just crazy. — Niels Provos He hadn’t thought about that code in decades, and it’s easy to assume that old code is safe. The bug sat undiscovered for 27 years, but that didn't make it harmless. “If anybody knows about it, they can bring any of these machines down with just a packet,” he told me. Niels has spent his career in the arms race between the people breaking in and the people defending. He co-created bcrypt, helped build Google Safe Browsing, and later led security at Stripe. He also produces cybersecurity EDM and forges swords. I sat down with Niels in his home to talk about all of it. Watch my full interview with Niels Provos above. 👆 Writing crypto code from across the border Niels didn’t start out in computer science. “I thought physics was cool,” he said. Physics alone seemed a little boring, so he added mathematics, and he ended up volunteering as the sysadmin for the physics network. Computer science won out because of how quickly you could see results. “Very low bar to entry, very, very quick and easy gratification,” he said. He chose the University of Michigan for his PhD for an unusual reason: it was close to Canada. At the time, the United States restricted the export of cryptography software, but code written in Canada could be shared with the whole world. We literally drove over the border. We sneaked into the labs of the University of Windsor, disconnected their lab computers to hook in our laptops, and then ended up coding in Canada to get the crypto stuff done. — Niels Provos Eventually the University of Windsor gave him keys to the labs, and he remains grateful that they supported the work. The password problem that led to bcrypt Even as an undergraduate, Niels was finding cracks in how systems handled passwords. Back then, a system called Yellow Pages let any student log in to any computer on the network. It also meant that anyone could type ypcat passwd and see the entire password database. The passwords were hashed, but with an algorithm that was showing its age. Niels asked friends at universities across Germany to run the command and email him their password databases, to see how many he could crack. It turned out to be a lot. The administrators at those universities were not happy with him. “There was no hacking involved, but these commands readily gave up all the data,” he said. While at Michigan, Niels designed bcrypt with David Mazières. The password hashing algorithm is built around a simple idea: as computers get faster, you should be able to make hashing slower. Every year the passwords that you thought last year were perfectly fine were twice as easy to guess as before. And so, with bcrypt every year you could just tune it. — Niels Provos I asked if he expected it to last almost three decades. “Back then I probably wasn’t thinking more than one or two years,” he said. Today, bcrypt is still in use “almost everywhere.” The original \"hackathon\"? Niels got involved with the OpenBSD project organically, drawn in by the same thing that still keeps him in security: “people trying to break in",
+          "date": "2026-12-29T16:00:00+00:00",
+          "id": 11
+        }
+      ],
+      "visuals": [
+        "search",
+        "line:calendar+calendar+database",
+        "steps:box+key+question",
+        "bars:teacher+database+glasses",
+        "heap:key+database",
+        "gate:database+key",
+        "versus:box+key",
+        "target:database"
+      ],
+      "hook": "Can hidden code flaws hurt you?",
+      "seconds": null,
+      "music": {
+        "audio_id": "263212660001549",
+        "title": "It's All Good (Instrumental)",
+        "artist": "Global Genius"
+      },
+      "media_id": "18366625198216588"
+    },
+    {
+      "video_sha256": "ac5c2572f2885b57b7c91fedf577a07b9cbfe32c2216ec1be412ebe663100a42",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "Coding agents and llms.txt",
+      "term": "llms.txt",
+      "sources": [
+        {
+          "source": "Ars Technica",
+          "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+          "title": "2026 was the year that AI changed security forever",
+          "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
+          "date": "2026-12-28T13:00:38+00:00",
+          "id": 4
+        }
+      ],
+      "visuals": [
+        "screen:box",
+        "bridge:webpage+robot",
+        "steps:paper+robot+box",
+        "line:laptop+chat+clock"
+      ],
+      "hook": "Did your coding agent check that app, or just install it?",
+      "seconds": null,
+      "music": {
+        "audio_id": "111592121784382",
+        "title": "You (Instrumental)",
+        "artist": "Tash"
+      },
+      "media_id": "17908736871681398"
     }
   ],
   "pending": null,
@@ -1241,6 +1366,62 @@
       ],
       "hook": "Why is your payment app suddenly on high alert across Asia? Discover how AI and social engineering are changin",
       "seconds": null
+    },
+    {
+      "video_sha256": "d56c92f551de1a0c09b8fd4cc89cccd5d409bd7604353099cd89b47adea7dd05",
+      "date": "2026-12-29",
+      "kind": "news",
+      "topic": "Audio Intelligence",
+      "term": "Audio Intelligence",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/gadgets/1062901/apple-watch-series-12-crunchyroll-deal-sale",
+          "title": "The Apple Watch Series 12 is back to its best price ahead of the new year",
+          "summary": "The Apple Watch Series 12 is on sale in multiple colors and sizes. | Image: The Verge If you didn’t get the Apple Watch you were hoping for this Christmas, you can still treat yourself to one for considerably less ahead of the new year. Right now, Amazon , Best Buy , and Target are once again selling the 42mm, GPS-enabled Apple Watch Series 12 for $299 ($100 off), which is its best price to date. The 46mm version is also on sale for $349 ($100 off) at Amazon , Best Buy , and Target . Apple Watch Series 12 Where to Buy: $399 $299 at Amazon (42mm, GPS) $399 $299 at Best Buy (42mm, GPS) $399 $299.99 at Target (42mm, GPS) If you’re looking to build healthier habits in 2027, Apple’s latest flagship smartwatch offers a number of ways to do so. Along with tracking a wide variety of workouts and providing daily sleep scores, the Series 12 monitors your heart rate more frequently than its predecessor, giving you a better picture of how it fluctuates throughout the day. Its new Readiness app can also help you figure out whether to increase the intensity of your workouts or give your body more time to recover. The watch can even alert you to potential signs of hypertension and sleep apnea, helping you catch health issues you might otherwise overlook. The Series 12 introduces several improvements that make it more useful to use on a daily basis, too. Notably, it now features the S11 chip, which enables Apple’s new AI-powered Audio Intelligence features. The watch can alert you to sounds you might not otherwise hear, such as a doorbell ringing, while new pinch gestures make it easier to control the wearable. If you miss something someone just said, for instance, Live Rewind can retrieve a transcript of the preceding 15 seconds, while Siri Recap can help you recall what was discussed throughout the day. The latter two features are currently in beta, however, as Apple recently delayed their public release. Read our Apple Watch Series 12 review. Three more ways to save If none of the Apple Watch colors on sale appeal to you or you simply want more variety, Woot is also selling Apple’s Sport Band for $14.99 ($34 off) through January 1st. Depending on the size you choose, the soft, durable band is available in a range of colors, including red, black, purple, white, and blue. The bands are also compatible with a range of older Apple Watch models, as well as the Apple Watch Ultra lineup. Crunchyroll is offering up to 60 percent off its premium subscriptions for four months through January 4th. The Fan tier starts at $3.99 ($6 off) a month while the Mega Fan and Ultimate Fan tiers are down to $5.99 ($8 off)) and $8.99 ($9 off) a month, respectively. All three plans offer ad-free access to Crunchyroll’s massive anime library, offline viewing, and access to new episodes shortly after they air in Japan. The pricier tiers also let you stream on more devices simultaneously and offer access to Crunchyroll’s Game Vault. Anker’s Nano Charger Neo is on sale at Amazon and Anker for $15.99 ($10 off), which is its lowest price to date. The tiny USB-C charger delivers up to 65W of power, making it capable of charging everything from a smartphone to a laptop. It also features a foldable plug that rotates up to 180 degrees, making it easier to use outlets in tight spaces, like behind a couch.",
+          "date": "2026-12-28T17:16:06+00:00",
+          "id": 6
+        }
+      ],
+      "visuals": [
+        "lanes",
+        "spice",
+        "bridge:drop+note",
+        "gate:note+clock",
+        "tree",
+        "lens:speaker"
+      ],
+      "hook": "How does your smartwatch hear a doorbell you miss? The Apple Watch Series 12 introduces the S11 chip, powering",
+      "seconds": null
+    },
+    {
+      "video_sha256": "3f885f64eec832bf57a01838e9a98d6b41b8d9cdaabb3883cc7da43820f047fb",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "AI Security Auditing",
+      "term": "Legacy Code",
+      "sources": [
+        {
+          "source": "GitHub Blog",
+          "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/",
+          "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
+          "summary": "In April 2026, Anthropic announced that its Mythos model had found a serious vulnerability in OpenBSD, the security-focused open source operating system. When Niels Provos heard about it, he did what any curious engineer would do: he downloaded the Git repo and started reading through old commit messages. There, from November 1998, was his own commit adding TCP selective and forward acknowledgements. A key vulnerability that they found with this great new Mythos model was something that I was responsible for. That is just crazy. — Niels Provos He hadn’t thought about that code in decades, and it’s easy to assume that old code is safe. The bug sat undiscovered for 27 years, but that didn't make it harmless. “If anybody knows about it, they can bring any of these machines down with just a packet,” he told me. Niels has spent his career in the arms race between the people breaking in and the people defending. He co-created bcrypt, helped build Google Safe Browsing, and later led security at Stripe. He also produces cybersecurity EDM and forges swords. I sat down with Niels in his home to talk about all of it. Watch my full interview with Niels Provos above. 👆 Writing crypto code from across the border Niels didn’t start out in computer science. “I thought physics was cool,” he said. Physics alone seemed a little boring, so he added mathematics, and he ended up volunteering as the sysadmin for the physics network. Computer science won out because of how quickly you could see results. “Very low bar to entry, very, very quick and easy gratification,” he said. He chose the University of Michigan for his PhD for an unusual reason: it was close to Canada. At the time, the United States restricted the export of cryptography software, but code written in Canada could be shared with the whole world. We literally drove over the border. We sneaked into the labs of the University of Windsor, disconnected their lab computers to hook in our laptops, and then ended up coding in Canada to get the crypto stuff done. — Niels Provos Eventually the University of Windsor gave him keys to the labs, and he remains grateful that they supported the work. The password problem that led to bcrypt Even as an undergraduate, Niels was finding cracks in how systems handled passwords. Back then, a system called Yellow Pages let any student log in to any computer on the network. It also meant that anyone could type ypcat passwd and see the entire password database. The passwords were hashed, but with an algorithm that was showing its age. Niels asked friends at universities across Germany to run the command and email him their password databases, to see how many he could crack. It turned out to be a lot. The administrators at those universities were not happy with him. “There was no hacking involved, but these commands readily gave up all the data,” he said. While at Michigan, Niels designed bcrypt with David Mazières. The password hashing algorithm is built around a simple idea: as computers get faster, you should be able to make hashing slower. Every year the passwords that you thought last year were perfectly fine were twice as easy to guess as before. And so, with bcrypt every year you could just tune it. — Niels Provos I asked if he expected it to last almost three decades. “Back then I probably wasn’t thinking more than one or two years,” he said. Today, bcrypt is still in use “almost everywhere.” The original \"hackathon\"? Niels got involved with the OpenBSD project organically, drawn in by the same thing that still keeps him in security: “people trying to break in",
+          "date": "2026-12-29T16:00:00+00:00",
+          "id": 11
+        }
+      ],
+      "visuals": [
+        "search",
+        "line:calendar+calendar+database",
+        "steps:box+key+question",
+        "bars:teacher+database+glasses",
+        "heap:key+database",
+        "gate:database+key",
+        "versus:box+key",
+        "target:database"
+      ],
+      "hook": "Can hidden code flaws hurt you?",
+      "seconds": null
     }
   ],
   "youtube": [
@@ -1566,6 +1747,77 @@
       "hook": "What is a feature, and how does AI use it to predict rent?",
       "seconds": null,
       "youtube_id": "8r-m-8GV_EM"
+    },
+    {
+      "video_sha256": "d56c92f551de1a0c09b8fd4cc89cccd5d409bd7604353099cd89b47adea7dd05",
+      "date": "2026-12-29",
+      "kind": "news",
+      "topic": "Audio Intelligence",
+      "term": "Audio Intelligence",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/gadgets/1062901/apple-watch-series-12-crunchyroll-deal-sale",
+          "title": "The Apple Watch Series 12 is back to its best price ahead of the new year",
+          "summary": "The Apple Watch Series 12 is on sale in multiple colors and sizes. | Image: The Verge If you didn’t get the Apple Watch you were hoping for this Christmas, you can still treat yourself to one for considerably less ahead of the new year. Right now, Amazon , Best Buy , and Target are once again selling the 42mm, GPS-enabled Apple Watch Series 12 for $299 ($100 off), which is its best price to date. The 46mm version is also on sale for $349 ($100 off) at Amazon , Best Buy , and Target . Apple Watch Series 12 Where to Buy: $399 $299 at Amazon (42mm, GPS) $399 $299 at Best Buy (42mm, GPS) $399 $299.99 at Target (42mm, GPS) If you’re looking to build healthier habits in 2027, Apple’s latest flagship smartwatch offers a number of ways to do so. Along with tracking a wide variety of workouts and providing daily sleep scores, the Series 12 monitors your heart rate more frequently than its predecessor, giving you a better picture of how it fluctuates throughout the day. Its new Readiness app can also help you figure out whether to increase the intensity of your workouts or give your body more time to recover. The watch can even alert you to potential signs of hypertension and sleep apnea, helping you catch health issues you might otherwise overlook. The Series 12 introduces several improvements that make it more useful to use on a daily basis, too. Notably, it now features the S11 chip, which enables Apple’s new AI-powered Audio Intelligence features. The watch can alert you to sounds you might not otherwise hear, such as a doorbell ringing, while new pinch gestures make it easier to control the wearable. If you miss something someone just said, for instance, Live Rewind can retrieve a transcript of the preceding 15 seconds, while Siri Recap can help you recall what was discussed throughout the day. The latter two features are currently in beta, however, as Apple recently delayed their public release. Read our Apple Watch Series 12 review. Three more ways to save If none of the Apple Watch colors on sale appeal to you or you simply want more variety, Woot is also selling Apple’s Sport Band for $14.99 ($34 off) through January 1st. Depending on the size you choose, the soft, durable band is available in a range of colors, including red, black, purple, white, and blue. The bands are also compatible with a range of older Apple Watch models, as well as the Apple Watch Ultra lineup. Crunchyroll is offering up to 60 percent off its premium subscriptions for four months through January 4th. The Fan tier starts at $3.99 ($6 off) a month while the Mega Fan and Ultimate Fan tiers are down to $5.99 ($8 off)) and $8.99 ($9 off) a month, respectively. All three plans offer ad-free access to Crunchyroll’s massive anime library, offline viewing, and access to new episodes shortly after they air in Japan. The pricier tiers also let you stream on more devices simultaneously and offer access to Crunchyroll’s Game Vault. Anker’s Nano Charger Neo is on sale at Amazon and Anker for $15.99 ($10 off), which is its lowest price to date. The tiny USB-C charger delivers up to 65W of power, making it capable of charging everything from a smartphone to a laptop. It also features a foldable plug that rotates up to 180 degrees, making it easier to use outlets in tight spaces, like behind a couch.",
+          "date": "2026-12-28T17:16:06+00:00",
+          "id": 6
+        }
+      ],
+      "hook": "How does your smartwatch hear a doorbell you miss? The Apple Watch Series 12 introduces the S11 chip, powering",
+      "seconds": null,
+      "youtube_id": "Y_Pe3UYX5Hk"
+    },
+    {
+      "video_sha256": "29d8f64b47770042434134f2283b9535629ea426a1a65d4b045373b164dfd11a",
+      "date": "2026-12-29",
+      "kind": "lesson",
+      "topic": "Token",
+      "term": "Token",
+      "sources": [],
+      "hook": "What is a token, and how does AI cut up a sentence?",
+      "seconds": null,
+      "youtube_id": "XHLUiKJM7c4"
+    },
+    {
+      "video_sha256": "3f885f64eec832bf57a01838e9a98d6b41b8d9cdaabb3883cc7da43820f047fb",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "AI Security Auditing",
+      "term": "Legacy Code",
+      "sources": [
+        {
+          "source": "GitHub Blog",
+          "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/",
+          "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
+          "summary": "In April 2026, Anthropic announced that its Mythos model had found a serious vulnerability in OpenBSD, the security-focused open source operating system. When Niels Provos heard about it, he did what any curious engineer would do: he downloaded the Git repo and started reading through old commit messages. There, from November 1998, was his own commit adding TCP selective and forward acknowledgements. A key vulnerability that they found with this great new Mythos model was something that I was responsible for. That is just crazy. — Niels Provos He hadn’t thought about that code in decades, and it’s easy to assume that old code is safe. The bug sat undiscovered for 27 years, but that didn't make it harmless. “If anybody knows about it, they can bring any of these machines down with just a packet,” he told me. Niels has spent his career in the arms race between the people breaking in and the people defending. He co-created bcrypt, helped build Google Safe Browsing, and later led security at Stripe. He also produces cybersecurity EDM and forges swords. I sat down with Niels in his home to talk about all of it. Watch my full interview with Niels Provos above. 👆 Writing crypto code from across the border Niels didn’t start out in computer science. “I thought physics was cool,” he said. Physics alone seemed a little boring, so he added mathematics, and he ended up volunteering as the sysadmin for the physics network. Computer science won out because of how quickly you could see results. “Very low bar to entry, very, very quick and easy gratification,” he said. He chose the University of Michigan for his PhD for an unusual reason: it was close to Canada. At the time, the United States restricted the export of cryptography software, but code written in Canada could be shared with the whole world. We literally drove over the border. We sneaked into the labs of the University of Windsor, disconnected their lab computers to hook in our laptops, and then ended up coding in Canada to get the crypto stuff done. — Niels Provos Eventually the University of Windsor gave him keys to the labs, and he remains grateful that they supported the work. The password problem that led to bcrypt Even as an undergraduate, Niels was finding cracks in how systems handled passwords. Back then, a system called Yellow Pages let any student log in to any computer on the network. It also meant that anyone could type ypcat passwd and see the entire password database. The passwords were hashed, but with an algorithm that was showing its age. Niels asked friends at universities across Germany to run the command and email him their password databases, to see how many he could crack. It turned out to be a lot. The administrators at those universities were not happy with him. “There was no hacking involved, but these commands readily gave up all the data,” he said. While at Michigan, Niels designed bcrypt with David Mazières. The password hashing algorithm is built around a simple idea: as computers get faster, you should be able to make hashing slower. Every year the passwords that you thought last year were perfectly fine were twice as easy to guess as before. And so, with bcrypt every year you could just tune it. — Niels Provos I asked if he expected it to last almost three decades. “Back then I probably wasn’t thinking more than one or two years,” he said. Today, bcrypt is still in use “almost everywhere.” The original \"hackathon\"? Niels got involved with the OpenBSD project organically, drawn in by the same thing that still keeps him in security: “people trying to break in",
+          "date": "2026-12-29T16:00:00+00:00",
+          "id": 11
+        }
+      ],
+      "hook": "Can hidden code flaws hurt you?",
+      "seconds": null,
+      "youtube_id": "N35t1c3z9H0"
+    },
+    {
+      "video_sha256": "ac5c2572f2885b57b7c91fedf577a07b9cbfe32c2216ec1be412ebe663100a42",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "Coding agents and llms.txt",
+      "term": "llms.txt",
+      "sources": [
+        {
+          "source": "Ars Technica",
+          "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+          "title": "2026 was the year that AI changed security forever",
+          "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
+          "date": "2026-12-28T13:00:38+00:00",
+          "id": 4
+        }
+      ],
+      "hook": "Did your coding agent check that app, or just install it?",
+      "seconds": null,
+      "youtube_id": "1Bzf5yUvuGU"
     }
   ],
   "youtube_pending": null,

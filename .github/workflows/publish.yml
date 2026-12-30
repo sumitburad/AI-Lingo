@@ -44,6 +44,11 @@ jobs:
           run_id=$(jq -er '.workflow_run.id' <<<"$metadata")
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
           jq -e --arg prefix "reel-preview-$run_id-" '.expired == false and (.name | startswith($prefix))' <<<"$metadata"
+          # A preview drawn on a test branch is refused, unless the owner approved that exact video: approved-previews.json
+          # then names its artifact, and the next step compares the video's fingerprint.
+          tested=$(jq -r --arg id "$ARTIFACT" '.[] | select((.artifact_id | tostring) == $id) | .branch' approved-previews.json)
+          echo "sha256=$(jq -r --arg id "$ARTIFACT" '.[] | select((.artifact_id | tostring) == $id) | .video_sha256' approved-previews.json)" >> "$GITHUB_OUTPUT"
+          BRANCH="${tested:-$BRANCH}"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" |
             jq -e --arg branch "$BRANCH" --arg repo "$GITHUB_REPOSITORY" '.path == ".github/workflows/reels.yml" and .head_branch == $branch and .head_repository.full_name == $repo and (.event == "workflow_dispatch" or .event == "schedule") and .conclusion == "success"'
       - uses: actions/download-artifact@v4
@@ -53,6 +58,11 @@ jobs:
           path: output
           merge-multiple: true
           run-id: ${{ steps.origin.outputs.run_id }}
+      - name: Compare an approved test preview with its fingerprint
+        if: steps.origin.outputs.sha256 != ''
+        env:
+          WANTED: ${{ steps.origin.outputs.sha256 }}
+        run: echo "$WANTED  output/reel.mp4" | sha256sum --check --strict -
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
