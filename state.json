@@ -1844,18 +1844,20 @@
       "hook": "Did your coding agent check that app, or just install it?",
       "seconds": null,
       "youtube_id": "1Bzf5yUvuGU"
+    },
+    {
+      "video_sha256": "1f34407de1b739c4bd499283409910297f8fffc222caea7f2bd5b9ff44c0e6a2",
+      "date": "2026-12-30",
+      "kind": "lesson",
+      "topic": "Supervised Learning",
+      "term": "Supervised Learning",
+      "sources": [],
+      "hook": "What is Supervised Learning, and how does the instructor guide the model?",
+      "seconds": null,
+      "youtube_id": "7NS16JFuKcg"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "1f34407de1b739c4bd499283409910297f8fffc222caea7f2bd5b9ff44c0e6a2",
-    "date": "2026-12-30",
-    "kind": "lesson",
-    "topic": "Supervised Learning",
-    "term": "Supervised Learning",
-    "sources": [],
-    "hook": "What is Supervised Learning, and how does the instructor guide the model?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
