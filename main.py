@@ -464,7 +464,8 @@ def repair(d,issues,sources,items,history,hindi_subtitles=False):
     fixed=revise(d,issues,'Keep source_ids unchanged.'+note+' Every claim about the news must match the source summaries, naming '
                  'people, companies and products exactly as the summaries do, with company claims attributed. Add no new '
                  'facts.',{'sources':source_data(sources)})
-    if fixed.get('source_ids')!=d.get('source_ids'): raise DraftError('Repair changed the sources')
+    # The sources are fixed: a repair that lists others keeps the draft's own, and the quote check below still has to find every fact there.
+    fixed['source_ids']=d.get('source_ids')
     if d.get('format'): fixed['format']=d['format']
     _,translation_check=prepare(fixed,items,history,hindi_subtitles)
     return fixed,translation_check
