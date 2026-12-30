@@ -859,11 +859,8 @@
         "artist": "GEEZ"
       },
       "media_id": "18053750360684489"
-    }
-  ],
-  "pending": {
-    "container": "17938996620423983",
-    "record": {
+    },
+    {
       "video_sha256": "3f885f64eec832bf57a01838e9a98d6b41b8d9cdaabb3883cc7da43820f047fb",
       "date": "2026-12-30",
       "kind": "news",
@@ -895,11 +892,11 @@
         "audio_id": "263212660001549",
         "title": "It's All Good (Instrumental)",
         "artist": "Global Genius"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-30-1798601410",
-    "cover_id": "tech-reels/2026-12-30-1798601410-cover"
-  },
+      },
+      "media_id": "18366625198216588"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
