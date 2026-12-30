@@ -211,10 +211,25 @@ def gemini(model, body, waits=(15, 45, 120)):
     if not c or c[0].get('finishReason') not in ('STOP',None): raise RuntimeError('Model did not complete normally')
     return c[0]['content']['parts']
 
+# Text models that ran out or stayed busy in this run.
+USED_UP=set()
+
 def ask_json(prompt):
     body={'contents':[{'parts':[{'text':prompt}]}], 'generationConfig':{'responseMimeType':'application/json'}}
-    parts=with_backup('text',os.getenv('GEMINI_MODEL','gemini-3.1-flash-lite'),os.getenv('GEMINI_BACKUP_MODEL','gemini-3.5-flash-lite'),
-                      lambda model,waits: gemini(model,body,waits))
+    models=[os.getenv('GEMINI_MODEL','gemini-3.1-flash-lite'),*[m.strip() for m in os.getenv('GEMINI_BACKUP_MODEL','gemini-3.5-flash-lite').split(',') if m.strip()]]
+    # Each model has its own free daily limit, so the next one takes over when one is used up or stays busy. The last one is never given up.
+    parts=busy=None
+    for n,model in enumerate(models):
+        last=n==len(models)-1
+        if model in USED_UP and not last: continue
+        try:
+            parts=gemini(model,body,(15,45,120) if last else (15,45) if n==0 else (15,)); break
+        except RuntimeError as e:
+            # An unknown or refused backup model is skipped too; any other error stops as before.
+            if not re.match(BUSY,str(e)) and not (n and re.match('HTTP 40[034] ',str(e))): raise
+            busy=busy or e; USED_UP.add(model)
+            if not last: print(f'{model} is not answering; trying {models[n+1]}.')
+    if parts is None: raise busy
     reply=json.loads(''.join(p['text'] for p in parts if 'text' in p and not p.get('thought')))
     # Some replies wrap the one object in a list.
     return reply[0] if isinstance(reply,list) and len(reply)==1 else reply
