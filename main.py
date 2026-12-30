@@ -522,6 +522,12 @@ def lint(d,last_look=False):
     if not must+should: print('  Pre-check passed.')
     return must if last_look else (must+should)[:9]
 
+def reach_labels(d,issues):
+    import extras
+    if not extras.on('reach') or not issues: return False
+    import reach
+    return reach.drop_labels(d,issues)
+
 def advice():
     import extras
     return ('Plain, widely accepted advice on what a viewer can do, in the last two scenes, need not be in the sources, as long as it is not presented as theirs. '
@@ -539,7 +545,8 @@ def editorial_check(d,sources,translation_check=''):
     prompt+=advice()
     if extras.on('reach'): prompt+=('Reject a line that is not correct, natural English or leaves its thought unfinished, such as a verb without the object it needs; quote that line. Reject an explanation that would not let a beginner say afterwards, in their own words, what the term means and how it works; say what is missing. A short, plain explanation is enough: do not ask for a longer or more technical one. '
         'Never reject for these: the closing checklist, whose rows are advice; a label or the red "failure" plate that sums up in one or two words what the source reports; a shortened product name; or a matter of taste. '
-        'Reject a label under a picture of a different object, such as "egg" under a phone, and a caption that asks or claims something the narration does not say. ')
+        'Reject a caption that states something as fact which neither the narration nor the sources say; its closing question to the viewer is always fine. '
+        'If a label names one everyday object while its picture shows a clearly different one, such as "egg" under a phone, say so in an issue that begins with "Label:" and quotes the label; a label for the picture\'s role, such as "server" under a computer, is fine. ')
     if extras.on('articles'):
         # Quotes and numbers are looked up in the article by code first: a draft without proven facts goes back unread.
         import articles
@@ -602,6 +609,9 @@ def script(items,history,hindi_subtitles=False):
                         passed,issues=editorial_check(d,sources,translation_check)
                         passed,issues=passed and not stops,issues+stops
                         if not passed: log_rejection(f'draft {attempt} after a second repair',d,sources,issues)
+                    if not passed and reach_labels(d,issues):
+                        # Only words under a picture were wrong: they come off the screen, and nothing else in the Reel changes.
+                        print('Only labels were wrong, so they are taken off the screen.'); passed=True
                 except DraftError as e:
                     print(f'Repair of draft {attempt} could not be used: {one_line(e,120)}')
         if passed:
@@ -962,9 +972,11 @@ def validate(d,items,history):
     # (words in a scene, words in all): what a deep lesson, a deep news Reel, a teach lesson and the others allow.
     most,(least,total_most)=((36,(100,150)) if d.get('kind')=='lesson' else (32,(60,100) if extras.on('reach') else (70,115))) if deep else (28,(60,112)) if teach else (24,(45,85))
     total=0
+    if extras.on('reach') and d.get('kind')!='lesson':
+        import reach; reach.trim(scenes)
     for s in scenes:
         for key,limit in [('heading',42),('body',100),('narration',260)]:
-            if not isinstance(s.get(key),str) or not s[key].strip() or len(s[key])>limit: raise DraftError('Invalid scene text')
+            if not isinstance(s.get(key),str) or not s[key].strip() or len(s[key])>limit: raise DraftError(f'Invalid scene text ({key} too long or missing)')
         # The key word flashed on screen must be said in the scene; otherwise the renderer picks the term.
         punch=s.get('punch')
         if punch is not None and not (isinstance(punch,str) and 0<len(punch)<=30 and norm(punch) and norm(punch) in norm(s['narration'])):

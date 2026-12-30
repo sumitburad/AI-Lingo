@@ -277,6 +277,30 @@ def fix(script, last_look=False):
     return script
 
 
+def trim(scenes):
+    """Small text that is only too long is shortened, so a good story isn't thrown away for it."""
+    for i, s in enumerate(scenes):
+        if i and isinstance(s.get('heading'), str) and len(s['heading']) > 42: s['heading'] = PLAIN_HEADERS[min(i, 4)]
+        body = s.get('body')
+        if not isinstance(body, str) or not body.strip(): body = s.get('heading') if isinstance(s.get('heading'), str) else ''
+        if len(body) > 100: body = next((x for x in sentences(body) if len(x) <= 100), str(s.get('heading') or '')[:100])  # Whole sentences only: this may be shown.
+        s['body'] = body
+
+
+def drop_labels(script, issues):
+    """True if every issue is about a label it quotes. Those labels are blanked."""
+    found = []
+    for issue in issues:
+        if not str(issue).startswith('Label:'): return False
+        quoted = {plain(x) for x in re.findall(r'["“‘\']([^"”’\']{1,40})["”’\']', str(issue))}
+        hits = [(v, k) for s in script['scenes'] for v in (s.get('visual'), s.get('visual2')) if isinstance(v, dict)
+                for k, x in enumerate(v.get('labels') or []) if x and plain(x) in quoted]
+        if not hits: return False
+        found += hits
+    for v, k in found: v['labels'][k] = ''
+    return bool(found)
+
+
 def same_question(script):
     """The caption opens on the question the voice asks. One left over from an earlier draft is replaced."""
     hook, caption = script['scenes'][0]['narration'].strip(), str(script.get('caption') or '')
