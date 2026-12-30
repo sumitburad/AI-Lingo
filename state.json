@@ -896,7 +896,41 @@
       "media_id": "18366625198216588"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17939002536423983",
+    "record": {
+      "video_sha256": "ac5c2572f2885b57b7c91fedf577a07b9cbfe32c2216ec1be412ebe663100a42",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "Coding agents and llms.txt",
+      "term": "llms.txt",
+      "sources": [
+        {
+          "source": "Ars Technica",
+          "url": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+          "title": "2026 was the year that AI changed security forever",
+          "summary": "The biggest security stories of 2026 were dominated by AI. In some cases, the AI was being hacked. In others, AI systems assisted in vulnerability discoveries that wouldn’t have been possible otherwise. Elsewhere, it helped unleash attacks with unprecedented speed. And of course, the role of AI in security was hyped to shameful, never-before-seen levels. Let’s unpack. Muse: The poster child for AI insecurity Muse, Meta’s extraordinarily privileged agentic assistant, was the poster child for AI security failures so severe that they pose a clear and present danger not only to users but potential",
+          "date": "2026-12-28T13:00:38+00:00",
+          "id": 4
+        }
+      ],
+      "visuals": [
+        "screen:box",
+        "bridge:webpage+robot",
+        "steps:paper+robot+box",
+        "line:laptop+chat+clock"
+      ],
+      "hook": "Did your coding agent check that app, or just install it?",
+      "seconds": null,
+      "music": {
+        "audio_id": "111592121784382",
+        "title": "You (Instrumental)",
+        "artist": "Tash"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-30-1798604620",
+    "cover_id": "tech-reels/2026-12-30-1798604620-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
