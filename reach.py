@@ -272,8 +272,18 @@ def fix(script, last_look=False):
                 v = scene.get(key)
                 if isinstance(v, dict) and v.get('labels'):
                     v['labels'] = [x if len(str(x).split()) <= 3 and (i == 0 or said_in(x, part) is not None) else '' for x in v['labels']]
-    if last_look and script.get('kind') != 'lesson': match(script)
+    if last_look and script.get('kind') != 'lesson':
+        match(script); same_question(script)
     return script
+
+
+def same_question(script):
+    """The caption opens on the question the voice asks. One left over from an earlier draft is replaced."""
+    hook, caption = script['scenes'][0]['narration'].strip(), str(script.get('caption') or '')
+    first = re.match(r'\s*[^\n?.!]*\?', caption)
+    if not first or not hook.endswith('?'): return
+    asked, words = set(content(hook)), set(content(first[0]))
+    if asked and len(asked & words) * 2 < len(asked): script['caption'] = hook + caption[first.end():]
 
 
 # ---------- Before the voice: the check ----------

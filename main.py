@@ -264,6 +264,10 @@ def ask_json(prompt,checking=False):
             if DAILY not in str(e) and re.match(BUSY,str(e)): BUSY_NOW.add(model)
             print(f'{model} is '+('out of free requests for today' if DAILY in str(e) else f'not answering ({e})')+'; trying the next one.')
     if parts is None:
+        # An approved spare Reel beats a script by the second AI alone, so while one is ready the run stops here and the spare job takes over.
+        if not checking and os.getenv('SPARES_READY'):
+            print('Google is full and a spare Reel is ready, so the second AI does not write today.')
+            raise first or RuntimeError('No writer model is available')
         # The second AI, only where its key is set.
         reply=second_ai(prompt,checking) if os.getenv('OPENROUTER_API_KEY') else None
         if reply is not None: return reply
@@ -534,7 +538,8 @@ def editorial_check(d,sources,translation_check=''):
         prompt+=formats.rules(d)
     prompt+=advice()
     if extras.on('reach'): prompt+=('Reject a line that is not correct, natural English or leaves its thought unfinished, such as a verb without the object it needs; quote that line. Reject an explanation that would not let a beginner say afterwards, in their own words, what the term means and how it works; say what is missing. A short, plain explanation is enough: do not ask for a longer or more technical one. '
-        'Never reject for these: the closing checklist, whose rows are advice; a label or the red "failure" plate that sums up in one or two words what the source reports; a shortened product name; or a matter of taste. ')
+        'Never reject for these: the closing checklist, whose rows are advice; a label or the red "failure" plate that sums up in one or two words what the source reports; a shortened product name; or a matter of taste. '
+        'Reject a label under a picture of a different object, such as "egg" under a phone, and a caption that asks or claims something the narration does not say. ')
     if extras.on('articles'):
         # Quotes and numbers are looked up in the article by code first: a draft without proven facts goes back unread.
         import articles

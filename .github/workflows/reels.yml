@@ -242,9 +242,16 @@ jobs:
       - name: Write, voice and draw the Reel
         # A run that hangs fails here, in time for a spare Reel to take the slot.
         timeout-minutes: 42
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPARE_FIRST: ${{ inputs.auto_publish == true && inputs.voice_demo != true && github.ref_name == github.event.repository.default_branch }}
         run: |
           # A test from another branch may name other models, so the daily Reels keep their own free limits.
           if [ -n "$TEST_MODELS" ]; then export GEMINI_MODEL="${TEST_MODELS%%,*}" GEMINI_BACKUP_MODEL=gemini-3.8-flash,gemini-3.7-flash,gemini-3.5-flash,gemini-3.1-flash-lite; [[ "$TEST_MODELS" != *,* ]] || export TTS_MODEL="${TEST_MODELS##*,}"; fi
+          # On a full day at Google an approved spare goes first, so note whether one is ready (automatic posts only).
+          if [ "$SPARE_FIRST" = "true" ]; then
+            for id in $(python spares.py); do if gh release view "spare-$id" >/dev/null 2>&1; then export SPARES_READY="$id"; break; fi; done
+          fi
           if [ "$VOICE_DEMO" = "true" ]; then
             python main.py --demo
           elif [ "$REEL_TYPE" = "lesson" ]; then
