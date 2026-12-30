@@ -1327,6 +1327,35 @@
       ],
       "hook": "How does your smartwatch hear a doorbell you miss? The Apple Watch Series 12 introduces the S11 chip, powering",
       "seconds": null
+    },
+    {
+      "video_sha256": "3f885f64eec832bf57a01838e9a98d6b41b8d9cdaabb3883cc7da43820f047fb",
+      "date": "2026-12-30",
+      "kind": "news",
+      "topic": "AI Security Auditing",
+      "term": "Legacy Code",
+      "sources": [
+        {
+          "source": "GitHub Blog",
+          "url": "https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/",
+          "title": "Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong",
+          "summary": "In April 2026, Anthropic announced that its Mythos model had found a serious vulnerability in OpenBSD, the security-focused open source operating system. When Niels Provos heard about it, he did what any curious engineer would do: he downloaded the Git repo and started reading through old commit messages. There, from November 1998, was his own commit adding TCP selective and forward acknowledgements. A key vulnerability that they found with this great new Mythos model was something that I was responsible for. That is just crazy. — Niels Provos He hadn’t thought about that code in decades, and it’s easy to assume that old code is safe. The bug sat undiscovered for 27 years, but that didn't make it harmless. “If anybody knows about it, they can bring any of these machines down with just a packet,” he told me. Niels has spent his career in the arms race between the people breaking in and the people defending. He co-created bcrypt, helped build Google Safe Browsing, and later led security at Stripe. He also produces cybersecurity EDM and forges swords. I sat down with Niels in his home to talk about all of it. Watch my full interview with Niels Provos above. 👆 Writing crypto code from across the border Niels didn’t start out in computer science. “I thought physics was cool,” he said. Physics alone seemed a little boring, so he added mathematics, and he ended up volunteering as the sysadmin for the physics network. Computer science won out because of how quickly you could see results. “Very low bar to entry, very, very quick and easy gratification,” he said. He chose the University of Michigan for his PhD for an unusual reason: it was close to Canada. At the time, the United States restricted the export of cryptography software, but code written in Canada could be shared with the whole world. We literally drove over the border. We sneaked into the labs of the University of Windsor, disconnected their lab computers to hook in our laptops, and then ended up coding in Canada to get the crypto stuff done. — Niels Provos Eventually the University of Windsor gave him keys to the labs, and he remains grateful that they supported the work. The password problem that led to bcrypt Even as an undergraduate, Niels was finding cracks in how systems handled passwords. Back then, a system called Yellow Pages let any student log in to any computer on the network. It also meant that anyone could type ypcat passwd and see the entire password database. The passwords were hashed, but with an algorithm that was showing its age. Niels asked friends at universities across Germany to run the command and email him their password databases, to see how many he could crack. It turned out to be a lot. The administrators at those universities were not happy with him. “There was no hacking involved, but these commands readily gave up all the data,” he said. While at Michigan, Niels designed bcrypt with David Mazières. The password hashing algorithm is built around a simple idea: as computers get faster, you should be able to make hashing slower. Every year the passwords that you thought last year were perfectly fine were twice as easy to guess as before. And so, with bcrypt every year you could just tune it. — Niels Provos I asked if he expected it to last almost three decades. “Back then I probably wasn’t thinking more than one or two years,” he said. Today, bcrypt is still in use “almost everywhere.” The original \"hackathon\"? Niels got involved with the OpenBSD project organically, drawn in by the same thing that still keeps him in security: “people trying to break in",
+          "date": "2026-12-29T16:00:00+00:00",
+          "id": 11
+        }
+      ],
+      "visuals": [
+        "search",
+        "line:calendar+calendar+database",
+        "steps:box+key+question",
+        "bars:teacher+database+glasses",
+        "heap:key+database",
+        "gate:database+key",
+        "versus:box+key",
+        "target:database"
+      ],
+      "hook": "Can hidden code flaws hurt you?",
+      "seconds": null
     }
   ],
   "youtube": [
