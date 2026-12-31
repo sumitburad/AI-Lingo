@@ -1921,7 +1921,25 @@
       "youtube_id": "7NS16JFuKcg"
     }
   ],
-  "youtube_pending": null,
+  "youtube_pending": {
+    "video_sha256": "b625e51ba552a8aaa00a78fe8e4b4a0c6532d98e01bfcf9377169169da64a4c6",
+    "date": "2026-12-31",
+    "kind": "news",
+    "topic": "AI Model Weights Breach",
+    "term": "Model Weights",
+    "sources": [
+      {
+        "source": "The Verge",
+        "url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+        "title": "Google’s Gemini AI code breach is being investigated by the FBI",
+        "summary": "The FBI is reportedly investigating the cyberattack against Google that enabled hackers to steal code from two recently released Gemini AI models. Citing \"a person familiar with the matter,\" the Financial Times reports that Google is working with the agency to resolve the incident, though the extent of what was stolen from the Gemini 4 Hydrogen and Carbon models remains unconfirmed. In the absence of detailed information on what was stolen, speculation has spread on X and Reddit that the hack could be as serious as the theft of Gemini model weights. Weights, the numerical parameters that determine how AI models achieve their outputs, would … Read the full story at The Verge.",
+        "date": "2026-12-30T14:28:47+00:00",
+        "id": 8
+      }
+    ],
+    "hook": "How does your phone run AI without lagging? Look closer at the math inside the chips. Google is working with t",
+    "seconds": null
+  },
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
