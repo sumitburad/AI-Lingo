@@ -988,7 +988,37 @@
       "media_id": "18124667585021100"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17939175822423983",
+    "record": {
+      "video_sha256": "78a06fd8c64a16650cd1fabf0bed56f1af626c906ad9d6b52dd031b84a9f71af",
+      "date": "2026-12-31",
+      "kind": "lesson",
+      "topic": "Unsupervised Learning",
+      "term": "Unsupervised Learning",
+      "sources": [],
+      "visuals": [
+        "space:coin+note+dice",
+        "bridge:house+pin",
+        "sort:chilli+salt+bread+honey",
+        "layers:chilli+honey",
+        "grid:chilli+question",
+        "heap:coin+cloud",
+        "target:chilli",
+        "spotlight:chilli+salt+bread+honey",
+        "scale:dice+person"
+      ],
+      "hook": "What is Unsupervised Learning, and how does it sort a mess?",
+      "seconds": null,
+      "music": {
+        "audio_id": "523966117385305",
+        "title": "Big Leagues (Instrumental)",
+        "artist": "Mike Floss"
+      }
+    },
+    "cloud_id": "tech-reels/2026-12-31-1798723805",
+    "cover_id": "tech-reels/2026-12-31-1798723805-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
