@@ -951,11 +951,8 @@
         "artist": "Tony Dark Eyes"
       },
       "media_id": "18665628820035739"
-    }
-  ],
-  "pending": {
-    "container": "17939126121423983",
-    "record": {
+    },
+    {
       "video_sha256": "b625e51ba552a8aaa00a78fe8e4b4a0c6532d98e01bfcf9377169169da64a4c6",
       "date": "2026-12-31",
       "kind": "news",
@@ -987,11 +984,11 @@
         "audio_id": "4319336215018695",
         "title": "This What We Doin (Instrumental)",
         "artist": "Sbvce"
-      }
-    },
-    "cloud_id": "tech-reels/2026-12-31-1798687812",
-    "cover_id": "tech-reels/2026-12-31-1798687812-cover"
-  },
+      },
+      "media_id": "18124667585021100"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
