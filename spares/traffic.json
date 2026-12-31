@@ -9,7 +9,7 @@
     1,
     2
   ],
-  "caption": "How does your map predict a jam, and when does it guess wrong?\n\nIt compares how fast phones are moving on a road now with how that road usually behaves, and machine learning predicts the next half hour. Google says old patterns stopped fitting in early 2020, so its models began to favour recent weeks.\n\nWhen did your map last get it wrong?\n\n#AI #GoogleMaps #TrafficPrediction #MachineLearning #AILingo\n\nSources (AI-assisted explainer):\nGoogle | 2020-09-03 | https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/\nGoogle DeepMind | 2020-09-03 | https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
+  "caption": "How does your map predict a jam, and when does it guess wrong?\n\nIt compares how fast phones are moving on a road now with how that road usually behaves, and machine learning predicts what comes next. Google says old patterns stopped fitting in early 2020, so its models began to favour recent weeks.\n\nWhen did your map last get it wrong?\n\n#AI #GoogleMaps #TrafficPrediction #MachineLearning #AILingo\n\nSources (AI-assisted explainer):\nGoogle | 2020-09-03 | https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/\nGoogle DeepMind | 2020-09-03 | https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/",
   "sources": [
     {
       "source": "Google",

@@ -1491,6 +1491,8 @@ def main():
         import spares
         d=json.loads((OUT/'script.json').read_text())
         if d.get('spare') not in spares.left(state) or d['caption']!=(OUT/'caption.txt').read_text(): raise RuntimeError('Expected a spare Reel that has not been shown')
+        # The caption comes from spares/, so its wording can be corrected without voicing the Reel again.
+        d['caption']=spares.scripts()[d['spare']]['caption']; (OUT/'caption.txt').write_text(d['caption'])
         (OUT/'script.json').write_text(json.dumps(spares.place(d,os.getenv('REEL_TYPE','news')),indent=2,ensure_ascii=False))
         print('Spare Reel for this slot:',one_line(d['topic'],80))
         return
