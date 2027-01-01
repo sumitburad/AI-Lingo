@@ -1050,7 +1050,37 @@
       "media_id": "17913872436334469"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17939381517423983",
+    "record": {
+      "video_sha256": "2f25042d1a399e37e4afa55973c19d353b520e1e752475bde84092d4fb356f38",
+      "date": "2027-01-01",
+      "kind": "lesson",
+      "topic": "Semi-Supervised Learning",
+      "term": "Semi-Supervised Learning",
+      "sources": [],
+      "visuals": [
+        "heap:bag+bag",
+        "spotlight:ruler+chai+coffee",
+        "line:clock+wallet+bag",
+        "target:ball",
+        "gate:samosa+lemon",
+        "grid:chai+samosa",
+        "funnel:bag+bag+auto",
+        "bridge:ball+samosa",
+        "versus:samosa+lemon"
+      ],
+      "hook": "What is semi-supervised learning, and why does AI only label a few examples?",
+      "seconds": null,
+      "music": {
+        "audio_id": "1323883291847383",
+        "title": "Gunaah (Instrumental)",
+        "artist": "Derawat"
+      }
+    },
+    "cloud_id": "tech-reels/2027-01-01-1798810207",
+    "cover_id": "tech-reels/2027-01-01-1798810207-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
