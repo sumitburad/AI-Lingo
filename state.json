@@ -1013,11 +1013,8 @@
         "artist": "Mike Floss"
       },
       "media_id": "18448630339198215"
-    }
-  ],
-  "pending": {
-    "container": "17939305182423983",
-    "record": {
+    },
+    {
       "video_sha256": "3f65962657858c6ac3cb3dd696b6f501d1ab1b0aaca9bbdb4630f6e00cbd4231",
       "date": "2027-01-01",
       "kind": "news",
@@ -1049,11 +1046,11 @@
         "audio_id": "5996085227156818",
         "title": "In A Pickle (Instrumental)",
         "artist": "Neko Fuzz"
-      }
-    },
-    "cloud_id": "tech-reels/2027-01-01-1798774206",
-    "cover_id": "tech-reels/2027-01-01-1798774206-cover"
-  },
+      },
+      "media_id": "17913872436334469"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
