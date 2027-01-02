@@ -1077,7 +1077,45 @@
       "media_id": "17918436702578560"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "17939459736423983",
+    "record": {
+      "video_sha256": "fa2dfcb8e58d9ac5ea117d8492e8f2dc21fa0db23e96dd1826a1a90c108d6fa9",
+      "date": "2027-01-02",
+      "kind": "news",
+      "topic": "AI Telemetry Leak",
+      "term": "Telemetry",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+          "title": "Anthropic says it ‘unintentionally’ sent chat and location data to a third party",
+          "summary": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years. In an update on Friday , Anthropic wrote that \"Sift doesn't need all this data, and we shouldn't have sent it,\" as reported earlier by Axios and Business Insider . Sift's website says it collects information about how users interact with a platform. The admission comes just days after Anthropic removed a \"Umber Finch\" module from the Claude desktop app that gathered information about users' devices in the background. As reported by Axios , Anthropic recently removed a tool called \"Glistening … Read the full story at The Verge.",
+          "date": "2027-01-01T16:56:47+00:00",
+          "id": 6
+        }
+      ],
+      "visuals": [
+        "spotlight:chat+phone+wifi",
+        "sort:chat+calendar+wifi+shop",
+        "bridge:shoe+phone",
+        "funnel:chat+wifi+fire",
+        "lens:phone",
+        "line:chat+wifi+shop",
+        "loop:battery+wifi+speaker",
+        "bars:tick+flag+fire"
+      ],
+      "hook": "Are your private chat titles leaking?",
+      "seconds": null,
+      "music": {
+        "audio_id": "1041859307965419",
+        "title": "Steady (Instrumental)",
+        "artist": "Jazmine"
+      }
+    },
+    "cloud_id": "tech-reels/2027-01-02-1798860607",
+    "cover_id": "tech-reels/2027-01-02-1798860607-cover"
+  },
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
