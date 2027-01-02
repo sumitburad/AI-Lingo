@@ -2163,27 +2163,29 @@
       "hook": "What is semi-supervised learning, and why does AI only label a few examples?",
       "seconds": null,
       "youtube_id": "sDnDogFy40w"
+    },
+    {
+      "video_sha256": "fa2dfcb8e58d9ac5ea117d8492e8f2dc21fa0db23e96dd1826a1a90c108d6fa9",
+      "date": "2027-01-02",
+      "kind": "news",
+      "topic": "AI Telemetry Leak",
+      "term": "Telemetry",
+      "sources": [
+        {
+          "source": "The Verge",
+          "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
+          "title": "Anthropic says it ‘unintentionally’ sent chat and location data to a third party",
+          "summary": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years. In an update on Friday , Anthropic wrote that \"Sift doesn't need all this data, and we shouldn't have sent it,\" as reported earlier by Axios and Business Insider . Sift's website says it collects information about how users interact with a platform. The admission comes just days after Anthropic removed a \"Umber Finch\" module from the Claude desktop app that gathered information about users' devices in the background. As reported by Axios , Anthropic recently removed a tool called \"Glistening … Read the full story at The Verge.",
+          "date": "2027-01-01T16:56:47+00:00",
+          "id": 6
+        }
+      ],
+      "hook": "Are your private chat titles leaking?",
+      "seconds": null,
+      "youtube_id": "fpgZyfdBpQE"
     }
   ],
-  "youtube_pending": {
-    "video_sha256": "fa2dfcb8e58d9ac5ea117d8492e8f2dc21fa0db23e96dd1826a1a90c108d6fa9",
-    "date": "2027-01-02",
-    "kind": "news",
-    "topic": "AI Telemetry Leak",
-    "term": "Telemetry",
-    "sources": [
-      {
-        "source": "The Verge",
-        "url": "https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift",
-        "title": "Anthropic says it ‘unintentionally’ sent chat and location data to a third party",
-        "summary": "Anthropic said it \"unintentionally\" sent Claude chat titles and location data to the third-party fraud prevention platform, Sift, for more than two years. In an update on Friday , Anthropic wrote that \"Sift doesn't need all this data, and we shouldn't have sent it,\" as reported earlier by Axios and Business Insider . Sift's website says it collects information about how users interact with a platform. The admission comes just days after Anthropic removed a \"Umber Finch\" module from the Claude desktop app that gathered information about users' devices in the background. As reported by Axios , Anthropic recently removed a tool called \"Glistening … Read the full story at The Verge.",
-        "date": "2027-01-01T16:56:47+00:00",
-        "id": 6
-      }
-    ],
-    "hook": "Are your private chat titles leaking?",
-    "seconds": null
-  },
+  "youtube_pending": null,
   "deleted": [
     {
       "video_sha256": "cd939c52cb06a0d4491cf8cad5eba4d2b7a2ef19cc61d35a89205c7a2b5c41e1",
