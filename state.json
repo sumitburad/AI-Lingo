@@ -1075,11 +1075,8 @@
         "artist": "Derawat"
       },
       "media_id": "17918436702578560"
-    }
-  ],
-  "pending": {
-    "container": "17939459736423983",
-    "record": {
+    },
+    {
       "video_sha256": "fa2dfcb8e58d9ac5ea117d8492e8f2dc21fa0db23e96dd1826a1a90c108d6fa9",
       "date": "2027-01-02",
       "kind": "news",
@@ -1111,11 +1108,11 @@
         "audio_id": "1041859307965419",
         "title": "Steady (Instrumental)",
         "artist": "Jazmine"
-      }
-    },
-    "cloud_id": "tech-reels/2027-01-02-1798860607",
-    "cover_id": "tech-reels/2027-01-02-1798860607-cover"
-  },
+      },
+      "media_id": "17929940067453858"
+    }
+  ],
+  "pending": null,
   "prepared": [
     {
       "video_sha256": "8364dc30d64323a20d7fadca90aaf5b63bf35f6fc71e56ba0af4c7066120b42d",
